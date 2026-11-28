@@ -1,0 +1,2 @@
+===== 2026-11-26 01:24:09 start: train.py --config configs/knn/knn_cifar_sup.yaml
+Results written to results/knn/knn_cifar_sup.json

@@ -1,0 +1,15 @@
+channel_mean:
+- 0.48019641637802124
+- 0.44798892736434937
+- 0.3974532186985016
+channel_std:
+- 0.27647197246551514
+- 0.2689249515533447
+- 0.2815864384174347
+corruption: mask
+corruption_strength: 0.389
+image_log_every_n_epochs: 10
+latent_dim: 64
+learning_rate: 0.0001382
+mask_patch_size: 4
+val_corruption_seed: 1234

@@ -1,0 +1,17 @@
+# The repository's root .gitignore ignores every tb_logs/ folder. This one folder is
+# kept, so the TensorBoard logs of the midterm can be shared with the fork.
+!tb_logs/
+
+# Everything written by smoke, pilot and timing runs: toy numbers, never reported.
+smoke_outputs/
+pilot_outputs/
+
+# LaTeX by-products of the report build (only in report/, so logs/*.log stays tracked).
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz

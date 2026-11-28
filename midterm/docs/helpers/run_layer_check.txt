@@ -1,0 +1,54 @@
+helpers/run_layer_check.py
+
+PURPOSE
+run_layer_check(cfg, device) is the work of mode "layer_check": it measures
+validation k-NN accuracy of one saved encoder at four candidate layers, as
+evidence for taking the encoder output as the representation h.
+
+WHERE IT FITS
+train.py calls it for every config with MODE: layer_check
+(configs/layer_check/, 4 runs: random init, plain AE, DAE, supervised; all on
+Tiny-ImageNet) and saves the summary in results/layer_check/<RUN_NAME>.json.
+make_tables.py turns the four files into tab_layers.tex and its macros.
+It depends on datamodule.py, helpers/build_encoder.py,
+helpers/extract_features.py, helpers/knn_evaluate.py and torch.
+
+INPUTS
+- cfg: the run's settings. Read: DATASET (and the data settings the
+  datamodule reads), OUTPUT_ROOT, ENCODER_PATH (relative to OUTPUT_ROOT),
+  LATENT_DIM, BATCH_SIZE, LAYER_CANDIDATES, KNN_K, KNN_TEMPERATURE,
+  KNN_CHUNK_SIZE.
+- device: where features and similarities are computed (EVAL_DEVICE).
+Files read: the encoder file, the dataset caches and the split files. The
+test split is never loaded.
+
+OUTPUTS
+{"layers": {name: {"dimension", "val_cosine_top1", "val_cosine_top5",
+"val_exp_top1", "val_exp_top5"}}} for each name in LAYER_CANDIDATES:
+conv1_pool4 (512 numbers), conv2_pool4 (1,024), conv2_gap (64) and
+latent (64, the encoder output h). Accuracies in percent. It writes nothing.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports. Section 2 is the function:
+ 1. Set up the classification datamodule; build the encoder and load its
+    weights.
+ 2. For each candidate layer: extract the features of the pool and the
+    hold-out at that layer, run knn_evaluate with both votes, record the
+    dimension and the four numbers, and free the features before the next
+    layer.
+
+WHY IT IS DONE THIS WAY
+- h stays the encoder output whatever this check shows (plan section 4.2);
+  the check only supplies the numbers the report states beside that choice.
+  It uses the hold-out only and drives no decision, so it never touches the
+  test split.
+- conv2_gap has the same dimension as h, which separates "which layer"
+  from "how many dimensions".
+- One layer at a time keeps one feature bank in memory; the largest
+  (90,000 x 1,024 floats) is 369 MB.
+
+HOW TO RUN OR CALL IT
+Through train.py, from inside midterm/:
+    python train.py --config configs/smoke/layer_check/layers_dae.yaml
+(needs smoke_outputs/encoders/dae_final.pt). The last line printed is
+"Results written to smoke_outputs/results/layer_check/layers_dae.json".

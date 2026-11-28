@@ -1,0 +1,61 @@
+\begin{tabular}{lllrrrrrl}
+\toprule
+Dataset & Start & Labels & Learning rate & Best val.\ top-1 & Best epoch & Epochs run & Epoch limit &  \\
+\midrule
+Tiny-ImageNet & DAE & 1\% & 0.0001 & 2.54 & 145 & 150 & 150 &  \\
+Tiny-ImageNet & DAE & 1\% & 0.0003 & 2.64 & 60 & 85 & 150 &  \\
+Tiny-ImageNet & DAE & 1\% & 0.001 & 2.85 & 65 & 90 & 150 & $\star$ \\
+Tiny-ImageNet & DAE & 10\% & 0.0001 & 8.27 & 60 & 60 & 60 &  \\
+Tiny-ImageNet & DAE & 10\% & 0.0003 & 11.83 & 60 & 60 & 60 &  \\
+Tiny-ImageNet & DAE & 10\% & 0.001 & 12.91 & 32 & 42 & 60 & $\star$ \\
+Tiny-ImageNet & DAE & 100\% & 0.0001 & 20.15 & 30 & 30 & 30 &  \\
+Tiny-ImageNet & DAE & 100\% & 0.0003 & 23.89 & 30 & 30 & 30 &  \\
+Tiny-ImageNet & DAE & 100\% & 0.001 & 25.21 & 26 & 30 & 30 & $\star$ \\
+Tiny-ImageNet & Plain AE & 1\% & 0.0001 & 2.66 & 125 & 150 & 150 &  \\
+Tiny-ImageNet & Plain AE & 1\% & 0.0003 & 2.78 & 55 & 80 & 150 &  \\
+Tiny-ImageNet & Plain AE & 1\% & 0.001 & 3.14 & 110 & 135 & 150 & $\star$ \\
+Tiny-ImageNet & Plain AE & 10\% & 0.0001 & 8.73 & 60 & 60 & 60 &  \\
+Tiny-ImageNet & Plain AE & 10\% & 0.0003 & 12.08 & 60 & 60 & 60 & $\star$ \\
+Tiny-ImageNet & Plain AE & 10\% & 0.001 & 12.01 & 38 & 48 & 60 &  \\
+Tiny-ImageNet & Plain AE & 100\% & 0.0001 & 20.37 & 30 & 30 & 30 &  \\
+Tiny-ImageNet & Plain AE & 100\% & 0.0003 & 25.49 & 28 & 30 & 30 &  \\
+Tiny-ImageNet & Plain AE & 100\% & 0.001 & 26.62 & 29 & 30 & 30 & $\star$ \\
+Tiny-ImageNet & From scratch & 1\% & 0.0001 & 2.59 & 105 & 130 & 150 &  \\
+Tiny-ImageNet & From scratch & 1\% & 0.0003 & 2.86 & 55 & 80 & 150 &  \\
+Tiny-ImageNet & From scratch & 1\% & 0.001 & 3.07 & 50 & 75 & 150 & $\star$ \\
+Tiny-ImageNet & From scratch & 10\% & 0.0001 & 10.42 & 60 & 60 & 60 &  \\
+Tiny-ImageNet & From scratch & 10\% & 0.0003 & 11.70 & 30 & 40 & 60 &  \\
+Tiny-ImageNet & From scratch & 10\% & 0.001 & 12.80 & 16 & 26 & 60 & $\star$ \\
+Tiny-ImageNet & From scratch & 100\% & 0.0001 & 23.97 & 28 & 30 & 30 &  \\
+Tiny-ImageNet & From scratch & 100\% & 0.0003 & 28.61 & 28 & 30 & 30 & $\star$ \\
+Tiny-ImageNet & From scratch & 100\% & 0.001 & 27.69 & 18 & 23 & 30 &  \\
+\midrule
+CIFAR-100 & DAE & 1\% & 0.0001 & 6.92 & 100 & 125 & 150 &  \\
+CIFAR-100 & DAE & 1\% & 0.0003 & 7.36 & 40 & 65 & 150 &  \\
+CIFAR-100 & DAE & 1\% & 0.001 & 7.98 & 65 & 90 & 150 & $\star$ \\
+CIFAR-100 & DAE & 10\% & 0.0001 & 16.22 & 58 & 60 & 60 &  \\
+CIFAR-100 & DAE & 10\% & 0.0003 & 20.70 & 58 & 60 & 60 & $\star$ \\
+CIFAR-100 & DAE & 10\% & 0.001 & 20.34 & 38 & 48 & 60 &  \\
+CIFAR-100 & DAE & 100\% & 0.0001 & 25.74 & 30 & 30 & 30 &  \\
+CIFAR-100 & DAE & 100\% & 0.0003 & 33.32 & 28 & 30 & 30 &  \\
+CIFAR-100 & DAE & 100\% & 0.001 & 36.86 & 27 & 30 & 30 & $\star$ \\
+CIFAR-100 & Plain AE & 1\% & 0.0001 & 7.26 & 115 & 140 & 150 &  \\
+CIFAR-100 & Plain AE & 1\% & 0.0003 & 7.62 & 95 & 120 & 150 &  \\
+CIFAR-100 & Plain AE & 1\% & 0.001 & 8.24 & 40 & 65 & 150 & $\star$ \\
+CIFAR-100 & Plain AE & 10\% & 0.0001 & 16.98 & 56 & 60 & 60 &  \\
+CIFAR-100 & Plain AE & 10\% & 0.0003 & 19.76 & 58 & 60 & 60 &  \\
+CIFAR-100 & Plain AE & 10\% & 0.001 & 20.58 & 26 & 36 & 60 & $\star$ \\
+CIFAR-100 & Plain AE & 100\% & 0.0001 & 28.20 & 29 & 30 & 30 &  \\
+CIFAR-100 & Plain AE & 100\% & 0.0003 & 37.30 & 28 & 30 & 30 &  \\
+CIFAR-100 & Plain AE & 100\% & 0.001 & 41.04 & 30 & 30 & 30 & $\star$ \\
+CIFAR-100 & From scratch & 1\% & 0.0001 & 7.64 & 40 & 65 & 150 &  \\
+CIFAR-100 & From scratch & 1\% & 0.0003 & 8.10 & 40 & 65 & 150 &  \\
+CIFAR-100 & From scratch & 1\% & 0.001 & 9.08 & 30 & 55 & 150 & $\star$ \\
+CIFAR-100 & From scratch & 10\% & 0.0001 & 19.94 & 56 & 60 & 60 &  \\
+CIFAR-100 & From scratch & 10\% & 0.0003 & 21.20 & 48 & 58 & 60 &  \\
+CIFAR-100 & From scratch & 10\% & 0.001 & 21.62 & 18 & 28 & 60 & $\star$ \\
+CIFAR-100 & From scratch & 100\% & 0.0001 & 33.88 & 28 & 30 & 30 &  \\
+CIFAR-100 & From scratch & 100\% & 0.0003 & 40.46 & 28 & 30 & 30 &  \\
+CIFAR-100 & From scratch & 100\% & 0.001 & 42.62 & 22 & 27 & 30 & $\star$ \\
+\bottomrule
+\end{tabular}

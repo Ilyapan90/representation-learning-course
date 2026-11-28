@@ -1,0 +1,120 @@
+model.py
+
+PURPOSE
+model.py holds the two LightningModules of Part A:
+- DenoisingAutoEncoder: the course's convolutional autoencoder (lec6/model.py,
+  class AutoEncoder) at 3x64x64, whose encoder sees a corrupted image and
+  whose decoder must reconstruct the clean image. With corruption "none" it is
+  the plain autoencoder baseline.
+- EncoderClassifier: the course's class of the same name. It is a saved
+  encoder plus a new linear head, used for the linear probe (encoder frozen),
+  for fine-tuning, and for the supervised baseline (fine-tuning the random-init
+  encoder).
+
+WHERE IT FITS
+helpers/build_model.py builds DenoisingAutoEncoder for MODE "pretrain" and
+EncoderClassifier for "linear_probe" and "finetune"; train.py trains them with
+the Lightning Trainer. The k-NN monitor in callbacks.py reads the autoencoder's
+encoder after every validation. A pretrained encoder is saved alone (its state
+dict) to encoders/<RUN_NAME>.pt; EncoderClassifier loads such a file; a trained
+classifier is saved whole to classifiers/<RUN_NAME>.pt.
+It depends on torch, torchmetrics (accuracy), torchvision (image grids),
+pytorch_lightning, and the helpers build_encoder and apply_corruption.
+
+INPUTS
+DenoisingAutoEncoder(learning_rate, latent_dim, corruption ("none",
+"gaussian", "mask" or "salt_pepper"), corruption_strength, mask_patch_size,
+channel_mean, channel_std (three numbers each), val_corruption_seed,
+image_log_every_n_epochs). Its batches are clean, normalised images
+[B, 3, 64, 64] with no labels.
+EncoderClassifier(learning_rate, num_classes, latent_dim, encoder_path,
+freeze_encoder=False). encoder_path is an encoder state-dict file; with None
+no weights are loaded (used when a complete saved classifier is loaded right
+afterwards). Its batches are (images, labels).
+
+OUTPUTS
+DenoisingAutoEncoder: forward(x) is the reconstruction [B, 3, 64, 64]. It logs
+train_loss (per step), train_loss_epoch (the epoch mean, for the callbacks
+only), val_loss and val_clean_mse (per epoch), and an image grid
+"val_reconstructions".
+EncoderClassifier: forward(x) gives class scores [B, num_classes]. It logs
+train_loss and train_top1 (per step; their epoch means as train_loss_epoch and
+train_top1_epoch for the callbacks), val_loss, val_top1, val_top5, test_loss,
+test_top1 and test_top5. All accuracies are in percent. After a test run,
+self.test_top5 holds the five best classes of every test image [N, 5].
+Neither class writes files itself.
+
+HOW IT WORKS, STEP BY STEP
+ 1. Imports.
+ DenoisingAutoEncoder:
+ 2. __init__: build the encoder with build_encoder (first, right after the
+    run's seed), then the mirror decoder: Linear(64, 64*16*16) -> ReLU ->
+    Unflatten to 64x16x16 -> ConvTranspose2d(64, 32) -> ReLU ->
+    ConvTranspose2d(32, 3), each transposed convolution doubling the size
+    (16 -> 32 -> 64). No final activation. 1,084,291 decoder parameters. The
+    channel statistics are kept as buffers so they move to the device.
+ 3. training_step: x_tilde = apply_corruption(x), drawn on the device; loss =
+    mean squared error between decoder(encoder(x_tilde)) and the clean x.
+ 4. validation_step: the same loss with a seeded corruption (a CPU generator
+    seeded with val_corruption_seed + batch number) as val_loss, and the
+    error on the clean input as val_clean_mse (identical to val_loss for
+    "none"). On batch 0 of every image_log_every_n_epochs-th epoch and of the
+    last epoch, an image grid is logged.
+ 5. _log_reconstructions: 8 images in three rows (clean, corrupted,
+    reconstruction), converted back to pixel colours.
+ 6. configure_optimizers: Adam with the run's learning rate.
+ EncoderClassifier:
+ 7. __init__: build the encoder, load encoder_path if given, add the head
+    Linear(latent_dim, num_classes), the buffers feature_mean (zeros) and
+    feature_std (ones), and accuracy objects (top-1 and top-5) for validation
+    and test. A frozen encoder is put in eval mode with gradients off.
+ 8. set_feature_scaling(mean, std) stores fixed statistics of h (probe only);
+    train() keeps a frozen encoder in eval mode whenever Lightning switches
+    the model to training; forward = head((encoder(x) - feature_mean) /
+    feature_std).
+ 9. training_step: cross-entropy; top-1 of the batch in percent.
+10. validation and test: the loss per batch; accuracies accumulated over the
+    split and logged at its end; the test run also collects the top-5
+    predictions in the order of the test split.
+11. configure_optimizers: Adam over the trainable parameters only.
+
+WHY IT IS DONE THIS WAY
+- The DAE loss is the assignment's L_DAE: squared error between the
+  decoder's output on the corrupted image and the clean image, averaged over
+  pixels (MSELoss), which only changes it by a constant factor.
+- The decoder is the course's mirror decoder; the last layer has no
+  activation because the normalised target is not limited to (0, 1).
+- Building the encoder first makes a pretraining run start from exactly the
+  saved random-init encoder, so the random-init baseline is the true starting
+  point.
+- Seeding the validation corruption makes val_loss repeatable. val_clean_mse
+  measures every trial on the same task, which the required plot of
+  reconstruction error against k-NN accuracy needs.
+- The probe standardises h with a fixed mean and standard deviation computed
+  once before training (build_model does it): the four encoders give h on
+  very different scales, and with one learning rate an unscaled probe would
+  be under-trained for some of them. The classifier is still exactly
+  W h + b. The buffers are saved with the classifier; fine-tuning keeps 0
+  and 1, as in the course.
+- A frozen encoder stays in eval mode (the course's train() override), so
+  nothing in it can change during probing.
+- Per-step values are logged under their plain names and the epoch means
+  under separate names that stay out of TensorBoard. Lightning would
+  otherwise rename them *_step and *_epoch. It also calls the callbacks'
+  end-of-epoch hook before the model's, so training epoch means are logged
+  in the step.
+- Accuracies are in percent everywhere, as in the tables.
+- Images are logged rarely to keep the logs small.
+
+HOW TO RUN OR CALL IT
+The models are trained through train.py:
+    python train.py --config configs/dev/dev_pretrain.yaml
+    python train.py --config configs/dev/dev_linear_probe.yaml
+Directly, from inside midterm/:
+    import torch
+    from model import DenoisingAutoEncoder, EncoderClassifier
+    m = DenoisingAutoEncoder(0.001, 64, "mask", 0.5, 4, [0.48, 0.45, 0.40], [0.28, 0.27, 0.28], 1234, 10)
+    c = EncoderClassifier(0.001, 10, 64, None, freeze_encoder=True)
+    print(m(torch.zeros(2, 3, 64, 64)).shape, c(torch.zeros(2, 3, 64, 64)).shape)
+prints
+    torch.Size([2, 3, 64, 64]) torch.Size([2, 10])

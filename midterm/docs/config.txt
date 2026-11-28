@@ -1,0 +1,71 @@
+config.py
+
+PURPOSE
+config.py is the one place where every setting of the Part A pipeline is
+defined, together with its default value. It is a plain list of upper-case
+constants, written the way the course writes its own config.py (lec6/config.py).
+
+WHERE IT FITS
+Nothing runs before it: it is only read. helpers/load_config.py takes every
+upper-case name in this file as the starting point of a run's settings and then
+applies the run's own YAML file from configs/ on top. train.py and everything it
+calls read the merged settings (run settings). make_configs.py reads the recipe
+settings when it writes the config files of each stage. make_tables.py and
+make_figures.py read the k-NN headline weighting and the bootstrap settings.
+It depends on no other file and imports nothing.
+
+INPUTS
+None. The file reads nothing.
+
+OUTPUTS
+None. The file writes nothing. Importing it gives the constants, for example
+config.SEED (42) or config.LABELED_PER_CLASS ({1: 5, 10: 45, 100: 450}).
+
+HOW IT WORKS, STEP BY STEP
+The file is divided into ten sections, each with a short note on what it holds
+and why.
+ 1. Identity of a run: RUN_NAME, GROUP and MODE. They have no default (None),
+    so every config file has to state them.
+ 2. Seeds: one fixed seed per source of randomness (training, splits, search,
+    validation corruption, retrieval queries, robustness, bootstrap).
+ 3. Paths and hardware: DATA_DIR and SPLITS_DIR (relative to midterm/),
+    OUTPUT_ROOT (the root of everything a run writes), accelerator, precision,
+    the evaluation device, loader workers and the logging interval.
+ 4. Data: which dataset, the pinned Tiny-ImageNet revision, the image size,
+    the hold-out size, the label subsets, CLASS_LIMIT for toy runs, and the
+    USE_TEST_SPLIT lock.
+ 5. Model and training: latent width, batch size, learning rates, epochs,
+    validation interval, early stopping, augmentation, the corruption and its
+    strength, and the weight files a run loads or saves.
+ 6. k-NN evaluation: k = 20, the temperature of the exp vote, which vote is the
+    headline, how often the k-NN monitor runs, and the chunk size.
+ 7. Recipes for the search and pretraining: proxy and full epochs, the six
+    search families, and the ranges of learning rate and strength.
+ 8. Recipes for the linear probe and fine-tuning: batch sizes, learning-rate
+    grids, epoch limits and validation intervals per label fraction.
+ 9. Recipes for the layer check, retrieval and the robustness test.
+10. Smoke overrides: the values that shrink every stage to a toy problem
+    (10 classes, 2 or 3 epochs, outputs under smoke_outputs/). They include
+    LOG_EVERY_N_STEPS 10, because a toy epoch has fewer than 50 steps and
+    would otherwise log no step points to TensorBoard.
+
+WHY IT IS DONE THIS WAY
+- One file of constants is the course's own way of holding settings, so a
+  reader of the course code recognises it at once.
+- A run never edits this file. Its YAML file names only what differs from the
+  defaults, which keeps each config file short and makes "one config file per
+  run" literal.
+- Run settings and recipe settings are kept apart. A recipe (for example the
+  fine-tuning learning-rate grid) is changed here and the configs are then
+  regenerated, so each run's own file always states the exact values it used.
+- Every setting has a default, so load_config can treat any key that is not
+  here as a typing mistake.
+- Note: JSON turns the integer keys of LABELED_PER_CLASS, FINETUNE_MAX_EPOCHS
+  and FINETUNE_VAL_EVERY into text ("1", "10", "100"). Code reads these
+  settings from this file or from YAML, never back from a results file.
+
+HOW TO RUN OR CALL IT
+It is not run. From inside midterm/:
+    python -c "import config; print(config.SEED, config.LABELED_PER_CLASS)"
+prints
+    42 {1: 5, 10: 45, 100: 450}

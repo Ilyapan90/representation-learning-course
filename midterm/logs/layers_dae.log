@@ -1,0 +1,2 @@
+===== 2026-11-26 01:33:16 start: train.py --config configs/layer_check/layers_dae.yaml
+Results written to results/layer_check/layers_dae.json

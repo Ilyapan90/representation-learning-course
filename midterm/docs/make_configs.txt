@@ -1,0 +1,199 @@
+make_configs.py
+
+PURPOSE
+make_configs.py writes the YAML config files of one stage of the experiments,
+so that every run has its own config file written before it runs:
+    python make_configs.py {tuning|final|evaluation|bonus} [--smoke]
+"tuning" writes the search trials; "final" selects the DAE from the tuning
+results and writes the two final pretraining runs plus results/selection.json;
+"evaluation" writes every run that evaluates the encoders; "bonus" writes the
+robustness runs, which need the selection.
+
+WHERE IT FITS
+It runs before a queue: "make_configs.py <stage>" writes the files that
+"run_queue.py configs/<group>" then runs one by one through train.py. The
+order is: tuning -> (tuning queue) -> final -> (final queue) -> evaluation ->
+(pilots and evaluation queue) -> bonus -> (pilot 5, pilot 6, then the
+robustness queue). With --smoke it writes the toy-sized copies
+under configs/smoke/ that run_smoke.py runs.
+It depends on config.py (the recipe settings, read directly),
+helpers/load_results.py (to read the tuning results), numpy (the seeded
+generator) and PyYAML.
+
+INPUTS
+- stage: "tuning", "final", "evaluation" or "bonus".
+- --smoke: shrink the run list with config.SMOKE_OVERRIDES and use
+  smoke_outputs/ as the output root.
+Settings read: TUNING_SEED, TUNING_ROUNDS, TUNING_FAMILIES, TUNING_LR_RANGE,
+TUNING_STRENGTH_RANGES, PROXY_EPOCHS, FULL_EPOCHS, PRETRAIN_BATCH_SIZE,
+KNN_HEADLINE_WEIGHTING, the PROBE_* and FINETUNE_* recipe settings,
+SMOKE_OVERRIDES.
+"final" reads <output root>/results/tuning/tune_r<round>_<family>.json for
+every expected trial that has finished. "bonus" reads
+<output root>/results/selection.json (selected_corruption, selected_strength,
+selected_patch_size) and stops, writing nothing, if it does not exist. To
+decide about rewriting, every stage looks for each run's results file.
+
+OUTPUTS
+"tuning" writes 32 files:
+- configs/tuning/tune_r<round>_<family>.yaml: 30 search trials (6 families x
+  5 rounds), each stating its epochs, batch size, learning rate, corruption,
+  strength and mask patch size;
+- configs/timing/timing_pretrain_one_epoch.yaml: one epoch on the whole pool
+  (mask, patch 4, strength 0.5, learning rate 0.001), written to
+  pilot_outputs/;
+- configs/repro/repro_tune_r0_gaussian.yaml: an exact copy of
+  tune_r0_gaussian under another name and group.
+"tuning --smoke" writes 6 files, configs/smoke/tuning/tune_r0_<family>.yaml.
+
+"final" writes 3 files:
+- configs/final/dae_final.yaml: the selected trial's corruption, strength,
+  patch size and learning rate, FULL_EPOCHS epochs, SAVE_ENCODER: true;
+- configs/final/ae_final.yaml: the same with CORRUPTION none (strength 0.0,
+  patch 1): the plain autoencoder;
+- results/selection.json: headline_weighting, selected_run, selected_family,
+  selected_corruption, selected_strength, selected_patch_size,
+  selected_learning_rate, selected_val_knn_top1 (headline vote),
+  other_weighting_selected_run, weightings_agree, best_none_run,
+  best_none_val_knn_top1, none_beats_selected (true when the best plain-AE
+  trial ties or beats the selected one), num_trials (found), num_diverged,
+  and trials (every found trial with its settings and final-epoch numbers
+  under both votes, and "diverged").
+It prints the summary checked at Gate B:
+    Tuning results: N found, M expected, K diverged
+    Selected (cosine vote): <run> | <corruption> strength <s> patch <p> | learning rate <lr> | final-epoch validation k-NN top-1 <v>
+    The exp vote would select: <run> | votes agree: <True/False>
+    Best plain-AE trial: <run> | validation k-NN top-1 <v> | ties or beats the selected trial: <True/False>
+    Wrote configs/final/dae_final.yaml, configs/final/ae_final.yaml, results/selection.json
+"final --smoke" writes configs/smoke/final/ and
+smoke_outputs/results/selection.json from the toy tuning results.
+
+"evaluation" writes 44 files:
+- configs/random_init/random_init.yaml (1);
+- configs/pilot/ (4): pilot1_random_init (saves a random-init encoder under
+  pilot_outputs/), pilot2_lp_tiny_random (the probe recipe on it),
+  pilot3_ft_tiny_scratch_100 (2 epochs of 100% fine-tuning at the single
+  learning rate 0.001, to measure the step time), pilot4_ft_tiny_scratch_1
+  (the full 1% recipe). All under pilot_outputs/, hold-out only;
+- configs/finetune/ft_<tiny|cifar>_<dae|ae|scratch>_<1|10|100>.yaml (18); the
+  two scratch_100 runs also save their encoder as
+  encoders/supervised_tiny.pt or encoders/supervised_cifar.pt;
+- configs/knn/knn_<tiny|cifar>_<random|ae|dae|sup>.yaml (8);
+- configs/linear_probe/lp_<tiny|cifar>_<random|ae|dae|sup>.yaml (8);
+- configs/layer_check/layers_<random|ae|dae|sup>.yaml (4, Tiny-ImageNet,
+  hold-out only);
+- configs/retrieval/retrieval_tiny.yaml (1; encoders DAE, Plain AE,
+  Supervised).
+Every fine-tuning, k-NN, probe and retrieval config sets USE_TEST_SPLIT: true.
+"evaluation --smoke" writes the same 40 files without the pilots under
+configs/smoke/<group>/.
+"bonus" writes 6 files:
+- configs/robustness/robust_<random|ae|dae|sup>.yaml (4): MODE robustness on
+  Tiny-ImageNet, CLASSIFIER_PATH classifiers/lp_tiny_<model>.pt (the saved
+  linear probe of that encoder), SEEN_CORRUPTION, SEEN_STRENGTH and
+  SEEN_PATCH_SIZE from the selection, USE_TEST_SPLIT: true;
+- configs/pilot/pilot5_robust_random.yaml and
+  configs/robustness_pilot/pilot6_robust_sup.yaml (2): the same test on the
+  hold-out, to check the severities before any test image is used. pilot5
+  uses the pilot probe of the random-init encoder
+  (classifiers/pilot2_lp_tiny_random.pt, results under pilot_outputs/);
+  pilot6 uses the real supervised probe classifiers/lp_tiny_sup.pt, GROUP
+  robustness_pilot, results in results/robustness_pilot/. pilot6 has its own
+  folder because it needs a classifier of the evaluation stage: in
+  configs/pilot/ it would run with the other pilots at the "final" stage,
+  before that classifier exists.
+"bonus --smoke" writes the 4 robustness files under configs/smoke/robustness/
+(no pilot), reading smoke_outputs/results/selection.json.
+Every stage prints "make_configs.py <stage>[ --smoke]: N written, M unchanged".
+
+Every file starts with the line
+    # Written by make_configs.py; regenerate instead of editing by hand.
+followed by one setting per line, for example
+    RUN_NAME: robust_dae
+    GROUP: robustness
+    MODE: robustness
+A list or map value (such as ENCODER_PATHS of the retrieval config) stays on
+its own setting's line.
+
+HOW IT WORKS, STEP BY STEP
+ 1. Read the arguments and build the recipe: every upper-case setting of
+    config.py, with SMOKE_OVERRIDES on top for --smoke. The smoke overrides
+    that are run settings (OUTPUT_ROOT, CLASS_LIMIT,
+    IMAGE_LOG_EVERY_N_EPOCHS, LOG_EVERY_N_STEPS) go into every toy file.
+ 2. Stage "tuning": with numpy.random.default_rng(TUNING_SEED), for each
+    family in sorted order (gaussian, mask1, mask4, mask8, none, saltpepper):
+    one random permutation of the learning-rate strata and one of the
+    strength strata; for each round, two uniform numbers u1, u2; the learning
+    rate is drawn log-uniformly inside its stratum and kept to 4 significant
+    digits; the strength uniformly inside its stratum, rounded to 3 decimals
+    (0.0 for "none", but u2 is still drawn so the stream stays aligned). Then
+    the timing and reproduction configs (real stage only).
+ 3. Stage "final": list the expected trial names; read the results of those
+    that exist; mark a trial as diverged when its losses or k-NN numbers are
+    null. Among the non-diverged trials of the five corrupting families, sort
+    by (higher final-epoch k-NN top-1, lower clean-input MSE, run name) and
+    take the first, once with the headline vote and once with the other. Do
+    the same among the "none" trials for the best plain AE. Plan the two
+    final configs.
+ 4. Stage "evaluation": plan random init, the pilots (real stage only),
+    fine-tuning, k-NN, probes, layer check and retrieval, with the recipes of
+    config.py and fixed encoder file names.
+ 5. Stage "bonus": read the selection file; plan the four robustness configs
+    with the selected corruption as the seen control, and (real stage only)
+    pilots 5 and 6.
+ 6. Turn each planned file into YAML text. PyYAML writes a config whose
+    settings are all single values as one line in braces; such a config is
+    written again in block style, one setting per line. A file whose text is
+    already on disk counts as unchanged. If a real run's file (output root
+    ".") would change while its results file exists, stop before writing
+    anything and name the file. Then write the new or changed files and print
+    the counts.
+ 7. Stage "final" only: write results/selection.json (atomically) and print
+    the summary.
+
+WHY IT IS DONE THIS WAY
+- Seeded, stratified random search (Latin hypercube sampling within each
+  family): one value per fifth of each range guarantees even coverage. The
+  exact algorithm is in plan section 4.4, so anyone can regenerate the files.
+- The selection rule was fixed before any trial ran. The plain-AE trials are
+  never selected as "our model", but the selection file records whether one
+  ties or beats it, because the report must say so. Trials are looked up by
+  their expected names, so a stopped queue (reduction R3) simply gives fewer
+  found trials.
+- The plain AE's config differs from the DAE's only in the corruption, so
+  the comparison isolates denoising.
+- The evaluation configs need nothing to exist: the encoder file names are
+  fixed. The evaluation-stage pilots live under pilot_outputs/ and never
+  touch the test split; the smoke stage has no pilots, because they only
+  measure the real recipe.
+- A finished run's config is never silently rewritten, so a results file
+  always describes the config on disk. Toy and pilot configs can be
+  rewritten freely. No file is ever removed. selection.json is written only
+  after that check passed.
+- One setting per line makes every config easy to read and to compare. The
+  block style is used only where PyYAML would otherwise put the whole file on
+  one line, so the configs that were already one setting per line (the 30
+  tuning trials, the timing and the reproduction configs, which have finished
+  or queued runs) keep exactly their earlier text and are never rewritten.
+- The robustness runs reuse the saved linear probes, so nothing is retrained
+  and only the representation's reaction to the damage is measured. The seen
+  corruption is only known after the selection, which is why "bonus" is a
+  stage of its own.
+- There are two severity pilots because the first gauge, the random-init
+  probe (about 5% clean accuracy), was too weak to show whether a severity
+  hurts. The second uses the supervised probe (about 29%): it is the
+  reference model, not one of the two models the bonus compares (DAE and
+  plain AE), so checking the severities on it does not reveal the answer of
+  that comparison in advance.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    python make_configs.py tuning
+prints, the first time,
+    make_configs.py tuning: 32 written, 0 unchanged
+and on every later call "0 written, 32 unchanged". After the tuning queue:
+    python make_configs.py final
+then, after the final runs:
+    python make_configs.py evaluation
+and, after the linear probes have been saved:
+    python make_configs.py bonus

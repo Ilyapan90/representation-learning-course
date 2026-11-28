@@ -1,0 +1,2 @@
+===== 2026-11-26 01:24:44 start: train.py --config configs/knn/knn_tiny_random.yaml
+Results written to results/knn/knn_tiny_random.json

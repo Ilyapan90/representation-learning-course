@@ -1,0 +1,18 @@
+# Written by make_configs.py; regenerate instead of editing by hand.
+RUN_NAME: ft_tiny_ae_1
+GROUP: finetune
+MODE: finetune
+DATASET: tiny_imagenet
+LABEL_FRACTION: 1
+ENCODER_PATH: encoders/ae_final.pt
+BATCH_SIZE: 128
+LEARNING_RATES: [0.001, 0.0003]
+NUM_EPOCHS: 2
+VAL_EVERY_N_EPOCHS: 1
+EARLY_STOPPING_PATIENCE: 5
+AUGMENT: true
+USE_TEST_SPLIT: true
+OUTPUT_ROOT: smoke_outputs
+CLASS_LIMIT: 10
+IMAGE_LOG_EVERY_N_EPOCHS: 1
+LOG_EVERY_N_STEPS: 10

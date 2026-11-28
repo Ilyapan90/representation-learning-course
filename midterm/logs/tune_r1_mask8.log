@@ -1,0 +1,36 @@
+===== 2026-11-25 21:38:31 start: train.py --config configs/tuning/tune_r1_mask8.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+
+  | Name    | Type       | Params | Mode  | FLOPs
+-------------------------------------------------------
+0 | encoder | Sequential | 1.1 M  | train | 0    
+1 | decoder | Sequential | 1.1 M  | train | 0    
+2 | loss_fn | MSELoss    | 0      | train | 0    
+-------------------------------------------------------
+2.2 M     Trainable params
+0         Non-trainable params
+2.2 M     Total params
+8.609     Total estimated model params size (MB)
+15        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[tune_r1_mask8] epoch 1/10 | train_loss 0.4540 | val_loss 0.3368 | val_clean_mse 0.3037 | val_knn_top1 6.64 | 00:00:20
+[tune_r1_mask8] epoch 2/10 | train_loss 0.3237 | val_loss 0.3160 | val_clean_mse 0.2774 | val_knn_top1 6.43 | 00:00:40
+[tune_r1_mask8] epoch 3/10 | train_loss 0.3099 | val_loss 0.3066 | val_clean_mse 0.2699 | val_knn_top1 6.33 | 00:01:00
+[tune_r1_mask8] epoch 4/10 | train_loss 0.3044 | val_loss 0.3038 | val_clean_mse 0.2669 | val_knn_top1 6.36 | 00:01:19
+[tune_r1_mask8] epoch 5/10 | train_loss 0.3017 | val_loss 0.3027 | val_clean_mse 0.2655 | val_knn_top1 6.51 | 00:01:39
+[tune_r1_mask8] epoch 6/10 | train_loss 0.3002 | val_loss 0.3008 | val_clean_mse 0.2630 | val_knn_top1 6.47 | 00:01:59
+[tune_r1_mask8] epoch 7/10 | train_loss 0.2986 | val_loss 0.2996 | val_clean_mse 0.2610 | val_knn_top1 6.40 | 00:02:19
+[tune_r1_mask8] epoch 8/10 | train_loss 0.2980 | val_loss 0.2998 | val_clean_mse 0.2601 | val_knn_top1 6.68 | 00:02:39
+[tune_r1_mask8] epoch 9/10 | train_loss 0.2970 | val_loss 0.2996 | val_clean_mse 0.2603 | val_knn_top1 6.82 | 00:02:59
+[tune_r1_mask8] epoch 10/10 | train_loss 0.2962 | val_loss 0.3009 | val_clean_mse 0.2622 | val_knn_top1 6.87 | 00:03:19
+`Trainer.fit` stopped: `max_epochs=10` reached.
+Training is done.
+Results written to results/tuning/tune_r1_mask8.json

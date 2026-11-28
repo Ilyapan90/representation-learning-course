@@ -1,0 +1,56 @@
+helpers/save_results.py
+
+PURPOSE
+save_results(cfg, summary, history, started_at, config_file, tb_log_dir)
+writes the results file of one run, <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>.json,
+and returns its path.
+
+WHERE IT FITS
+train.py calls it as its very last step, for every mode. The queue treats the
+existence of this file as "the run is finished", and the table and figure
+scripts read only these files.
+It depends on the standard library (json, os, platform, time) and records the
+versions of torch, torchvision, pytorch_lightning, torchmetrics and numpy.
+
+INPUTS
+- cfg: the run's complete settings, with EVAL_DEVICE already resolved.
+- summary: the run's final numbers (keys by mode, plan section 5.4).
+- history: one row per validated epoch (empty for modes that do not train).
+- started_at: the start time of the run, in seconds (time.time()).
+- config_file: the path of the run's YAML file, as given to train.py.
+- tb_log_dir: the run's TensorBoard folder, or None.
+
+OUTPUTS
+A JSON file with: run_name, group, mode, config_file, config (every
+setting), seed, started_at, finished_at (local time as text),
+duration_seconds, device, versions (python, torch, torchvision,
+pytorch_lightning, torchmetrics, numpy), tb_log_dir, history, summary.
+Not-a-number and infinite values are written as null. It returns the file's
+path relative to midterm/, for example
+smoke_outputs/results/dev/dev_pretrain.json.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports the standard library and the packages whose versions are
+recorded. Section 2 is the function:
+ 1. Build the record from the inputs, the finish time and the versions.
+ 2. Turn it into JSON text and read it back with the json module's
+    parse_constant hook, which replaces the words NaN, Infinity and
+    -Infinity by None (null).
+ 3. Write it under <path>.tmp, rename it to its final name, return the path.
+
+WHY IT IS DONE THIS WAY
+- One file per run that holds everything (settings, versions, times,
+  history, numbers) makes each number traceable without the logs.
+- A diverged trial has not-a-number losses; strict JSON has no such value,
+  so they become null and the file stays readable by any JSON reader.
+- Writing under a temporary name and renaming means a crash never leaves a
+  half file that the queue would mistake for a finished run.
+- The path is normalised, so with OUTPUT_ROOT "." it reads
+  results/<GROUP>/<RUN_NAME>.json.
+- config_file and tb_log_dir are separate arguments because they are not
+  settings and so are not in cfg.
+
+HOW TO RUN OR CALL IT
+It is called by train.py, for example:
+    path = save_results(cfg, summary, history, started_at, "configs/dev/dev_pretrain.yaml", tb_log_dir)
+    print(f"Results written to {path}")

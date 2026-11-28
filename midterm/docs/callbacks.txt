@@ -1,0 +1,68 @@
+callbacks.py
+
+PURPOSE
+callbacks.py holds the Lightning callbacks the runs use: MyPrintingCallback
+(the course's, unchanged), EpochMetricsCallback (one point per epoch, a
+history and a progress line), KNNValidationCallback (validation k-NN, the
+selection metric of the search), and EarlyStopping (re-exported from
+Lightning, as in the course).
+
+WHERE IT FITS
+train.py's run builds them and hands them to the Trainer. Pretraining uses
+MyPrintingCallback, KNNValidationCallback and EpochMetricsCallback; classifier
+runs use MyPrintingCallback, a ModelCheckpoint, EarlyStopping and
+EpochMetricsCallback. train.py then reads EpochMetricsCallback.history and
+KNNValidationCallback.best_value / best_epoch for the results file.
+It depends on torch, pytorch_lightning, and the helpers extract_features and
+knn_evaluate; KNNValidationCallback reads the attributes of the run's
+ImageDataModule (bank_images, bank_labels, val_images, val_labels, mean, std,
+num_classes).
+
+INPUTS
+- EpochMetricsCallback(run_name, total_epochs): the name shown on the
+  progress line and the number of epochs.
+- KNNValidationCallback(every_n_epochs, k, temperature, headline, chunk_size,
+  encoder_path=None): how often to run, the k-NN settings, which vote is the
+  headline ("cosine" or "exp"), and where to save the best encoder (or None).
+
+OUTPUTS
+- EpochMetricsCallback: "epoch/<name>" scalars in TensorBoard with the epoch
+  on the x-axis; self.history, one row per validated epoch (epoch, the
+  metrics, epoch_seconds, elapsed_seconds); one printed line per epoch, e.g.
+  [dev_pretrain] epoch 1/2 | train_loss 0.7569 | val_loss 0.6988 | val_clean_mse 0.7918 | val_knn_top1 19.80 | 00:00:02
+- KNNValidationCallback: logged val_knn_top1 and val_knn_top5 (headline vote)
+  and val_knn_top1_cosine, _exp, val_knn_top5_cosine, _exp; the attributes
+  best_value and best_epoch; the encoder file at encoder_path, rewritten each
+  time the headline top-1 improves.
+
+HOW IT WORKS, STEP BY STEP
+ 1. Imports, and the lists of metric names that are copied per epoch and
+    printed.
+ 2. MyPrintingCallback prints when training starts and ends.
+ 3. EpochMetricsCallback notes the time at the start of training and of each
+    epoch, and which epoch was validated. At the end of a validated epoch it
+    collects the values from trainer.callback_metrics (a value logged per
+    step and per epoch is found under "<name>_epoch"), adds the timings,
+    appends the row, logs the "epoch/" scalars, and prints the line.
+ 4. KNNValidationCallback, at the end of every every_n_epochs-th validation:
+    extracts h for the pool and the hold-out with the model's encoder on the
+    model's device, runs knn_evaluate, logs the six values, and if the
+    headline top-1 is the best so far (strictly better: ties keep the earlier
+    epoch) remembers it and saves the encoder's weights on the CPU.
+
+WHY IT IS DONE THIS WAY
+- Lightning calls on_train_epoch_end after that epoch's validation, so one
+  row holds both the training and the validation values of the epoch.
+- The epoch as x-axis is the course's idea (EpochMetricsCallback in
+  lec6/callbacks.py): runs of different lengths line up on one chart.
+- The progress line is what "tail" shows of a running queue.
+- The assignment selects hyperparameters by validation k-NN accuracy. The
+  labels are read only here, never by the autoencoder's training step.
+- Saving at the best epoch keeps the encoder the final runs' selection rule
+  points to (plan section 4.5).
+
+HOW TO RUN OR CALL IT
+The callbacks are used by train.py, for example:
+    knn = KNNValidationCallback(1, 20, 0.07, "cosine", 1000, "smoke_outputs/encoders/dev_pretrain.pt")
+    epochs = EpochMetricsCallback("dev_pretrain", 2)
+    trainer = pl.Trainer(callbacks=[MyPrintingCallback(), knn, epochs], ...)

@@ -1,0 +1,19 @@
+\begin{tabular}{lp{0.585\linewidth}l}
+\toprule
+Hyperparameter & Range or fixed value & Selected \\
+\midrule
+Corruption family & none, Gaussian, mask, salt-and-pepper (tuned) & Gaussian \\
+Corruption strength & Gaussian $\sigma\in[0.05, 0.50]$; mask fraction $\in[0.10, 0.75]$; salt-and-pepper fraction $\in[0.10, 0.40]$ (tuned) & 0.408 \\
+Mask patch size & 1, 4, 8 (tuned) & not used \\
+Pretraining learning rate & log-uniform in $[0.0001, 0.003]$ (tuned) & $1.62\times10^{-3}$ \\
+Search & stratified random search, 5 trials per family & 30 trials \\
+Pretraining epochs & 10 per trial; 50 for the final runs (best k-NN epoch kept) &  \\
+Pretraining optimiser and batch & Adam, constant learning rate, batch 256 &  \\
+Width of $h$ & 64 &  \\
+k-NN & $k=20$, cosine similarity, headline vote: cosine, exp temperature 0.07 &  \\
+Linear probe & Adam, learning rate 0.001, batch 256, at most 30 epochs, patience 5 &  \\
+Fine-tuning & Adam, learning rates 0.0001, 0.0003, 0.001 (chosen per cell on the hold-out), batch 128, patience 5 &  \\
+Fine-tuning epochs & 1\%: at most 150, validated every 5; 10\%: at most 60, validated every 2; 100\%: at most 30, validated every 1 &  \\
+Fine-tuning augmentation & random crop (padding 4) and horizontal flip &  \\
+\bottomrule
+\end{tabular}

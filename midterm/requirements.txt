@@ -1,0 +1,11 @@
+# Every package the code imports, pinned to the versions this project was run with (Python 3.12).
+torch==2.15.0
+torchvision==0.29.2
+pytorch-lightning==2.6.6
+torchmetrics==1.9.0
+tensorboard==2.21.0
+matplotlib==3.11.2
+datasets==5.2.0
+pyyaml==6.0.4
+numpy==2.5.5
+pandas==3.1.1

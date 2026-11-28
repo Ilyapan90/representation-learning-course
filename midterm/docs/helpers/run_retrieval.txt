@@ -1,0 +1,61 @@
+helpers/run_retrieval.py
+
+PURPOSE
+run_retrieval(cfg, device) is the work of mode "retrieval": for a few test
+images chosen with a fixed seed, it finds the most similar pool images under
+each of several encoders, for the retrieval grid of the report.
+
+WHERE IT FITS
+train.py calls it for configs/retrieval/retrieval_tiny.yaml (one run, three
+encoders: DAE, plain AE, supervised) and saves the summary in
+results/retrieval/retrieval_tiny.json. make_figures.py draws
+fig_retrieval.pdf from it, reading the images straight from the caches.
+It depends on datamodule.py, helpers/build_encoder.py,
+helpers/extract_features.py, helpers/knn_evaluate.py, torch and numpy.
+
+INPUTS
+- cfg: the run's settings. Read: DATASET, DATA_DIR, SPLITS_DIR, CLASS_LIMIT
+  (and the other data settings the datamodule reads), OUTPUT_ROOT,
+  ENCODER_PATHS (display name -> encoder file, relative to OUTPUT_ROOT),
+  LATENT_DIM, BATCH_SIZE, RETRIEVAL_NUM_QUERIES, RETRIEVAL_NUM_NEIGHBORS,
+  RETRIEVAL_SEED, KNN_TEMPERATURE, KNN_CHUNK_SIZE. USE_TEST_SPLIT must be
+  true (the queries are test images); otherwise it raises ValueError.
+- device: where features and similarities are computed (EVAL_DEVICE).
+Files read: the encoder files, the dataset caches, the label arrays and the
+split file.
+
+OUTPUTS
+A dictionary of plain Python lists:
+- query_index: for each query, its row in <DATA_DIR>/<DATASET>/test_images.npy;
+- query_label: its class;
+- encoders: {display name: {"neighbor_index", "neighbor_label",
+  "neighbor_similarity"}}, each [queries][neighbours], most similar first;
+  neighbor_index counts rows of train_images.npy.
+It writes nothing itself.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports. Section 2 is the function:
+ 1. Set up the classification datamodule with the test split. Work out which
+    cache rows its pool and test tensors come from, by the same rule the
+    datamodule uses (the split file's train_idx, then CLASS_LIMIT), and
+    check that the labels agree; a mismatch raises RuntimeError.
+ 2. Draw RETRIEVAL_NUM_QUERIES distinct test positions with
+    numpy.random.default_rng(RETRIEVAL_SEED), sorted.
+ 3. For each encoder: load it, extract h for the pool and the queries, run
+    knn_evaluate with k = RETRIEVAL_NUM_NEIGHBORS, and store the neighbours'
+    cache rows, labels and cosine similarities.
+
+WHY IT IS DONE THIS WAY
+- The neighbour search is the k-NN search itself, so the grid shows exactly
+  the neighbours that vote in the k-NN evaluation.
+- The same queries for every encoder make the rows comparable.
+- Cache rows (rather than positions inside the datamodule's tensors) mean
+  the figure script can look the images up directly in the memory-mapped
+  caches, with or without CLASS_LIMIT.
+
+HOW TO RUN OR CALL IT
+Through train.py, from inside midterm/:
+    python train.py --config configs/smoke/retrieval/retrieval_tiny.yaml
+(needs the toy DAE, plain-AE and supervised encoders in smoke_outputs/encoders/).
+The last line printed is
+"Results written to smoke_outputs/results/retrieval/retrieval_tiny.json".

@@ -1,0 +1,341 @@
+{
+ "run_name": "robust_sup",
+ "group": "robustness",
+ "mode": "robustness",
+ "config_file": "configs/robustness/robust_sup.yaml",
+ "config": {
+  "ACCELERATOR": "auto",
+  "AUGMENT": false,
+  "AUGMENT_PADDING": 4,
+  "BATCH_SIZE": 256,
+  "BOOTSTRAP_RESAMPLES": 2000,
+  "BOOTSTRAP_SEED": 0,
+  "CLASSIFIER_PATH": "classifiers/lp_tiny_sup.pt",
+  "CLASS_LIMIT": null,
+  "CORRUPTION": "none",
+  "CORRUPTION_STRENGTH": 0.0,
+  "DATASET": "tiny_imagenet",
+  "DATA_DIR": "dataset",
+  "DEVICES": 1,
+  "EARLY_STOPPING_PATIENCE": 5,
+  "ENCODER_PATH": null,
+  "ENCODER_PATHS": {},
+  "EVAL_DEVICE": "mps",
+  "FINETUNE_AUGMENT": true,
+  "FINETUNE_BATCH_SIZE": 128,
+  "FINETUNE_LEARNING_RATES": [
+   0.0001,
+   0.0003,
+   0.001
+  ],
+  "FINETUNE_MAX_EPOCHS": {
+   "1": 150,
+   "10": 60,
+   "100": 30
+  },
+  "FINETUNE_PATIENCE": 5,
+  "FINETUNE_VAL_EVERY": {
+   "1": 5,
+   "10": 2,
+   "100": 1
+  },
+  "FULL_EPOCHS": 50,
+  "GROUP": "robustness",
+  "HOLDOUT_PER_CLASS": 50,
+  "IMAGE_LOG_EVERY_N_EPOCHS": 10,
+  "IMAGE_SIZE": 64,
+  "KNN_CHUNK_SIZE": 1000,
+  "KNN_EVERY_N_EPOCHS": 1,
+  "KNN_HEADLINE_WEIGHTING": "cosine",
+  "KNN_K": 20,
+  "KNN_TEMPERATURE": 0.07,
+  "LABELED_PER_CLASS": {
+   "1": 5,
+   "10": 45,
+   "100": 450
+  },
+  "LABEL_FRACTION": 100,
+  "LATENT_DIM": 64,
+  "LAYER_CANDIDATES": [
+   "conv1_pool4",
+   "conv2_pool4",
+   "conv2_gap",
+   "latent"
+  ],
+  "LEARNING_RATES": [
+   0.001
+  ],
+  "LOG_EVERY_N_STEPS": 50,
+  "MASK_PATCH_SIZE": 1,
+  "MODE": "robustness",
+  "NUM_EPOCHS": 10,
+  "NUM_WORKERS": 0,
+  "OUTPUT_ROOT": ".",
+  "PRECISION": "32-true",
+  "PRETRAIN_BATCH_SIZE": 256,
+  "PROBE_BATCH_SIZE": 256,
+  "PROBE_LEARNING_RATES": [
+   0.001
+  ],
+  "PROBE_MAX_EPOCHS": 30,
+  "PROBE_PATIENCE": 5,
+  "PROXY_EPOCHS": 10,
+  "RETRIEVAL_NUM_NEIGHBORS": 5,
+  "RETRIEVAL_NUM_QUERIES": 8,
+  "RETRIEVAL_SEED": 7,
+  "ROBUSTNESS_SEED": 99,
+  "ROBUSTNESS_SEVERITIES": {
+   "gaussian_blur": [
+    0.5,
+    1.0,
+    2.0
+   ],
+   "contrast": [
+    0.6,
+    0.4,
+    0.2
+   ],
+   "jpeg": [
+    50,
+    25,
+    10
+   ],
+   "pixelate": [
+    48,
+    32,
+    16
+   ]
+  },
+  "RUN_NAME": "robust_sup",
+  "SAVE_ENCODER": false,
+  "SAVE_ENCODER_AS": null,
+  "SEED": 42,
+  "SEEN_CORRUPTION": "gaussian",
+  "SEEN_PATCH_SIZE": 1,
+  "SEEN_STRENGTH": 0.408,
+  "SEEN_STRENGTH_FACTORS": [
+   0.5,
+   1.0,
+   1.5
+  ],
+  "SMOKE_OVERRIDES": {
+   "OUTPUT_ROOT": "smoke_outputs",
+   "CLASS_LIMIT": 10,
+   "TUNING_ROUNDS": 1,
+   "PROXY_EPOCHS": 2,
+   "FULL_EPOCHS": 3,
+   "PROBE_MAX_EPOCHS": 2,
+   "FINETUNE_MAX_EPOCHS": {
+    "1": 2,
+    "10": 2,
+    "100": 2
+   },
+   "FINETUNE_VAL_EVERY": {
+    "1": 1,
+    "10": 1,
+    "100": 1
+   },
+   "FINETUNE_LEARNING_RATES": [
+    0.001,
+    0.0003
+   ],
+   "IMAGE_LOG_EVERY_N_EPOCHS": 1,
+   "LOG_EVERY_N_STEPS": 10
+  },
+  "SPLITS_DIR": "splits",
+  "SPLIT_SEED": 42,
+  "TINY_IMAGENET_REVISION": "5a77092c28e51558c5586e9c5eb71a7e17a5e43f",
+  "TUNING_FAMILIES": {
+   "none": [
+    "none",
+    1
+   ],
+   "gaussian": [
+    "gaussian",
+    1
+   ],
+   "mask1": [
+    "mask",
+    1
+   ],
+   "mask4": [
+    "mask",
+    4
+   ],
+   "mask8": [
+    "mask",
+    8
+   ],
+   "saltpepper": [
+    "salt_pepper",
+    1
+   ]
+  },
+  "TUNING_LR_RANGE": [
+   0.0001,
+   0.003
+  ],
+  "TUNING_ROUNDS": 5,
+  "TUNING_SEED": 42,
+  "TUNING_STRENGTH_RANGES": {
+   "gaussian": [
+    0.05,
+    0.5
+   ],
+   "mask": [
+    0.1,
+    0.75
+   ],
+   "salt_pepper": [
+    0.1,
+    0.4
+   ]
+  },
+  "USE_TEST_SPLIT": true,
+  "VAL_CORRUPTION_SEED": 1234,
+  "VAL_EVERY_N_EPOCHS": 1
+ },
+ "seed": 42,
+ "started_at": "2026-11-26 01:50:39",
+ "finished_at": "2026-11-26 01:51:14",
+ "duration_seconds": 34.806843996047974,
+ "device": "mps",
+ "versions": {
+  "python": "3.12.15",
+  "torch": "2.15.0",
+  "torchvision": "0.29.2",
+  "pytorch_lightning": "2.6.6",
+  "torchmetrics": "1.9.0",
+  "numpy": "2.5.5"
+ },
+ "tb_log_dir": null,
+ "history": [],
+ "summary": {
+  "clean_top1": 29.71,
+  "clean_top5": 54.53,
+  "conditions": [
+   {
+    "family": "gaussian",
+    "kind": "seen",
+    "severity": 0.204,
+    "top1": 3.98,
+    "top5": 13.77,
+    "relative_top1": 0.13396162908111747
+   },
+   {
+    "family": "gaussian",
+    "kind": "seen",
+    "severity": 0.408,
+    "top1": 0.76,
+    "top5": 4.54,
+    "relative_top1": 0.02558061258835409
+   },
+   {
+    "family": "gaussian",
+    "kind": "seen",
+    "severity": 0.612,
+    "top1": 0.56,
+    "top5": 3.42,
+    "relative_top1": 0.018848872433524066
+   },
+   {
+    "family": "gaussian_blur",
+    "kind": "unseen",
+    "severity": 0.5,
+    "top1": 24.32,
+    "top5": 48.47,
+    "relative_top1": 0.8185796028273309
+   },
+   {
+    "family": "gaussian_blur",
+    "kind": "unseen",
+    "severity": 1.0,
+    "top1": 8.78,
+    "top5": 22.85,
+    "relative_top1": 0.295523392797038
+   },
+   {
+    "family": "gaussian_blur",
+    "kind": "unseen",
+    "severity": 2.0,
+    "top1": 5.61,
+    "top5": 15.6,
+    "relative_top1": 0.18882531134298217
+   },
+   {
+    "family": "contrast",
+    "kind": "unseen",
+    "severity": 0.6,
+    "top1": 19.95,
+    "top5": 43.23,
+    "relative_top1": 0.6714910804442948
+   },
+   {
+    "family": "contrast",
+    "kind": "unseen",
+    "severity": 0.4,
+    "top1": 9.73,
+    "top5": 25.58,
+    "relative_top1": 0.3274991585324806
+   },
+   {
+    "family": "contrast",
+    "kind": "unseen",
+    "severity": 0.2,
+    "top1": 2.93,
+    "top5": 9.35,
+    "relative_top1": 0.09861999326825985
+   },
+   {
+    "family": "jpeg",
+    "kind": "unseen",
+    "severity": 50,
+    "top1": 25.22,
+    "top5": 50.0,
+    "relative_top1": 0.8488724335240659
+   },
+   {
+    "family": "jpeg",
+    "kind": "unseen",
+    "severity": 25,
+    "top1": 26.48,
+    "top5": 50.75,
+    "relative_top1": 0.8912823964994951
+   },
+   {
+    "family": "jpeg",
+    "kind": "unseen",
+    "severity": 10,
+    "top1": 16.71,
+    "top5": 37.27,
+    "relative_top1": 0.5624368899360485
+   },
+   {
+    "family": "pixelate",
+    "kind": "unseen",
+    "severity": 48,
+    "top1": 20.48,
+    "top5": 43.19,
+    "relative_top1": 0.6893301918545944
+   },
+   {
+    "family": "pixelate",
+    "kind": "unseen",
+    "severity": 32,
+    "top1": 13.36,
+    "top5": 31.47,
+    "relative_top1": 0.44968024234264553
+   },
+   {
+    "family": "pixelate",
+    "kind": "unseen",
+    "severity": 16,
+    "top1": 6.71,
+    "top5": 18.08,
+    "relative_top1": 0.22584988219454727
+   }
+  ],
+  "mean_relative_top1_unseen": 0.505665881296982,
+  "mean_relative_top1_seen": 0.05946370470099854
+ }
+}

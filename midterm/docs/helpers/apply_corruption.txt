@@ -1,0 +1,75 @@
+helpers/apply_corruption.py
+
+PURPOSE
+apply_corruption(x, kind, strength, patch_size, mean, std, generator=None)
+returns a damaged copy of a batch of normalised images. A denoising
+autoencoder's encoder sees this copy, while its loss compares the
+reconstruction with the clean images.
+
+WHERE IT FITS
+DenoisingAutoEncoder (model.py) calls it in every training step (random
+damage, drawn on the device) and every validation step (seeded damage, so
+the validation loss is repeatable). The robustness test
+(helpers/run_robustness.py) uses it for the "seen" control.
+It depends only on torch.
+
+INPUTS
+- x: normalised images [B, 3, H, W] (H and W divisible by patch_size).
+- kind: "none", "gaussian", "mask" or "salt_pepper".
+- strength: in pixel units, with pixels in [0, 1]: the noise sigma for
+  "gaussian"; the fraction of patches for "mask"; the fraction of pixels for
+  "salt_pepper"; unused for "none".
+- patch_size: the side of a mask patch (1, 4 or 8); patch size 1 is classic
+  pixel masking. Used by "mask" only.
+- mean, std: the channel statistics (from splits/channel_stats.json), used to
+  turn pixel units into normalised units.
+- generator: optional CPU torch.Generator. With one, the random numbers are
+  drawn on the CPU and moved to x's device; without one they are drawn on
+  x's device.
+
+OUTPUTS
+A tensor shaped like x on x's device:
+- "none": x itself;
+- "gaussian": x plus noise N(0, sigma^2) in pixel units (sigma / std in
+  normalised units), no clipping;
+- "mask": every patch of a fixed patch_size grid is set, with probability
+  strength, to 0, the mean colour in normalised space (all three channels);
+- "salt_pepper": every pixel is hit with probability strength and becomes
+  black or white (all three channels) by a fair coin.
+It raises ValueError for any other kind. It writes nothing.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports torch. Section 2 is the function:
+ 1. Choose where to draw random numbers (the CPU with a generator, otherwise
+    x's device) and shape mean and std as [1, 3, 1, 1] on x's device.
+ 2. Apply the kind:
+    - gaussian: draw one standard normal value per entry, multiply by
+      strength / std, add;
+    - mask: draw one uniform number per patch ([B, 1, H/p, W/p]), compare
+      with strength, repeat each decision over its p x p pixels, and set those
+      pixels to 0;
+    - salt_pepper: draw one "hit" and one "white" decision per pixel
+      ([B, 1, H, W]); hit pixels get (0 - mean) / std or (1 - mean) / std.
+
+WHY IT IS DONE THIS WAY
+- The corruptions and their meaning follow Vincent et al. (2010), as the
+  assignment names them; patch masking follows the masked-autoencoder line of
+  work (He et al. 2022) and context encoders (Pathak et al. 2016), which fill
+  masked regions with the mean colour.
+- Strengths in pixel units mean the same for every channel and are easy to
+  read in the hyperparameter table.
+- One decision per pixel or patch is shared by the three channels, so a
+  masked patch or a salt-and-pepper pixel is damaged as a whole.
+- A CPU generator gives exactly the same damage on any device, which keeps
+  the validation loss of a trial the same number every time it is computed.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    import json, torch
+    from helpers.apply_corruption import apply_corruption
+    stats = json.load(open("splits/channel_stats.json"))
+    x = torch.randn(4, 3, 64, 64)
+    damaged = apply_corruption(x, "mask", 0.5, 4, stats["mean"], stats["std"],
+                               generator=torch.Generator().manual_seed(0))
+    print(damaged.shape, (damaged == 0).float().mean().item())
+prints the shape and a masked fraction close to 0.5.

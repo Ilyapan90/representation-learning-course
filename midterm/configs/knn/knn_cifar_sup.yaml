@@ -1,0 +1,7 @@
+# Written by make_configs.py; regenerate instead of editing by hand.
+RUN_NAME: knn_cifar_sup
+GROUP: knn
+MODE: knn
+DATASET: cifar100
+ENCODER_PATH: encoders/supervised_cifar.pt
+USE_TEST_SPLIT: true

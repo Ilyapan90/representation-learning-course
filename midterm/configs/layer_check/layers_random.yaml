@@ -1,0 +1,6 @@
+# Written by make_configs.py; regenerate instead of editing by hand.
+RUN_NAME: layers_random
+GROUP: layer_check
+MODE: layer_check
+DATASET: tiny_imagenet
+ENCODER_PATH: encoders/random_init.pt

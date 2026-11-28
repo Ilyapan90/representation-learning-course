@@ -1,0 +1,5 @@
+# Written by make_configs.py; regenerate instead of editing by hand.
+RUN_NAME: pilot1_random_init
+GROUP: pilot
+OUTPUT_ROOT: pilot_outputs
+MODE: random_init

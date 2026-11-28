@@ -1,0 +1,45 @@
+===== 2026-11-26 01:30:26 start: train.py --config configs/linear_probe/lp_tiny_random.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+
+  | Name               | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------
+0 | encoder            | Sequential         | 1.1 M  | eval  | 0    
+1 | head               | Linear             | 13.0 K | train | 0    
+2 | loss_fn            | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1  | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5  | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------
+13.0 K    Trainable params
+1.1 M     Non-trainable params
+1.1 M     Total params
+4.324     Total estimated model params size (MB)
+6         Modules in train mode
+7         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/loops/fit_loop.py:538: Found 7 module(s) in eval mode at the start of training. This may lead to unexpected behavior during training. If this is intentional, you can ignore this warning.
+Starting to train!
+[lp_tiny_random] epoch 1/30 | train_loss 5.1891 | val_loss 5.0549 | train_top1 2.27 | val_top1 3.54 | val_top5 11.41 | 00:00:03
+[lp_tiny_random] epoch 2/30 | train_loss 4.9634 | val_loss 4.9692 | train_top1 4.32 | val_top1 4.34 | val_top5 13.58 | 00:00:07
+[lp_tiny_random] epoch 3/30 | train_loss 4.8869 | val_loss 4.9355 | train_top1 5.14 | val_top1 4.62 | val_top5 14.33 | 00:00:10
+[lp_tiny_random] epoch 4/30 | train_loss 4.8485 | val_loss 4.9206 | train_top1 5.53 | val_top1 4.87 | val_top5 14.70 | 00:00:14
+[lp_tiny_random] epoch 5/30 | train_loss 4.8260 | val_loss 4.9141 | train_top1 5.83 | val_top1 5.11 | val_top5 14.78 | 00:00:17
+[lp_tiny_random] epoch 6/30 | train_loss 4.8122 | val_loss 4.9101 | train_top1 5.91 | val_top1 5.11 | val_top5 14.95 | 00:00:21
+[lp_tiny_random] epoch 7/30 | train_loss 4.8030 | val_loss 4.9103 | train_top1 6.06 | val_top1 5.08 | val_top5 14.84 | 00:00:24
+[lp_tiny_random] epoch 8/30 | train_loss 4.7969 | val_loss 4.9091 | train_top1 6.11 | val_top1 5.10 | val_top5 14.79 | 00:00:28
+[lp_tiny_random] epoch 9/30 | train_loss 4.7927 | val_loss 4.9101 | train_top1 6.11 | val_top1 5.03 | val_top5 14.99 | 00:00:31
+[lp_tiny_random] epoch 10/30 | train_loss 4.7897 | val_loss 4.9108 | train_top1 6.13 | val_top1 5.05 | val_top5 14.76 | 00:00:35
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'test_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Training is done.
+Results written to results/linear_probe/lp_tiny_random.json

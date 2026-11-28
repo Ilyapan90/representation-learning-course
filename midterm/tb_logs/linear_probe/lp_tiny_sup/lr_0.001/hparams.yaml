@@ -1,0 +1,5 @@
+encoder_path: encoders/supervised_tiny.pt
+freeze_encoder: true
+latent_dim: 64
+learning_rate: 0.001
+num_classes: 200

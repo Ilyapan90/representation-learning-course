@@ -1,0 +1,53 @@
+helpers/random_crop_flip.py
+
+PURPOSE
+random_crop_flip(x, padding) is the data augmentation of fine-tuning: each
+image of a batch is shifted by a random amount (pad, then crop back to the
+original size) and mirrored left-right with probability one half.
+
+WHERE IT FITS
+ImageDataModule.on_after_batch_transfer (datamodule.py) calls it after
+preprocess_images, only when the datamodule was built with augment=True and
+the trainer is training. In this project that is fine-tuning and the
+supervised baseline (AUGMENT: true in their configs). Pretraining, the linear
+probe, validation and test never use it.
+It depends only on torch.
+
+INPUTS
+- x: a float tensor [B, C, H, W] of normalised images, on any device.
+- padding: how many pixels of zeros to add on each side (AUGMENT_PADDING, 4).
+
+OUTPUTS
+A tensor of the same shape, type and device as x. Each image is a window of
+size H x W cut from the padded image at a random offset (0 to 2*padding pixels
+from the top and from the left), mirrored left-right for about half of the
+images. It writes nothing.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports torch. Section 2 is the function:
+ 1. Random crop: pad every image with zeros; draw one vertical and one
+    horizontal offset per image; build the row and column indices of each
+    image's window; and pick all windows at once with one indexing operation.
+ 2. Random flip: draw one number per image; where it is below 0.5, use the
+    image mirrored along its width.
+
+WHY IT IS DONE THIS WAY
+- Pad 4 and crop, with a horizontal flip, is the standard augmentation for
+  classifying small images; it is used for every fine-tuned model alike, so
+  the comparison stays fair.
+- The images are already normalised, so zero is the mean colour: the padding
+  adds no new colour.
+- The offsets are drawn per image, so images in one batch get different
+  shifts. The whole batch is cropped in one indexing operation on the device;
+  a Python loop over 128 images would be slow on the GPU.
+- With padding 0 the crop changes nothing, and only the flip remains.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    import torch
+    from helpers.random_crop_flip import random_crop_flip
+    x = torch.randn(8, 3, 64, 64)
+    out = random_crop_flip(x, 4)
+    print(out.shape, out.dtype)
+prints
+    torch.Size([8, 3, 64, 64]) torch.float32

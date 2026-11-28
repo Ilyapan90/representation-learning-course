@@ -1,0 +1,64 @@
+helpers/extract_features.py
+
+PURPOSE
+extract_features(encoder, images_uint8, mean, std, device, layer="latent",
+batch_size=1024) computes an encoder's features for many images, batch by
+batch, and returns them as one CPU tensor.
+
+WHERE IT FITS
+The k-NN monitor in callbacks.py calls it after every validation of a
+pretraining run, for the pool (the bank) and the hold-out (the queries).
+Later packages use it for the final k-NN evaluation, the linear probe's
+feature scaling, the layer check and the retrieval grid.
+It depends on torch and on helpers/preprocess_images.py.
+
+INPUTS
+- encoder: an encoder made by build_encoder (an nn.Sequential), on any device
+  and in any mode.
+- images_uint8: uint8 images [N, 3, 64, 64] on the CPU (for example the
+  datamodule's bank_images).
+- mean, std: the channel statistics.
+- device: where to run the encoder ("mps", "cuda" or "cpu").
+- layer: which features to return:
+  "latent"      the encoder's output h, 64 numbers;
+  "conv1_pool4" the first conv block, average-pooled to 4x4, 512 numbers;
+  "conv2_pool4" the second conv block, average-pooled to 4x4, 1,024 numbers;
+  "conv2_gap"   the second conv block, global-average-pooled, 64 numbers.
+- batch_size: images per batch (1,024).
+
+OUTPUTS
+A float32 CPU tensor [N, D] of raw (not normalised) features. The encoder is
+left in the mode and on the device it had before. It raises ValueError for an
+unknown layer. It writes nothing.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports torch and preprocess_images. Section 2 is the function:
+ 1. Remember the encoder's mode and device; switch it to eval mode on device.
+ 2. For each batch, without gradients: move the uint8 images to the device,
+    preprocess them, run the encoder (or its first two or four layers, which
+    are slices of the nn.Sequential), pool and flatten if needed, and move the
+    result to the CPU.
+ 3. Put the encoder back as it was and join the batches.
+
+WHY IT IS DONE THIS WAY
+- Batches keep memory small: only one batch is ever held as floats, never
+  the whole pool.
+- Eval mode and no gradients are right for measuring a representation; the
+  encoder is restored because the k-NN monitor calls this in the middle of
+  training.
+- The earlier layers are the encoder's own slices, so the layer check needs
+  no second model; pooling keeps their k-NN bank small (90,000 x 1,024
+  floats is 369 MB).
+- The features are returned raw because the users differ: k-NN normalises
+  them, the probe standardises them.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    import json, torch
+    from helpers.build_encoder import build_encoder
+    from helpers.extract_features import extract_features
+    stats = json.load(open("splits/channel_stats.json"))
+    images = torch.zeros(10, 3, 64, 64, dtype=torch.uint8)
+    print(extract_features(build_encoder(64), images, stats["mean"], stats["std"], "cpu").shape)
+prints
+    torch.Size([10, 64])

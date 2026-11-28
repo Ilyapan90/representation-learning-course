@@ -1,0 +1,61 @@
+helpers/make_splits.py
+
+PURPOSE
+make_splits(labels, holdout_per_class, labeled_per_class, seed) divides a
+training set into the validation hold-out, the pool, and the 1% and 10% label
+subsets. Every part has the same number of images per class.
+
+WHERE IT FITS
+ImageDataModule.prepare_data (datamodule.py) calls it once per dataset, when
+the split file splits/<dataset>.npz does not exist yet, and saves the result
+there. Every later run reads that file, so every model sees exactly the same
+hold-out and the same label subsets. Acceptance check WP2.2 calls it again to
+show that the rule gives the same file every time.
+It depends only on numpy.
+
+INPUTS
+- labels: the training labels, one integer per image (for Tiny-ImageNet
+  100,000 labels, 500 per class).
+- holdout_per_class: hold-out images per class (50).
+- labeled_per_class: images per class in each label subset, as a dictionary
+  {1: 5, 10: 45, 100: 450}. The 100 entry must equal the pool size per class.
+- seed: the seed of the random permutation (SPLIT_SEED, 42).
+
+OUTPUTS
+A dictionary of four sorted int32 index arrays into the training set:
+- train_idx: the pool, which is also the 100% subset (450 per class);
+- val_idx: the hold-out (50 per class);
+- labeled_1_idx: the 1% subset (5 per class);
+- labeled_10_idx: the 10% subset (45 per class).
+It raises ValueError if a class's pool does not have labeled_per_class[100]
+images. The function writes nothing.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports numpy. Section 2 is the function:
+ 1. Make one random generator, numpy.random.default_rng(seed).
+ 2. For each class in increasing order: take the indices of its images and
+    shuffle them with the generator. The first holdout_per_class shuffled
+    indices are the hold-out; the rest is the pool. The first 5 of the pool are
+    the 1% subset and the first 45 the 10% subset.
+ 3. Join the classes, sort each part, and return the four arrays as int32.
+
+WHY IT IS DONE THIS WAY
+- Splitting class by class makes each part class-balanced, as the assignment
+  asks for the label subsets.
+- Taking the subsets from the front of the same shuffled pool nests them:
+  every 1% image is in the 10% subset and every 10% image is in the pool.
+  A model trained on more labels therefore sees the smaller set too.
+- numpy's generator is separate from torch's, so making the splits never
+  changes the random numbers a training run draws afterwards.
+- The function is pure (no file access), so the rule can be checked against
+  the saved file at any time.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    import numpy as np
+    from helpers.make_splits import make_splits
+    labels = np.load("dataset/tiny_imagenet/train_labels.npy")
+    splits = make_splits(labels, 50, {1: 5, 10: 45, 100: 450}, 42)
+    print({name: len(idx) for name, idx in splits.items()})
+prints
+    {'train_idx': 90000, 'val_idx': 10000, 'labeled_1_idx': 1000, 'labeled_10_idx': 9000}

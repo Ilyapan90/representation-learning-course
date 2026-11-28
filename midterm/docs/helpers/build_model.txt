@@ -1,0 +1,67 @@
+helpers/build_model.py
+
+PURPOSE
+build_model(cfg, learning_rate, datamodule) returns the LightningModule that
+a run's MODE trains, like the course's utils.build_model.
+
+WHERE IT FITS
+train.py's run calls it right after the datamodule is set up, and again when
+it reloads the best classifier; the acceptance checks call it the same way.
+It is the one place that maps a mode to a model.
+It depends on model.py (DenoisingAutoEncoder, EncoderClassifier),
+helpers/extract_features.py, and a set-up ImageDataModule from datamodule.py.
+
+INPUTS
+- cfg: the run's settings from load_config. It reads MODE and LATENT_DIM;
+  for "pretrain" also CORRUPTION, CORRUPTION_STRENGTH, MASK_PATCH_SIZE,
+  VAL_CORRUPTION_SEED and IMAGE_LOG_EVERY_N_EPOCHS; for the classifier modes
+  OUTPUT_ROOT, ENCODER_PATH and EVAL_DEVICE.
+- learning_rate: the learning rate of this run (one entry of LEARNING_RATES).
+- datamodule: a set-up ImageDataModule. Its channel statistics go to the
+  autoencoder; its class count sizes the classifier head; the probe's
+  feature statistics are computed on its training images.
+File read: the encoder file <OUTPUT_ROOT>/<ENCODER_PATH> (classifier modes).
+
+OUTPUTS
+- "pretrain": a new DenoisingAutoEncoder.
+- "linear_probe": an EncoderClassifier with the encoder loaded and frozen,
+  and its feature scaling set to the mean and standard deviation of h over
+  the training images.
+- "finetune": an EncoderClassifier with the encoder loaded and trainable, no
+  feature scaling.
+For any other mode it raises ValueError. It writes nothing.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports os, extract_features and the model classes. Section 2:
+ 1. "pretrain": build the DenoisingAutoEncoder from the settings and the
+    datamodule's statistics (as plain lists).
+ 2. "linear_probe" or "finetune": build the EncoderClassifier with the
+    encoder file and the datamodule's class count, frozen for the probe.
+    For the probe, extract h of all training images on EVAL_DEVICE (in
+    batches) and set their per-dimension mean and standard deviation; a
+    standard deviation below 1e-6 is raised to 1e-6 so nothing divides by 0.
+ 3. Any other mode: ValueError.
+
+WHY IT IS DONE THIS WAY
+- One mapping from mode to model, as in the course, so train.py and the
+  checks build exactly the same model.
+- Each model's first act is to build its encoder, and this function draws
+  no random numbers before that, so under the run's seed the starting
+  weights are always the same; the feature extraction uses no random numbers.
+- The probe's scaling is fixed before training, so the probe stays a plain
+  linear classifier on h; it is computed here because it needs the
+  datamodule's images and the loaded encoder.
+- ENCODER_PATH is relative to OUTPUT_ROOT, so a toy run reads toy encoders
+  and a real run real ones.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.load_config import load_config
+    from helpers.build_model import build_model
+    from datamodule import ImageDataModule
+    cfg = load_config("configs/dev/dev_pretrain.yaml"); cfg["EVAL_DEVICE"] = "cpu"
+    dm = ImageDataModule(cfg, task="pretrain", batch_size=256); dm.prepare_data(); dm.setup("fit")
+    model = build_model(cfg, 0.001, dm)
+    print(type(model).__name__)
+prints
+    DenoisingAutoEncoder

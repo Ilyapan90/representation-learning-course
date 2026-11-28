@@ -1,0 +1,71 @@
+run_queue.py
+
+PURPOSE
+run_queue.py runs many config files one after another, each as its own
+train.py process, and can report how far a queue has got:
+    python run_queue.py <folders or files...> [--status] [--force]
+
+WHERE IT FITS
+It comes after make_configs.py, which writes the config files, and it starts
+train.py once per file. The long queues (tuning, final pretraining,
+evaluation) are launched with it in the background; the smoke path uses it
+with --force.
+It depends on helpers/load_config.py (to find each run's results and log
+files) and on train.py, which it starts with the same Python interpreter.
+
+INPUTS
+- paths: config folders (all *.yaml inside, sorted by name) and single config
+  files, processed in the order given.
+- --status: only report; start nothing.
+- --force: run a config even if its results file exists; the results file is
+  replaced when the new run finishes.
+Files read: each config file, its results file
+<OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>.json, and its log.
+
+OUTPUTS
+- For each run that is started: <OUTPUT_ROOT>/logs/<RUN_NAME>.log receives a
+  header line with the start time and everything train.py prints.
+- Printed lines:
+  "SKIP <run> (done)" for a finished run;
+  "DONE <run> in mm:ss" or "FAILED <run> (exit code N), see <log>";
+  "FAILED <file>: cannot load it (...)" for a config that cannot be read;
+  at the end, "N done, M skipped, K failed" followed by ": <names>" when
+  something failed.
+- With --status, one line per config:
+  "DONE <run> in mm:ss | <headline number>" (results file exists; the time
+  is the run's own duration from its results file, without start-up; the
+  number is the first of val_knn_top1, test_top1, val_top1, val_cosine_top1,
+  clean_top1 that the run's summary has, and is left out when it has none,
+  as for random_init, layer_check and retrieval runs),
+  "STARTED <run> | last log line: ..." (log exists but no results: running,
+  failed or interrupted),
+  "PENDING <run>".
+- Exit code 0 only if nothing failed.
+
+HOW IT WORKS, STEP BY STEP
+ 1. Read the arguments.
+ 2. Expand folders into their *.yaml files, sorted by name.
+ 3. For each config: load it with load_config (an error counts as a failed
+    run and the queue goes on); work out its results and log paths. With
+    --status, print its state and go on. Otherwise skip it if its results
+    file exists (unless --force), or start "train.py --config <file>" as a
+    separate process, append its output to the log, wait, and print DONE or
+    FAILED.
+ 4. Print the summary line and exit with 0 or 1.
+
+WHY IT IS DONE THIS WAY
+- One process per run costs a few seconds of start-up, and in exchange every
+  run starts from a clean state, a crash cannot take the queue down, and
+  memory is returned between runs.
+- The results file is the marker of a finished run, so restarting after an
+  interruption is just running the same command again: finished runs are
+  skipped and the interrupted run starts again from its first epoch.
+- Names are sorted, so the tuning trials run round by round (tune_r0_*
+  first) and a queue stopped early leaves complete rounds.
+- The exit code tells whoever launched the queue in the background whether
+  every run succeeded.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    python run_queue.py configs/tuning --status
+prints one line per tuning trial, for example "PENDING  tune_r0_gaussian".

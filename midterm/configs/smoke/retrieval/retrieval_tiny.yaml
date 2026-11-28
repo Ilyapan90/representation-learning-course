@@ -1,0 +1,11 @@
+# Written by make_configs.py; regenerate instead of editing by hand.
+RUN_NAME: retrieval_tiny
+GROUP: retrieval
+MODE: retrieval
+DATASET: tiny_imagenet
+ENCODER_PATHS: {DAE: encoders/dae_final.pt, Plain AE: encoders/ae_final.pt, Supervised: encoders/supervised_tiny.pt}
+USE_TEST_SPLIT: true
+OUTPUT_ROOT: smoke_outputs
+CLASS_LIMIT: 10
+IMAGE_LOG_EVERY_N_EPOCHS: 1
+LOG_EVERY_N_STEPS: 10

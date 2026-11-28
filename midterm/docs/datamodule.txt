@@ -1,0 +1,90 @@
+datamodule.py
+
+PURPOSE
+datamodule.py holds ImageDataModule, the one PyTorch Lightning data module of
+the project. It serves Tiny-ImageNet or CIFAR-100 at 64x64 for every mode:
+images only for pretraining, (images, labels) for classifiers. It prepares
+the data on first use and keeps the test split locked unless a run's config
+unlocks it.
+
+WHERE IT FITS
+train.py builds one ImageDataModule per run, calls prepare_data and setup,
+and hands it to the Lightning Trainer, as the course's train.py does with its
+MnistDataModule. The k-NN callback and the evaluation helpers read its
+attributes (bank_images, val_images, mean, std, ...) directly.
+It depends on the helpers prepare_dataset, make_splits, preprocess_images and
+random_crop_flip (all in helpers/), on numpy, torch and pytorch_lightning,
+and on the settings produced by helpers/load_config.py.
+
+INPUTS
+- cfg: the run's settings from load_config. It reads DATASET, DATA_DIR,
+  SPLITS_DIR, LABEL_FRACTION, USE_TEST_SPLIT, CLASS_LIMIT, HOLDOUT_PER_CLASS,
+  LABELED_PER_CLASS, SPLIT_SEED, IMAGE_SIZE, TINY_IMAGENET_REVISION,
+  NUM_WORKERS and AUGMENT_PADDING.
+- task: "pretrain" (batches are bare image tensors) or "classify" (batches
+  are images and labels).
+- batch_size: the batch size of every loader.
+- augment: True to apply the random crop and flip to training batches.
+Files read: dataset/<name>/*.npy and class_names.json, splits/<name>.npz,
+splits/channel_stats.json.
+
+OUTPUTS
+Files written, only when missing: the caches in dataset/ (through
+prepare_dataset), splits/tiny_imagenet.npz and splits/cifar100.npz (the four
+index arrays, the seed and the SHA-256 of the training labels), and
+splits/channel_stats.json (per-channel mean and std of the Tiny-ImageNet pool,
+in [0, 1] units).
+Attributes after setup: train_images and train_labels (the pool for
+pretraining; the subset of LABEL_FRACTION for classifiers), bank_images and
+bank_labels (always the whole pool, for k-NN), val_images and val_labels (the
+hold-out), test_images and test_labels (None unless USE_TEST_SPLIT is true),
+mean and std (float32 tensors of length 3), num_classes, class_names.
+Images are uint8 tensors [N, 3, 64, 64]; labels are int64 tensors.
+Batches leave on_after_batch_transfer as normalised float32 images.
+
+HOW IT WORKS, STEP BY STEP
+ 1. Imports, and the table from LABEL_FRACTION (1, 10, 100) to the split-file
+    entry a classifier trains on.
+ 2. __init__ stores the settings; nothing is loaded yet.
+ 3. prepare_data builds what is missing on disk: for Tiny-ImageNet (always,
+    because it is the source of the statistics) and the run's dataset, the
+    cache, then the split file from the training labels; then the channel
+    statistics over the 90,000 Tiny-ImageNet pool images, in chunks. Each file
+    is written under a temporary name and renamed.
+ 4. setup loads the run's data into memory once (a second call returns at
+    once): it picks the indices of bank, hold-out and training part from the
+    split file, keeps only labels below CLASS_LIMIT if set, copies those
+    images into uint8 tensors in channel-first order, loads the test split
+    only if it is unlocked, and reads the statistics and class names.
+ 5. The loaders: training is shuffled, validation and test are not. The test
+    loader raises RuntimeError("the test split is locked: USE_TEST_SPLIT is
+    false") while the flag is off.
+ 6. on_after_batch_transfer runs on the device after each batch is moved
+    there: preprocess_images, then random_crop_flip if augment is on and the
+    trainer is training. With no trainer attached it only preprocesses.
+
+WHY IT IS DONE THIS WAY
+- The whole pool fits in memory as bytes (1.1 GB), so the loaders read
+  tensors directly with no worker processes; on macOS every worker would copy
+  the array. The model, not the data, is the bottleneck.
+- Pretraining batches are bare image tensors, so no label can reach an
+  autoencoder's training step.
+- The bank is always the full pool. When the training part is the pool too,
+  both names point to one tensor instead of two 1.1 GB copies.
+- setup uses no random numbers, so a run that is seeded just before it builds
+  exactly the same starting encoder as the saved random-init encoder.
+- The test split is locked by default and not even loaded, so tuning cannot
+  read it by accident.
+- Converting to float, normalising and augmenting happen on the device,
+  where they are cheap; augmentation never touches validation or test batches.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.load_config import load_config
+    from datamodule import ImageDataModule
+    cfg = load_config("configs/dev/dev_pretrain.yaml")
+    dm = ImageDataModule(cfg, task="classify", batch_size=64)
+    dm.prepare_data(); dm.setup("fit")
+    print(tuple(dm.train_images.shape), dm.num_classes)
+prints
+    (4500, 3, 64, 64) 10

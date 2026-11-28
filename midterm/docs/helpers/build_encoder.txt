@@ -1,0 +1,47 @@
+helpers/build_encoder.py
+
+PURPOSE
+build_encoder(latent_dim) returns the backbone of the whole project: the
+course's small convolutional encoder, adapted to 3-channel 64x64 images. Its
+output is h, the representation every evaluation measures.
+
+WHERE IT FITS
+DenoisingAutoEncoder (model.py) builds its encoder with it, train.py's
+random_init mode saves an untrained one, and the classifier and evaluation
+code build one to load a saved encoder file into. Because all of them call
+this one function, every encoder file fits every model.
+It depends only on torch.
+
+INPUTS
+latent_dim: the width of h (LATENT_DIM, 64).
+
+OUTPUTS
+An nn.Sequential with six layers:
+Conv2d(3, 32, 3, stride 2, padding 1) -> ReLU -> Conv2d(32, 64, 3, stride 2,
+padding 1) -> ReLU -> Flatten -> Linear(64*16*16, latent_dim).
+Shapes: [B, 3, 64, 64] -> [B, 32, 32, 32] -> [B, 64, 16, 16] -> [B, 16384]
+-> [B, 64]. 1,068,032 parameters, no BatchNorm. It writes nothing.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports torch.nn. Section 2 returns the six layers in order.
+The weights are drawn from torch's random generator when the layers are made,
+so the same seed just before the call gives the same starting encoder.
+
+WHY IT IS DONE THIS WAY
+- The assignment fixes the backbone as the small encoder of the course's
+  SimCLR class (lec4/model.py, lines 394 to 401). Only the input is adapted:
+  3 colour channels instead of 1, and 64x64 pixels, so the two stride-2
+  convolutions end at 16x16 and the linear layer reads 64*16*16 numbers.
+- h is the output of the last Linear layer, as in the course, where the
+  probe head and the SimCLR projector both read it; Part B compares on the
+  same vector.
+- Keeping it in one function means a layer can never differ between models.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    import torch
+    from helpers.build_encoder import build_encoder
+    encoder = build_encoder(64)
+    print(encoder(torch.zeros(2, 3, 64, 64)).shape)
+prints
+    torch.Size([2, 64])

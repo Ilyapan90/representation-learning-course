@@ -1,0 +1,7 @@
+# Toy run that saves the random-init encoder (the starting point of every model) under smoke_outputs/.
+RUN_NAME: dev_random_init
+GROUP: dev
+MODE: random_init
+OUTPUT_ROOT: smoke_outputs
+CLASS_LIMIT: 10
+NUM_EPOCHS: 2

@@ -1,0 +1,56 @@
+===== 2026-11-26 01:26:40 start: train.py --config configs/linear_probe/lp_cifar_random.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+
+  | Name               | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------
+0 | encoder            | Sequential         | 1.1 M  | eval  | 0    
+1 | head               | Linear             | 6.5 K  | train | 0    
+2 | loss_fn            | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1  | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5  | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------
+6.5 K     Trainable params
+1.1 M     Non-trainable params
+1.1 M     Total params
+4.298     Total estimated model params size (MB)
+6         Modules in train mode
+7         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/loops/fit_loop.py:538: Found 7 module(s) in eval mode at the start of training. This may lead to unexpected behavior during training. If this is intentional, you can ignore this warning.
+Starting to train!
+[lp_cifar_random] epoch 1/30 | train_loss 4.4080 | val_loss 4.1692 | train_top1 5.17 | val_top1 8.62 | val_top5 24.66 | 00:00:01
+[lp_cifar_random] epoch 2/30 | train_loss 4.0615 | val_loss 4.0026 | train_top1 10.45 | val_top1 11.52 | val_top5 30.36 | 00:00:03
+[lp_cifar_random] epoch 3/30 | train_loss 3.9325 | val_loss 3.9291 | train_top1 12.71 | val_top1 12.40 | val_top5 32.32 | 00:00:05
+[lp_cifar_random] epoch 4/30 | train_loss 3.8631 | val_loss 3.8875 | train_top1 13.88 | val_top1 12.86 | val_top5 33.68 | 00:00:07
+[lp_cifar_random] epoch 5/30 | train_loss 3.8187 | val_loss 3.8612 | train_top1 14.47 | val_top1 13.20 | val_top5 33.94 | 00:00:08
+[lp_cifar_random] epoch 6/30 | train_loss 3.7879 | val_loss 3.8423 | train_top1 14.88 | val_top1 13.56 | val_top5 34.46 | 00:00:10
+[lp_cifar_random] epoch 7/30 | train_loss 3.7649 | val_loss 3.8298 | train_top1 15.32 | val_top1 13.84 | val_top5 34.76 | 00:00:12
+[lp_cifar_random] epoch 8/30 | train_loss 3.7476 | val_loss 3.8214 | train_top1 15.47 | val_top1 14.04 | val_top5 35.18 | 00:00:14
+[lp_cifar_random] epoch 9/30 | train_loss 3.7336 | val_loss 3.8138 | train_top1 15.77 | val_top1 13.98 | val_top5 35.02 | 00:00:16
+[lp_cifar_random] epoch 10/30 | train_loss 3.7227 | val_loss 3.8100 | train_top1 15.87 | val_top1 14.24 | val_top5 34.80 | 00:00:17
+[lp_cifar_random] epoch 11/30 | train_loss 3.7139 | val_loss 3.8067 | train_top1 15.98 | val_top1 14.28 | val_top5 34.98 | 00:00:19
+[lp_cifar_random] epoch 12/30 | train_loss 3.7064 | val_loss 3.8029 | train_top1 16.15 | val_top1 14.28 | val_top5 35.38 | 00:00:21
+[lp_cifar_random] epoch 13/30 | train_loss 3.6999 | val_loss 3.8017 | train_top1 16.21 | val_top1 14.34 | val_top5 34.98 | 00:00:23
+[lp_cifar_random] epoch 14/30 | train_loss 3.6948 | val_loss 3.8001 | train_top1 16.28 | val_top1 14.24 | val_top5 35.06 | 00:00:24
+[lp_cifar_random] epoch 15/30 | train_loss 3.6903 | val_loss 3.7985 | train_top1 16.25 | val_top1 14.30 | val_top5 34.94 | 00:00:26
+[lp_cifar_random] epoch 16/30 | train_loss 3.6866 | val_loss 3.7975 | train_top1 16.28 | val_top1 14.50 | val_top5 35.32 | 00:00:28
+[lp_cifar_random] epoch 17/30 | train_loss 3.6832 | val_loss 3.7984 | train_top1 16.33 | val_top1 14.26 | val_top5 35.12 | 00:00:30
+[lp_cifar_random] epoch 18/30 | train_loss 3.6803 | val_loss 3.7975 | train_top1 16.55 | val_top1 14.22 | val_top5 35.32 | 00:00:31
+[lp_cifar_random] epoch 19/30 | train_loss 3.6777 | val_loss 3.7956 | train_top1 16.58 | val_top1 14.50 | val_top5 35.38 | 00:00:33
+[lp_cifar_random] epoch 20/30 | train_loss 3.6755 | val_loss 3.7956 | train_top1 16.56 | val_top1 14.30 | val_top5 35.36 | 00:00:35
+[lp_cifar_random] epoch 21/30 | train_loss 3.6737 | val_loss 3.7965 | train_top1 16.56 | val_top1 14.16 | val_top5 35.30 | 00:00:37
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'test_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Training is done.
+Results written to results/linear_probe/lp_cifar_random.json

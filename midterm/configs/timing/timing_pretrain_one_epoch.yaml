@@ -1,0 +1,11 @@
+# Written by make_configs.py; regenerate instead of editing by hand.
+RUN_NAME: timing_pretrain_one_epoch
+GROUP: timing
+MODE: pretrain
+OUTPUT_ROOT: pilot_outputs
+NUM_EPOCHS: 1
+BATCH_SIZE: 256
+LEARNING_RATES: [0.001]
+CORRUPTION: mask
+CORRUPTION_STRENGTH: 0.5
+MASK_PATCH_SIZE: 4

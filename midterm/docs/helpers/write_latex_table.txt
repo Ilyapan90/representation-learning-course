@@ -1,0 +1,64 @@
+helpers/write_latex_table.py
+
+PURPOSE
+write_latex_table(path, header, rows, column_format) writes one LaTeX
+tabular with booktabs rules to a .tex file, which the report includes with
+\input.
+
+WHERE IT FITS
+make_tables.py calls it for every table of the report (tab_*.tex in
+report/assets/). The report (report/part_a_report.tex) wraps each one in a
+table environment with its caption. It depends only on the standard library
+(os).
+
+INPUTS
+- path: the .tex file to write; its folder is created if needed.
+- header: a list of header rows.
+- rows: a list of body rows.
+  A row is a list of cells, or a plain string written as it is (for example
+  "\midrule" between blocks, or a "\cmidrule..." line inside the header).
+  Cells: None -> "--" (a missing result); a float -> two decimals, a
+  negative one with a typeset minus sign ("$-$", not a hyphen); anything
+  else -> written as given (so text and numbers with other formats are
+  passed already formatted).
+- column_format: the tabular's column specification, e.g. "lrr".
+
+OUTPUTS
+The file at path:
+    \begin{tabular}{<column_format>}
+    \toprule
+    <header rows>
+    \midrule
+    <body rows>
+    \bottomrule
+    \end{tabular}
+Each list row ends with "\\". Nothing is returned.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports os. Section 2 is the function:
+ 1. Start with \begin{tabular} and \toprule; add the header rows, \midrule,
+    the body rows, \bottomrule and \end{tabular}, turning each cell into text
+    by the rule above.
+ 2. Create the folder and write the lines.
+
+WHY IT IS DONE THIS WAY
+- Every table is built the same way, and a missing result never stops the
+  table script: it shows as a dash.
+- The table environment and caption stay in the report source, where the
+  text that refers to them is written.
+- Identical inputs give an identical file (no dates or paths inside), so
+  regenerated assets do not change (check WP8.3).
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.write_latex_table import write_latex_table
+    write_latex_table("/tmp/t.tex", [["Model", "top-1"]], [["DAE", 12.345], ["AE", None]], "lr")
+writes
+    \begin{tabular}{lr}
+    \toprule
+    Model & top-1 \\
+    \midrule
+    DAE & 12.35 \\
+    AE & -- \\
+    \bottomrule
+    \end{tabular}

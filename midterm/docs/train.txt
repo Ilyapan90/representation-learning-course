@@ -1,0 +1,98 @@
+train.py
+
+PURPOSE
+train.py is the only launcher of Part A. One call runs one config file:
+    python train.py --config configs/<group>/<run>.yaml
+and writes one results file, <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>.json.
+The last line it prints is "Results written to <path>".
+
+WHERE IT FITS
+Every experiment starts here, by hand or through run_queue.py, which starts
+one train.py process per config file. It is modelled
+on the course's lec6/train.py: the same order of seed, logger, datamodule,
+model, callbacks and Trainer.
+It depends on config.py (through helpers/load_config.py), datamodule.py,
+callbacks.py, model.py (through helpers/build_model.py), the helpers
+build_encoder and save_results, torch, numpy and pytorch_lightning. The modes
+knn, layer_check, retrieval and robustness import their helper
+(helpers/run_knn_evaluation.py, run_layer_check.py, run_retrieval.py and
+run_robustness.py) inside their branch.
+
+INPUTS
+--config: the path of the run's YAML file. Through it: the image caches in
+dataset/, the split files in splits/, and the encoder or classifier files the
+config names (relative to OUTPUT_ROOT).
+
+OUTPUTS
+Always: the results file. By mode:
+- pretrain: TensorBoard logs in <OUTPUT_ROOT>/tb_logs/<GROUP>/<RUN_NAME>/, and
+  with SAVE_ENCODER the best-validation-k-NN encoder as
+  <OUTPUT_ROOT>/encoders/<RUN_NAME>.pt;
+- random_init: <OUTPUT_ROOT>/encoders/random_init.pt;
+- linear_probe, finetune: TensorBoard logs per learning rate, checkpoints in
+  <OUTPUT_ROOT>/checkpoints/<RUN_NAME>/lr_<value>/best.ckpt, the classifier in
+  <OUTPUT_ROOT>/classifiers/<RUN_NAME>.pt, the encoder alone under
+  SAVE_ENCODER_AS if set, and with the test split
+  <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>_test_top5.npy;
+- knn, layer_check, retrieval, robustness: whatever their helper writes.
+Every path stored in the results file is relative to midterm/ and includes
+the output root, so it can be opened as written.
+
+HOW IT WORKS, STEP BY STEP
+ 1. Imports, and the course's torch.set_float32_matmul_precision("medium").
+ 2. run(cfg, learning_rate), one training run:
+    seed (pl.seed_everything) -> TensorBoardLogger -> ImageDataModule
+    (prepare_data, setup) -> build_model -> the config as a TensorBoard text
+    entry -> callbacks -> pl.Trainer -> trainer.fit. It returns a dictionary
+    with the learning rate, the per-epoch history, the best validation value
+    and its epoch, the number of epochs run, the best weights' path, the
+    TensorBoard folder and the training time.
+ 3. Read --config with load_config and resolve EVAL_DEVICE ("auto" -> cuda,
+    else mps, else cpu).
+ 4. pretrain: exactly one learning rate; one run; the summary holds the
+    values of the final epoch, the best validation-k-NN epoch with its
+    values, the encoder's path and the seconds per epoch.
+ 5. linear_probe, finetune: one run per learning rate, each reseeded, so
+    every learning rate starts from the same head and the same data order.
+    In each run a ModelCheckpoint keeps the weights of the best hold-out
+    top-1 (it saves only on a strict improvement, so ties keep the earliest
+    epoch); the best epoch is the first history row with the highest val_top1,
+    the same epoch. Early stopping ends a run after EARLY_STOPPING_PATIENCE
+    validations without improvement. Then keep the learning rate with the best
+    hold-out top-1 (tie: the smaller learning rate); load its best checkpoint
+    into a fresh model; validate; test once if USE_TEST_SPLIT; save the
+    classifier, the encoder alone if SAVE_ENCODER_AS, and the top-5 test
+    predictions. The history in the results file holds the rows of every
+    learning rate, each with a learning_rate column.
+ 6. random_init: seed, build_encoder, save it untrained.
+ 7. knn, layer_check, retrieval, robustness: call the helper of that name.
+ 8. save_results, then print where the file went.
+
+WHY IT IS DONE THIS WAY
+- One config file per run, one results file per run: "every run launched by
+  the course train.py with its own config file", as the assignment asks.
+- The order seed -> logger -> datamodule -> model, with nothing drawing
+  random numbers in between, makes a pretraining run start from exactly the
+  encoder that random_init saves, so the random-init baseline is the true
+  starting point.
+- Two deliberate differences from the course's train.py:
+  1. No early stopping during pretraining. The course stops on val_loss; here
+     every tuning trial must train equally long (10 epochs), or trials would
+     be compared after different amounts of training.
+  2. No test stage in pretrain mode. The course runs trainer.test after every
+     run; here the test split is for final numbers only, and the datamodule
+     keeps it locked unless a config sets USE_TEST_SPLIT.
+- The course's other lines are kept: the float32 precision setting,
+  pl.seed_everything, TensorBoardLogger with default_hp_metric=False, and
+  saving model.encoder.state_dict() alone.
+- No progress bar (logs are read with tail; the callbacks print one line per
+  epoch) and no sanity validation (it would add a k-NN pass that counts for
+  nothing).
+- The helpers of later modes are imported inside their branch, so a
+  missing or unfinished later file cannot break pretraining.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    python train.py --config configs/dev/dev_pretrain.yaml
+ends with
+    Results written to smoke_outputs/results/dev/dev_pretrain.json

@@ -1,0 +1,36 @@
+===== 2026-11-25 21:23:40 start: train.py --config configs/tuning/tune_r0_saltpepper.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+
+  | Name    | Type       | Params | Mode  | FLOPs
+-------------------------------------------------------
+0 | encoder | Sequential | 1.1 M  | train | 0    
+1 | decoder | Sequential | 1.1 M  | train | 0    
+2 | loss_fn | MSELoss    | 0      | train | 0    
+-------------------------------------------------------
+2.2 M     Trainable params
+0         Non-trainable params
+2.2 M     Total params
+8.609     Total estimated model params size (MB)
+15        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[tune_r0_saltpepper] epoch 1/10 | train_loss 0.5825 | val_loss 0.3612 | val_clean_mse 0.3846 | val_knn_top1 5.56 | 00:00:21
+[tune_r0_saltpepper] epoch 2/10 | train_loss 0.3328 | val_loss 0.3149 | val_clean_mse 0.3303 | val_knn_top1 5.90 | 00:00:42
+[tune_r0_saltpepper] epoch 3/10 | train_loss 0.3073 | val_loss 0.3005 | val_clean_mse 0.3063 | val_knn_top1 6.44 | 00:01:05
+[tune_r0_saltpepper] epoch 4/10 | train_loss 0.2971 | val_loss 0.2930 | val_clean_mse 0.2944 | val_knn_top1 6.55 | 00:01:26
+[tune_r0_saltpepper] epoch 5/10 | train_loss 0.2910 | val_loss 0.2878 | val_clean_mse 0.2922 | val_knn_top1 6.48 | 00:01:48
+[tune_r0_saltpepper] epoch 6/10 | train_loss 0.2860 | val_loss 0.2832 | val_clean_mse 0.2989 | val_knn_top1 6.56 | 00:02:08
+[tune_r0_saltpepper] epoch 7/10 | train_loss 0.2813 | val_loss 0.2783 | val_clean_mse 0.3077 | val_knn_top1 6.37 | 00:02:28
+[tune_r0_saltpepper] epoch 8/10 | train_loss 0.2762 | val_loss 0.2732 | val_clean_mse 0.3114 | val_knn_top1 6.13 | 00:02:48
+[tune_r0_saltpepper] epoch 9/10 | train_loss 0.2718 | val_loss 0.2696 | val_clean_mse 0.3068 | val_knn_top1 6.07 | 00:03:08
+[tune_r0_saltpepper] epoch 10/10 | train_loss 0.2690 | val_loss 0.2677 | val_clean_mse 0.3014 | val_knn_top1 5.90 | 00:03:29
+`Trainer.fit` stopped: `max_epochs=10` reached.
+Training is done.
+Results written to results/tuning/tune_r0_saltpepper.json

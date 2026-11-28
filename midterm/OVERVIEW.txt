@@ -1,0 +1,261 @@
+OVERVIEW: what this folder does, from the first download to the report
+
+This text explains the whole project in plain language for a reader who has
+not seen the code. README.md says how to install and run it; every code file
+has its own explanation in docs/.
+
+
+1. THE QUESTION
+
+An autoencoder is a network in two halves. The encoder squeezes an image into
+a short list of numbers, here 64 of them, called the representation h. The
+decoder tries to rebuild the image from h alone. Because h is so short, the
+encoder has to keep what matters about the image and drop the rest.
+
+A denoising autoencoder (DAE) gets a damaged copy of the image (noise added,
+or patches blanked out) but must rebuild the clean image. The idea is that
+repairing damage forces the encoder to learn what images usually look like,
+not just to copy pixels.
+
+The project asks: does training with damage give a better representation
+than training without it? "Better" means more useful for recognising what is
+in an image, measured in several ways, on the dataset the encoder was trained
+on (Tiny-ImageNet) and on another one (CIFAR-100). A bonus question asks
+whether a DAE's representation also copes better with kinds of damage it
+never saw during training.
+
+
+2. THE DATA AND HOW IT IS DIVIDED
+
+Tiny-ImageNet has 100,000 training images of 200 classes (500 per class) and
+an official set of 10,000 more, which serves as the test set here. CIFAR-100
+has 50,000 training images of 100 classes and 10,000 test images; its images
+are 32x32 and are enlarged to 64x64 so that the same encoder fits both.
+
+The first run builds a cache of each dataset: all images as one array of
+64x64 colour pixels, so later runs load them in seconds.
+
+Each training set is divided once, with a fixed seed, and the division is
+saved in splits/:
+- the hold-out: 50 images per class (10,000 for Tiny-ImageNet, 5,000 for
+  CIFAR-100). It plays the role of the validation set: every choice in the
+  project (settings, learning rates, when to stop) is made on it;
+- the pool: everything else (90,000 and 45,000 images). The autoencoders
+  train on the pool without labels;
+- label subsets of the pool for the classifiers: 5, 45 and 450 images per
+  class, called 1%, 10% and 100% of the labels. The smaller subsets are
+  inside the larger ones, and every class has the same number of images.
+
+The test sets are read only by the final evaluation runs, after every choice
+has been made, so the reported numbers are not tuned to the test set.
+
+
+3. THE MODEL IN WORDS
+
+The encoder is the course's small convolutional network, adapted to colour
+64x64 images: two convolution layers, each halving the image size, then one
+fully connected layer that outputs the 64 numbers of h. The decoder mirrors
+it: a fully connected layer, then two transposed convolutions that double the
+size back to 64x64. Each half has about a million weights.
+
+Training minimises the mean squared error between the decoder's output and
+the clean image:
+
+    loss = mean over pixels of (decoder(encoder(damaged image)) - clean image)^2
+
+The damage is one of three kinds: Gaussian noise (a random amount added to
+every pixel), masking (random square patches of 1, 4 or 8 pixels set to the
+average colour), or salt-and-pepper (random pixels set to black or white).
+With no damage at all the same network is the plain autoencoder, the main
+baseline.
+
+For classification, a classifier is the encoder plus one new linear layer
+that turns h into a score per class.
+
+
+4. ONE TRAINING RUN, STEP BY STEP
+
+Every run is described by one small config file in configs/, and started
+with "python train.py --config <file>". A pretraining run does this:
+
+1. Read the config; anything it does not set keeps its default from
+   config.py. A misspelt setting stops the run at once.
+2. Seed every random number generator, so the run can be repeated.
+3. Load the cache and the split file; keep the pool for training and the
+   hold-out for validation; normalise the pixel values per colour channel.
+4. Build the encoder and decoder.
+5. For each epoch: show every pool image once, in batches of 256; damage each
+   batch freshly, rebuild it, and adjust the weights with the Adam optimiser.
+6. After each epoch, measure on the hold-out: the loss with damage (the same
+   damage every epoch, from a fixed seed), the error on clean images, and the
+   k-NN accuracy of h (section 6). Every number is written to TensorBoard,
+   with a few images showing clean, damaged and rebuilt versions.
+7. At the end, write one results file (results/<group>/<run>.json) with the
+   settings, the numbers of every epoch and a summary. Final runs also save
+   the encoder from the epoch with the best hold-out k-NN accuracy.
+
+Classifier runs (linear probe and fine-tuning) work the same way but train
+on labelled images with the cross-entropy loss, try each learning rate of
+their recipe, keep the one with the best hold-out accuracy, and only then
+measure the test set once.
+
+
+5. HOW THE BEST SETTINGS WERE SEARCHED
+
+A DAE has three settings that matter most: the kind of damage, how strong it
+is, and the learning rate. The search tries six families: Gaussian noise,
+masking with patches of 1, 4 and 8 pixels, salt-and-pepper, and no damage.
+Each family gets 5 trials, so there are 30 trials of 10 epochs each.
+
+Inside a family, the strength and the learning rate are drawn at random but
+spread evenly: each range is cut into five equal parts and every part is used
+exactly once (a Latin hypercube). The draw uses a fixed seed, so the same 30
+config files come out every time.
+
+The trial with the best hold-out k-NN accuracy at its last epoch, among the
+five damaging families, becomes "our model". It is then trained again for 50
+epochs, and so is the plain autoencoder with exactly the same settings except
+the damage, so the comparison isolates the effect of denoising. The choice
+and the facts behind it are written to results/selection.json. One trial is
+also repeated under another name, to measure how much two identical runs
+differ on this machine.
+
+The search also gives the plot the assignment asks for: for every trial,
+reconstruction quality against k-NN accuracy. It shows whether rebuilding
+images well goes together with a useful representation.
+
+
+6. THE FOUR WAYS A REPRESENTATION IS JUDGED
+
+- k-NN: no training at all. Every test image is compared with all pool images
+  through h; its 20 most similar pool images vote for its class. Good
+  accuracy means images of the same class lie close together.
+- Linear probe: the encoder is frozen and only the new linear layer is
+  trained, on 100% of the labels. It measures what a single straight cut
+  through h can separate.
+- Fine-tuning: the encoder and the linear layer are trained together, with
+  1%, 10% and 100% of the labels, with three learning rates, with small random
+  crops and flips of the images. It shows how much a pretrained start helps
+  when labels are scarce.
+- Transfer: all of the above on CIFAR-100 with the autoencoders trained on
+  Tiny-ImageNet, to see whether the representation carries over to other
+  images.
+
+Two smaller checks complete the picture. The layer check measures k-NN
+accuracy at four places inside the encoder, to justify using its final output
+as h. Retrieval shows, for a few test images, the five most similar pool
+images under each encoder, so the reader can see what "similar" means to it.
+
+Differences between encoders come with 95% intervals from a paired bootstrap:
+the test images are resampled 2,000 times and the difference recomputed each
+time, so a reader can tell a real gap from noise.
+
+
+7. THE BASELINES AND WHAT EACH ONE IS FOR
+
+- Random init: an encoder that was never trained. It shows how much the
+  network's shape alone gives, and so how much any training adds.
+- Plain autoencoder: the same network and recipe without damage. It is the
+  direct test of the question: if the DAE does not beat it, the damage did
+  not help.
+- Supervised: the same encoder trained from scratch with all the labels of a
+  dataset (the 100% fine-tuning run that starts from random weights). It is
+  the upper reference: what this small network can reach when it is told the
+  classes. On each dataset its encoder is also judged by k-NN and the probe,
+  and on Tiny-ImageNet by the robustness test, like the others.
+
+Every model gets the same recipes, the same learning rates and the same
+epoch limits, so none is favoured by its tuning.
+
+
+8. THE ROBUSTNESS TEST (THE BONUS)
+
+The Tiny-ImageNet linear-probe classifiers of the four encoders (random init,
+plain AE, DAE, supervised) are tested again on damaged test images, without
+any retraining. There are fifteen conditions:
+- the "seen" damage: the DAE's own training damage at half, the same and one
+  and a half times its trained strength. This is the yardstick;
+- four "unseen" kinds of damage, three strengths each: blur, lower contrast,
+  JPEG compression and pixelation. No model was trained on any of them.
+
+Before any test image is used, the damage levels are checked on the
+hold-out with two pilots: first with the random-init probe, which proved too
+weak to tell, then with the supervised probe, the reference model rather than
+one of the two models being compared.
+
+Each score is divided by the same classifier's accuracy on clean images
+(relative accuracy), so encoders with very different clean accuracy can be
+compared. If the DAE keeps more of its accuracy than the plain AE on unseen
+damage, denoising made the representation robust in general, not only to its
+own noise.
+
+
+9. HOW RESULTS BECOME TABLES, FIGURES AND THE REPORT
+
+Nothing in the report is typed by hand. make_tables.py reads every results
+file and writes the LaTeX tables and a file of named numbers (for example
+the DAE's probe accuracy), which the report's text uses. make_figures.py
+draws the figures: reconstruction against k-NN, accuracy against the share of
+labels, the retrieval grid and the robustness curves. The report in report/
+includes these files, and latexmk turns it into a PDF. A missing result
+shows as a dash, so the report can be built at any stage.
+
+The order of the whole project is fixed by config files written in stages by
+make_configs.py: the search, then (after it) the selection and the two final
+runs, then the evaluation runs, then the bonus. run_queue.py runs a folder
+of configs one after another and skips any run whose results file already
+exists, so an interrupted queue simply continues. run_smoke.py runs the
+whole chain on a toy problem (10 classes, 2 or 3 epochs) in a few minutes,
+to show that every stage works before the long runs start.
+
+
+10. A MAP OF THE FILES
+
+Scripts (run from inside midterm/):
+- train.py: one run from one config file.
+- config.py: every setting and its default value.
+- model.py: the autoencoder and the classifier.
+- datamodule.py: loads caches and splits, serves batches.
+- callbacks.py: printing, per-epoch history, the k-NN monitor.
+- make_configs.py: writes the config files of a stage.
+- run_queue.py: runs many configs, shows their status.
+- run_smoke.py: the toy run of the whole pipeline.
+- make_tables.py, make_figures.py: results to tables, numbers and figures.
+
+helpers/ holds one function per file, named after the function: building the
+encoder and the models, preparing data and splits, damaging and preparing
+images, extracting features, the k-NN vote, the evaluation modes (k-NN, layer
+check, retrieval, robustness), reading and writing results, the bootstrap and
+the table writer.
+
+Folders: configs/ (one file per run), splits/ (the saved division),
+results/ (one file per run), logs/ (one log per run), tb_logs/ (TensorBoard),
+report/ (the report and its generated assets), docs/ (one explanation per
+code file). dataset/, encoders/, classifiers/ and checkpoints/ are created
+by runs and are not shared.
+
+
+11. GLOSSARY
+
+- Representation (h): the 64 numbers the encoder gives for an image.
+- Encoder, decoder: the halves of the autoencoder that compress and rebuild.
+- Corruption, damage: the change made to an input image before the encoder
+  sees it (Gaussian noise, masking, salt-and-pepper).
+- Strength: how much damage; for noise the size of the random change, for
+  masking and salt-and-pepper the share of pixels affected.
+- Epoch: one pass through all training images.
+- Learning rate: how big a step the optimiser takes at each update.
+- Hold-out: images kept aside from training to make choices with.
+- Pool: the unlabelled training images of the autoencoders.
+- k-NN: classifying an image by a vote of its k most similar images.
+- Top-1, top-5: the share of images whose true class is the best guess, or
+  among the five best guesses.
+- Linear probe: a linear classifier trained on top of a frozen encoder.
+- Fine-tuning: training the encoder and the classifier together.
+- Transfer: using an encoder on a dataset it was not trained on.
+- Bootstrap: resampling the test images many times to see how much a number
+  could vary.
+- Seed: the starting value of a random number generator; the same seed gives
+  the same random numbers.
+- Smoke run: a tiny version of the pipeline that only checks that everything
+  works; its numbers mean nothing.

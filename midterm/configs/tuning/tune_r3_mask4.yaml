@@ -1,0 +1,10 @@
+# Written by make_configs.py; regenerate instead of editing by hand.
+RUN_NAME: tune_r3_mask4
+GROUP: tuning
+MODE: pretrain
+NUM_EPOCHS: 10
+BATCH_SIZE: 256
+LEARNING_RATES: [0.002396]
+CORRUPTION: mask
+CORRUPTION_STRENGTH: 0.677
+MASK_PATCH_SIZE: 4

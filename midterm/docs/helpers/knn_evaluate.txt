@@ -1,0 +1,65 @@
+helpers/knn_evaluate.py
+
+PURPOSE
+knn_evaluate(bank_features, bank_labels, query_features, query_labels,
+num_classes, k=20, temperature=0.07, device="cpu", chunk_size=1000) measures
+how well a representation separates classes without training anything: each
+query image is classified by a vote of its k most similar bank images.
+
+WHERE IT FITS
+The k-NN monitor in callbacks.py calls it after every validation of a
+pretraining run (bank = the pool, queries = the hold-out); its top-1 is the
+metric the hyperparameter search selects by. Later packages call it for the
+final k-NN numbers (queries = the test split), the layer check and the
+retrieval grid (which uses its neighbours).
+It depends only on torch.
+
+INPUTS
+- bank_features [N, D], bank_labels [N]: the labelled reference images.
+- query_features [Q, D], query_labels [Q]: the images to classify.
+- num_classes: the number of classes.
+- k: neighbours per query (KNN_K, 20).
+- temperature: for the exp vote (KNN_TEMPERATURE, 0.07).
+- device: where the similarities and the top-k search run.
+- chunk_size: queries per similarity chunk (KNN_CHUNK_SIZE, 1,000).
+
+OUTPUTS
+A dictionary:
+- cosine_top1, cosine_top5, exp_top1, exp_top5: accuracies in percent (floats);
+- predictions_cosine, predictions_exp: the five highest-scoring classes per
+  query, best first, [Q, 5] (fewer columns when there are fewer than 5 classes);
+- neighbor_index, neighbor_similarity: the k neighbours of each query and
+  their cosine similarity, most similar first, [Q, k].
+All tensors are on the CPU. It writes nothing.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports torch. Section 2 is the function:
+ 1. L2-normalise bank and queries (so a dot product is the cosine similarity)
+    and put the bank on the device.
+ 2. For each chunk of queries: similarities against the whole bank, then the
+    k largest; collect them on the CPU.
+ 3. Look up the neighbours' labels. Two votes from the same neighbours:
+    "cosine", each neighbour adds its similarity s to its class; "exp", each
+    adds exp(s / temperature). For each vote take the five best classes and
+    count how often the true class is first (top-1) or among them (top-5).
+
+WHY IT IS DONE THIS WAY
+- The assignment's k-NN: cosine similarity on L2-normalised h, k = 20, a
+  similarity-weighted vote. The cosine vote is the literal reading and the
+  headline number (a negative similarity is used as it is). The exp vote
+  (Wu et al. 2018, used by DINO and solo-learn) comes from the same search
+  and is reported beside it (setting KNN_HEADLINE_WEIGHTING).
+- Chunks keep memory bounded: 1,000 x 90,000 similarities are 360 MB.
+- The votes are summed on the CPU; the heavy part (similarity and top-k) runs
+  on the device. topk was checked on MPS (k = 20 over 90,000 bank items gave
+  the same result as on the CPU), so no CPU fall-back is needed.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    import torch
+    from helpers.knn_evaluate import knn_evaluate
+    bank = torch.tensor([[1.0, 0.0], [0.0, 1.0]]); queries = torch.tensor([[0.9, 0.1]])
+    out = knn_evaluate(bank, torch.tensor([0, 1]), queries, torch.tensor([0]), num_classes=2, k=1)
+    print(out["cosine_top1"], out["neighbor_index"].tolist())
+prints
+    100.0 [[0]]

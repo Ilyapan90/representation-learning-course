@@ -1,0 +1,75 @@
+helpers/run_robustness.py
+
+PURPOSE
+run_robustness(cfg, device) is the work of mode "robustness" (the bonus): it
+takes one encoder's saved linear-probe classifier and measures its accuracy
+on clean test images and on the same images under 15 kinds of damage, to see
+whether denoising pretraining gives a representation that is robust in
+general or only to its own training noise.
+
+WHERE IT FITS
+train.py calls it for each of configs/robustness/robust_<random|ae|dae|sup>.yaml
+(written by "make_configs.py bonus") and saves the summary in
+results/robustness/robust_<model>.json. make_tables.py turns the four
+summaries into tab_robustness.tex and the \Robust... macros, and
+make_figures.py into fig_robustness.pdf. The classifier files it loads were
+saved by the linear-probe runs (classifiers/lp_tiny_<model>.pt).
+It depends on datamodule.py, model.py (EncoderClassifier),
+helpers/apply_corruption.py, helpers/apply_test_corruption.py,
+helpers/preprocess_images.py and torch.
+
+INPUTS
+- cfg: the run's settings. Read: SEEN_CORRUPTION, SEEN_STRENGTH,
+  SEEN_PATCH_SIZE (the final DAE's own corruption; the function raises
+  ValueError if the first two are missing), SEEN_STRENGTH_FACTORS,
+  ROBUSTNESS_SEVERITIES, ROBUSTNESS_SEED, CLASSIFIER_PATH (relative to
+  OUTPUT_ROOT), OUTPUT_ROOT, LATENT_DIM, BATCH_SIZE, USE_TEST_SPLIT, and the
+  data settings the datamodule reads (DATASET, DATA_DIR, SPLITS_DIR,
+  CLASS_LIMIT, ...).
+- device: where the classifier runs (EVAL_DEVICE).
+Files read: the classifier file, the dataset caches and the split file.
+
+OUTPUTS
+A dictionary:
+- clean_top1, clean_top5: accuracy (%) on the undamaged images;
+- conditions: a list of 15 entries, each with family, kind ("seen" or
+  "unseen"), severity, top1, top5 and relative_top1 (top1 / clean top1;
+  None if the clean top-1 is 0);
+- mean_relative_top1_unseen, mean_relative_top1_seen: the mean relative top-1
+  over the 12 unseen and over the 3 seen conditions.
+
+HOW IT WORKS, STEP BY STEP
+ 1. Check that the seen corruption is set; build the classification
+    datamodule; take the test images if USE_TEST_SPLIT is true, else the
+    hold-out images.
+ 2. Build an EncoderClassifier without loading an encoder file, load the
+    whole saved classifier (encoder, feature scaling and head) strictly, put
+    it in evaluation mode on the device.
+ 3. List the conditions: clean; the three seen ones (SEEN_STRENGTH times
+    0.5, 1 and 1.5, capped at 0.95 for mask and salt-and-pepper, rounded to 4
+    decimals); the twelve unseen ones from ROBUSTNESS_SEVERITIES.
+ 4. For each condition, reseed a CPU generator with ROBUSTNESS_SEED, then go
+    through the images in batches of BATCH_SIZE: unseen damage on the uint8
+    images, preprocessing, seen damage in normalised space, classification;
+    count top-1 and top-5 hits.
+ 5. Divide each condition's top-1 by the clean top-1 and average the
+    relative values per kind.
+
+WHY IT IS DONE THIS WAY
+- Nothing is retrained: the probe was fitted once on clean images, so any
+  drop comes from how the representation reacts to the damage.
+- Relative accuracy makes encoders with very different clean accuracy
+  comparable.
+- The seen control shows how robust the DAE is to its own noise, which is
+  the yardstick for the unseen results.
+- The same seed per condition and the same batches give every encoder
+  exactly the same damaged images.
+- The seen strengths are built from the selected strength, so they are
+  known only after the selection; this is why the configs come from a
+  separate "bonus" stage.
+
+HOW TO RUN OR CALL IT
+It is called through train.py; from inside midterm/:
+    python train.py --config configs/smoke/robustness/robust_dae.yaml
+runs the toy version and ends with "Results written to
+smoke_outputs/results/robustness/robust_dae.json".

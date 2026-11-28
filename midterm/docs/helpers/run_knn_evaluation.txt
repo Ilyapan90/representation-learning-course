@@ -1,0 +1,59 @@
+helpers/run_knn_evaluation.py
+
+PURPOSE
+run_knn_evaluation(cfg, device) is the work of mode "knn": it measures how
+well one saved encoder's representation h classifies images by a k-nearest-
+neighbour vote, on the hold-out and, when the test split is unlocked, on the
+test split.
+
+WHERE IT FITS
+train.py calls it for every config with MODE: knn (configs/knn/, 8 runs:
+4 encoders x 2 datasets) and saves the summary it returns in
+results/knn/<RUN_NAME>.json. make_tables.py reads those files for the main
+tables, the k-NN vote table and the bootstrap.
+It depends on datamodule.py (ImageDataModule), helpers/build_encoder.py,
+helpers/extract_features.py, helpers/knn_evaluate.py, torch and numpy.
+
+INPUTS
+- cfg: the run's settings. Read: DATASET (and the data settings the
+  datamodule reads), OUTPUT_ROOT, ENCODER_PATH (relative to OUTPUT_ROOT),
+  LATENT_DIM, BATCH_SIZE, KNN_K, KNN_TEMPERATURE, KNN_CHUNK_SIZE,
+  KNN_HEADLINE_WEIGHTING, USE_TEST_SPLIT, GROUP, RUN_NAME.
+- device: where features and similarities are computed (EVAL_DEVICE).
+Files read: the encoder file, the dataset caches and the split files.
+
+OUTPUTS
+The summary of plan section 5.4, plain Python numbers:
+- val_cosine_top1, val_cosine_top5, val_exp_top1, val_exp_top5 (percent);
+- test_cosine_top1, test_cosine_top5, test_exp_top1, test_exp_top5 (percent,
+  None without the test split);
+- headline_weighting ("cosine" or "exp");
+- test_predictions_path: <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>_test_top5.npy,
+  the five highest-scoring classes of the headline vote per test image
+  ([N, 5] integers), or None without the test split.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports. Section 2 is the function:
+ 1. Build and set up the classification datamodule (bank = the whole pool,
+    the hold-out, and the test split only if unlocked); build the encoder and
+    load its weights.
+ 2. Extract h for the pool and the hold-out, run knn_evaluate (both votes)
+    and record the four hold-out numbers.
+ 3. If USE_TEST_SPLIT: extract h for the test images, run knn_evaluate,
+    record the four test numbers and save the headline vote's top-5
+    predictions. Otherwise the test numbers are None.
+
+WHY IT IS DONE THIS WAY
+- The same datamodule, feature extraction and k-NN code as the pretraining
+  monitor, so the hold-out number of a final encoder equals the monitor's
+  best value (check WP7.2).
+- The bank is always the pool, also for test numbers (plan decision 25).
+- The test predictions are saved so make_tables.py can run the paired
+  bootstrap on the same test images for two encoders.
+- k-NN trains nothing, so no Trainer is needed.
+
+HOW TO RUN OR CALL IT
+Through train.py, from inside midterm/:
+    python train.py --config configs/smoke/knn/knn_tiny_dae.yaml
+(needs smoke_outputs/encoders/dae_final.pt from the toy final run). The last
+line printed is "Results written to smoke_outputs/results/knn/knn_tiny_dae.json".

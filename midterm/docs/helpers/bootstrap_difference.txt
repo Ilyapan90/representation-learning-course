@@ -1,0 +1,52 @@
+helpers/bootstrap_difference.py
+
+PURPOSE
+bootstrap_difference(correct_a, correct_b, num_resamples=2000, seed=0) says
+how much the difference in accuracy between two models on the same test
+images could change if a different set of test images had been drawn: a
+paired bootstrap with a 95% interval.
+
+WHERE IT FITS
+make_tables.py calls it for tab_bootstrap.tex and its macros: DAE against
+plain AE, random init and supervised (k-NN and linear probe, both datasets),
+and fine-tuned DAE and plain AE against from scratch at each label fraction.
+The per-image correctness comes from the *_test_top5.npy prediction files.
+It depends only on numpy.
+
+INPUTS
+- correct_a, correct_b: one boolean (or 0/1) per test image, same images in
+  the same order: was model A (B) right on this image?
+- num_resamples: number of bootstrap resamples (BOOTSTRAP_RESAMPLES, 2,000).
+- seed: seed of the resampling (BOOTSTRAP_SEED, 0).
+
+OUTPUTS
+A tuple (difference, lower, upper) of floats in percentage points: accuracy
+of A minus accuracy of B on the given images, and the 2.5th and 97.5th
+percentiles of that difference over the resamples.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports numpy. Section 2 is the function:
+ 1. Per image, correct_a - correct_b (+1, 0 or -1); the mean times 100 is the
+    observed difference.
+ 2. With numpy.random.default_rng(seed), num_resamples times: draw as many
+    image indices as there are images, with replacement, and take the mean
+    of the per-image difference over them (times 100).
+ 3. The 2.5th and 97.5th percentiles of those values are the interval.
+
+WHY IT IS DONE THIS WAY
+- "Paired": both models are scored on the same resampled images, so the
+  interval reflects only which test images happened to be drawn; resampling
+  the per-image difference does exactly that.
+- It measures test-sampling noise, not seed-to-seed noise; the report says so.
+- One resample at a time keeps memory small (10,000 indices at once).
+
+HOW TO RUN OR CALL IT
+From inside midterm/ (check WP8.1):
+    import numpy as np
+    from helpers.bootstrap_difference import bootstrap_difference
+    rng = np.random.default_rng(0); a = rng.random(10000) < 0.30; b = rng.random(10000) < 0.25
+    print([round(v, 1) for v in bootstrap_difference(a, b)], [round(v, 1) for v in bootstrap_difference(a, a)])
+prints
+    [6.4, 5.2, 7.5] [0.0, 0.0, 0.0]
+(this sample's accuracies are 30.08% and 23.69%, so the observed difference
+is 6.39 points; a model compared with itself gives exactly zero).

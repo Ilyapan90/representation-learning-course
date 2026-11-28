@@ -1,0 +1,66 @@
+run_smoke.py
+
+PURPOSE
+run_smoke.py runs the whole Part A pipeline on a toy problem (10 classes,
+2 or 3 epochs) in a few minutes, to show that every stage works and fits to
+the next before any long real run starts ("Smoke B" of the plan).
+    python run_smoke.py [--skip-bonus]
+
+WHERE IT FITS
+It runs the same scripts a real run uses, in the real order:
+make_configs.py (with --smoke) -> run_queue.py (with --force) -> train.py for
+every toy run -> make_tables.py and make_figures.py -> latexmk on a copy of
+the report. Everything is written under smoke_outputs/, which the tables and
+figures never read unless told to, so toy numbers cannot reach the report.
+It is used before every long queue after the tuning queue (Gate B) and in
+the clean-copy check of the README (WP9.5).
+It depends on the standard library only; it calls make_configs.py,
+run_queue.py, make_tables.py, make_figures.py and latexmk (if installed).
+
+INPUTS
+- --skip-bonus: leave out the robustness stage (the bonus), for a shorter
+  check.
+- Files read: report/part_a_report.tex and report/references.bib (copied),
+  the toy configs and results.
+
+OUTPUTS
+- configs/smoke/<group>/ (rewritten), smoke_outputs/results/<group>/ (toy
+  results of tuning 6, final 2, random_init 1, finetune 18, knn 8,
+  linear_probe 8, layer_check 4, retrieval 1, robustness 4 with the bonus),
+  smoke_outputs/report/assets/ (tables and figures), and
+  smoke_outputs/report/part_a_report.pdf with its latexmk.out log.
+- Printed at the end: a table of expected and found results per group, the
+  table and figure files written, the wall time, then "SMOKE OK" or
+  "SMOKE FAILED:" with the list of problems.
+- Exit code 0 only for "SMOKE OK", otherwise 1.
+
+HOW IT WORKS, STEP BY STEP
+ 1. Section 1: read --skip-bonus, note the start time, list the stages, each
+    a list of commands run with the same Python interpreter: toy tuning;
+    selection and final pretraining; evaluation (random init, fine-tuning,
+    k-NN, probes, layer check, retrieval); robustness (unless skipped);
+    tables and figures.
+ 2. Section 2: run the commands in order; the first command with a non-zero
+    exit code ends the run and is recorded as a problem.
+ 3. Section 3: if everything ran, copy the report source next to the toy
+    assets and run latexmk there (output in latexmk.out); if latexmk is not
+    installed, print a notice and go on.
+ 4. Section 4: per group, count the toy configs and the results files
+    written since the start; list the assets written since the start and
+    check the expected ones; print the wall time and the verdict.
+
+WHY IT IS DONE THIS WAY
+- The smoke path is the real run list shrunk by config.SMOKE_OVERRIDES, not
+  a separate code path, so it tests the real names, order and dependencies.
+- Stopping at the first failure keeps the output readable: later stages need
+  the files of earlier ones.
+- Only files newer than the start count, so a leftover result from an
+  earlier smoke run can never hide a failure.
+- --force reruns every toy run, so the check always exercises the code as
+  it is now.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    python run_smoke.py --skip-bonus; echo "exit code $?"
+ends with the table of groups, the list of 14 assets, "wall time mm:ss",
+"SMOKE OK" and "exit code 0".

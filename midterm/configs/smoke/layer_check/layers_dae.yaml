@@ -1,0 +1,10 @@
+# Written by make_configs.py; regenerate instead of editing by hand.
+RUN_NAME: layers_dae
+GROUP: layer_check
+MODE: layer_check
+DATASET: tiny_imagenet
+ENCODER_PATH: encoders/dae_final.pt
+OUTPUT_ROOT: smoke_outputs
+CLASS_LIMIT: 10
+IMAGE_LOG_EVERY_N_EPOCHS: 1
+LOG_EVERY_N_STEPS: 10

@@ -1,0 +1,14 @@
+# Written by make_configs.py; regenerate instead of editing by hand.
+RUN_NAME: robust_dae
+GROUP: robustness
+MODE: robustness
+DATASET: tiny_imagenet
+CLASSIFIER_PATH: classifiers/lp_tiny_dae.pt
+SEEN_CORRUPTION: gaussian
+SEEN_STRENGTH: 0.247
+SEEN_PATCH_SIZE: 1
+USE_TEST_SPLIT: true
+OUTPUT_ROOT: smoke_outputs
+CLASS_LIMIT: 10
+IMAGE_LOG_EVERY_N_EPOCHS: 1
+LOG_EVERY_N_STEPS: 10

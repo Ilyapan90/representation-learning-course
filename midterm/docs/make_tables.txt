@@ -1,0 +1,111 @@
+make_tables.py
+
+PURPOSE
+make_tables.py writes every table of the report, and one LaTeX macro for
+every number quoted in the report's text, from the results files. Nothing in
+the report is typed in by hand.
+    python make_tables.py [--results results] [--out report/assets]
+
+WHERE IT FITS
+It runs after the runs have written their results files (results/<group>/)
+and after "make_configs.py final" has written results/selection.json. Its
+.tex files are read by report/part_a_report.tex through \input. run_smoke.py
+runs it on the toy results (--results smoke_outputs/results --out
+smoke_outputs/report/assets). make_figures.py is its partner for the figures.
+It depends on config.py (recipe settings, KNN_HEADLINE_WEIGHTING, bootstrap
+settings, SPLITS_DIR), helpers/load_results.py, helpers/bootstrap_difference.py,
+helpers/write_latex_table.py, numpy and pandas.
+
+INPUTS
+- --results: the results folder (default "results"). Read: every
+  <group>/<RUN_NAME>.json, the *_test_top5.npy prediction files of the knn,
+  linear_probe and finetune groups, selection.json, and (bonus) the
+  robustness group's robust_<random|ae|dae|sup>.json.
+- --out: the folder for the .tex files (default "report/assets").
+- Also read: the dataset's test_labels.npy (for the bootstrap and per-class
+  accuracy, with each run's own DATA_DIR, DATASET and CLASS_LIMIT from its
+  results file) and splits/tiny_imagenet_class_names.json.
+
+OUTPUTS
+Eleven files in --out, and a twelfth when robustness results exist:
+- tab_main_tiny.tex, tab_main_cifar.tex: random init, plain AE, DAE,
+  supervised x (k-NN, linear probe, fine-tuning 1%, 10%, 100%), test top-1
+  and top-5;
+- tab_ranks.tex: rank of each encoder under each protocol, both datasets;
+- tab_bootstrap.tex: differences in test top-1 with 95% paired-bootstrap
+  intervals (DAE against plain AE, random init and supervised under k-NN
+  and the probe; fine-tuned DAE and plain AE against from scratch, and
+  fine-tuned DAE against fine-tuned plain AE, at each fraction);
+- tab_trials.tex: all tuning trials with settings and final-epoch numbers;
+- tab_layers.tex: the layer check;
+- tab_finetune_lr.tex: every fine-tuning cell and learning rate, with the
+  best hold-out top-1, its epoch, the epochs run, the epoch limit and a star
+  on the selected learning rate;
+- tab_knn_weighting.tex: test k-NN under both votes;
+- tab_per_class.tex: the 5 best and 5 worst classes of the DAE's probe;
+- tab_hyperparameters.tex: every hyperparameter, its range or value, and the
+  selected value;
+- tab_robustness.tex (only when at least one robustness result exists): one
+  column per encoder (random init, plain AE, DAE, supervised); rows: clean
+  test top-1 of the linear probe, mean relative top-1 (corrupted / clean)
+  over the seen and over the unseen conditions, then the top-1 under each of
+  the 15 conditions;
+- numbers.tex: one \newcommand per quoted number (for example \TinyDaeProbe,
+  \BootTinyProbeDaeVsAe, \SpearmanCleanMse, \SelLearningRate, \SelCorruptionLabel,
+  \ComputeHours, \RobustDaeUnseen); "--" when the result does not exist
+  yet. The robustness macros \Robust<Random|Ae|Dae|Sup><Clean|CleanCorrect|
+  Seen|Unseen> and \RobustTestImages are always defined. Counts for the
+  text: \FtCells, \FtLargestLrCells (cells whose selected learning rate is
+  the largest tried), \FtAtLimitCells and \FtAtLimitPretrainedCells (cells
+  whose selected run used all its epochs); the retrieval grid in numbers:
+  \Retrieval<Dae|Ae|Sup>SameClass, \RetrievalNeighbours,
+  \RetrievalSharedDaeAe.
+It prints the files it wrote and the expected results it did not find.
+
+HOW IT WORKS, STEP BY STEP
+ 1. Section 1: read the arguments; load all results files into a dictionary
+    keyed by (group, run name); load selection.json; list the expected runs.
+ 2. Section 2: the two main tables. The supervised row's fine-tuning cells
+    are the from-scratch runs; the random-init row has no fine-tuning cells.
+ 3. Section 3: ranks with pandas (1 = best test top-1; ties share the better
+    rank; missing values are left out).
+ 4. Section 4: per-image correctness from the prediction files and the test
+    labels, then bootstrap_difference for each comparison (DAE against plain AE,
+    random init and supervised under k-NN and the probe; fine-tuned DAE and
+    plain AE against from scratch, and fine-tuned DAE against fine-tuned plain
+    AE, at each fraction; both datasets).
+ 5. Sections 5 to 10: the trial, layer, learning-rate (with the two recipe
+    counts), vote, per-class and hyperparameter tables. The hyperparameter
+    table's text column is 0.585 of the line width, so it fits the 2 cm
+    margins of the report.
+ 6. Section 11: the robustness table and its macros, when results exist;
+    the number of correct clean test images per probe comes from the clean
+    top-1 and the number of test labels.
+ 7. Section 12: the selection facts, the Spearman correlations of the
+    required plot (ranks with pandas, then numpy.corrcoef), the reproduction
+    difference, the final runs' best epochs, the retrieval counts and the
+    total compute time of the project's runs; then numbers.tex.
+ 8. Section 13: print what was written and what is missing. The robustness
+    runs are a bonus, so they are not listed among the missing results.
+
+WHY IT IS DONE THIS WAY
+- Every number in the report is traceable to a results file, and the
+  report's page and number checks (plan section 10.4) can rely on it.
+- Missing results give dashes, so the report compiles at every stage. The
+  robustness table is the exception: the report includes it with
+  \IfFileExists, so it is written only when there is something to show,
+  while its macros always exist so the text compiles.
+- Runs are looked up by group and expected name, so unrelated folders under
+  the same results folder (for example the dev checks under
+  smoke_outputs/results) never enter a table.
+- Spearman uses pandas ranks and numpy because Series.corr(method="spearman")
+  would import scipy, which is not installed.
+- The output contains no dates or paths, so regenerating it from the same
+  results gives identical files (check WP8.3).
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    python make_tables.py --results smoke_outputs/results --out smoke_outputs/report/assets
+prints "make_tables.py wrote 11 files:", the list, and
+"missing results (N): ..." (for the toy results, the tuning rounds 1 to 4 and
+the reproduction run, which the smoke path does not have).

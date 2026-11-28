@@ -1,0 +1,57 @@
+helpers/apply_test_corruption.py
+
+PURPOSE
+apply_test_corruption(images_uint8, family, severity) damages a batch of
+images with one of the four "unseen" corruptions of the robustness test:
+Gaussian blur, lower contrast, JPEG compression or pixelation. No model in
+the project was trained on any of them.
+
+WHERE IT FITS
+helpers/run_robustness.py calls it for each batch of test images under each
+of the twelve unseen conditions (four families, three severities each, from
+ROBUSTNESS_SEVERITIES in config.py), before the images are preprocessed and
+classified. The "seen" control uses helpers/apply_corruption.py instead.
+It depends on math and torchvision (transforms.v2.functional).
+
+INPUTS
+- images_uint8: a uint8 tensor [N, 3, H, W] of square images, on the CPU,
+  pixel values 0 to 255, as stored in the dataset caches.
+- family: "gaussian_blur", "contrast", "jpeg" or "pixelate".
+- severity: what the number means depends on the family:
+    gaussian_blur  sigma of the blur in pixels (larger = stronger);
+    contrast       contrast factor (1 = unchanged, 0 = flat grey;
+                   smaller = stronger);
+    jpeg           JPEG quality, a whole number (smaller = stronger);
+    pixelate       side length the image is shrunk to before it is enlarged
+                   back (smaller = stronger).
+
+OUTPUTS
+A uint8 tensor of the same shape: the damaged images. Any other family
+raises ValueError.
+
+HOW IT WORKS, STEP BY STEP
+ 1. gaussian_blur: torchvision's gaussian_blur with a square kernel of size
+    2*ceil(3*sigma)+1, which covers three standard deviations on each side.
+ 2. contrast: torchvision's adjust_contrast, which blends each image with its
+    mean grey level.
+ 3. jpeg: torchvision's jpeg, which encodes and decodes each image at the
+    given quality.
+ 4. pixelate: resize down to severity x severity (bilinear with
+    antialiasing), then back to the original side with nearest-neighbour, so
+    the image is made of visible square blocks.
+ 5. Any other name: raise ValueError.
+
+WHY IT IS DONE THIS WAY
+- The bonus asks whether denoising pretraining helps against damage the model
+  never saw; these four families are standard image corruptions and none of
+  them is a training corruption.
+- All four are deterministic: the same image always gets the same damage, so
+  every encoder is tested on identical images and no seed is needed.
+- The library versions are well tested and work directly on uint8 images, so
+  the damage happens on real pixel values before the usual preprocessing.
+
+HOW TO RUN OR CALL IT
+From inside midterm/, with images loaded from a cache:
+    from helpers.apply_test_corruption import apply_test_corruption
+    blurred = apply_test_corruption(images_uint8, "gaussian_blur", 1.0)
+returns the images blurred with sigma 1 pixel, same shape and dtype.
