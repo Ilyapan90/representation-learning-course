@@ -222,6 +222,10 @@ Scripts (run from inside midterm/):
 - run_smoke.py: the toy run of the whole pipeline.
 - make_tables.py, make_figures.py: results to tables, numbers and figures.
 
+colab_launcher.ipynb is an optional thin launcher for Google Colab: it clones
+the repository, installs the pinned packages and runs train.py with one
+config file. It holds no experiment code.
+
 helpers/ holds one function per file, named after the function: building the
 encoder and the models, preparing data and splits, damaging and preparing
 images, extracting features, the k-NN vote, the evaluation modes (k-NN, layer

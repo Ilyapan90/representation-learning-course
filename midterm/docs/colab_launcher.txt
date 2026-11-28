@@ -1,0 +1,69 @@
+colab_launcher.ipynb
+
+PURPOSE
+colab_launcher.ipynb is a thin launcher for Google Colab. It clones this
+repository on a Colab machine, installs the pinned packages and runs train.py
+with one config file. It holds no experiment code: every command in it is one
+of the README's commands.
+
+WHERE IT FITS
+It is an optional way in, beside the README. The assignment allows Colab
+notebooks only as thin launchers that clone the repository, install it and
+run train.py, and this notebook does exactly that. It calls git, pip,
+train.py, run_smoke.py and TensorBoard; nothing in midterm/ calls it. The
+results in this repository were produced on an Apple M1 Pro, not on Colab, so
+no reported number depends on this notebook.
+
+INPUTS
+- A Colab GPU runtime (Runtime -> Change runtime type -> T4 GPU), chosen
+  before the first cell, and Python 3.12 or newer (numpy's pinned version
+  needs it).
+- CONFIG in code cell 4: the config file train.py is started with. The
+  default is configs/smoke/tuning/tune_r0_gaussian.yaml, a toy run (10
+  classes, 2 epochs).
+- The repository address in code cell 2.
+
+OUTPUTS
+- On the Colab machine: the clone in /content/representation-learning-course,
+  the image caches in midterm/dataset/ (built by the first run), and whatever
+  the chosen run writes (the toy run: files under midterm/smoke_outputs/).
+- On screen: the Python version, torch's version and whether a GPU is
+  available, the lines train.py prints (ending with "Results written to
+  <path>"), the quick check's table and its verdict ("SMOKE OK" or
+  "SMOKE FAILED:"), and the TensorBoard panel.
+- Nothing is written back to the repository. Colab's disk is temporary:
+  these files are gone when the session ends.
+
+HOW IT WORKS, STEP BY STEP
+After an opening text cell there are six code cells.
+ 1. Code cell 1 prints the Python version.
+ 2. Code cell 2 clones the repository (latest commit only) into
+    /content/representation-learning-course and changes into midterm/,
+    because config.py and the data folders are relative to that folder.
+ 3. Code cell 3 installs requirements.txt with pip, then starts a new Python
+    process that prints torch's version and whether it sees the GPU.
+ 4. Code cell 4 sets CONFIG and runs "python train.py --config <CONFIG>".
+    The first run downloads Tiny-ImageNet and builds the image cache.
+ 5. Code cell 5 (optional) runs run_smoke.py, the README's quick check.
+    Colab has no LaTeX, so that script prints a notice instead of compiling
+    the report.
+ 6. Code cell 6 (optional) opens TensorBoard on tb_logs/, which holds the
+    logs committed with the repository.
+
+WHY IT IS DONE THIS WAY
+- Thin: the notebook only starts commands. All logic stays in the .py files,
+  where it is documented and where the quick check exercises it.
+- Every command runs as "!python ...", a new process each time, so the
+  packages pip has just installed are the ones used, with no session restart.
+- The packages are installed from requirements.txt, the same pinned versions
+  the results were produced with, not Colab's preinstalled ones.
+- The default config is a toy run, so a first try takes minutes, not hours.
+- The clone takes the latest commit only (--depth 1), which is all a run
+  needs.
+
+HOW TO RUN OR CALL IT
+Open the notebook in Colab (the link is in README.md, section 11), choose a
+GPU runtime, and run the cells from top to bottom. To start another run, set
+CONFIG in code cell 4 to another file under configs/ and run that cell again.
+After a session restart, run code cell 2 again: git reports that the folder
+already exists, which is harmless, and the cell changes back into midterm/.

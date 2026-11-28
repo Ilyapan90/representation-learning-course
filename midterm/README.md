@@ -177,6 +177,7 @@ midterm/
   make_configs.py        writes the config files of each stage
   run_queue.py           runs many configs one after another; --status
   run_smoke.py           the whole pipeline on a toy problem
+  colab_launcher.ipynb   thin Colab launcher: clone, install, run train.py
   make_tables.py         results -> LaTeX tables and numbers
   make_figures.py        results -> figures
   helpers/               one function per file, named after the function (19 files)
@@ -228,3 +229,19 @@ progress.
 If a queue is interrupted (sleep, crash), run the same command again: the
 finished runs are skipped and the interrupted run starts again from its
 first epoch.
+
+## 11. Optional: Google Colab
+
+`colab_launcher.ipynb` is a thin launcher for a Colab GPU runtime. It clones
+this repository, installs `requirements.txt` and runs `train.py` with one
+config file (a toy config by default). Two more cells run the quick check and
+open TensorBoard on `tb_logs/`. It holds no experiment code. Open it at
+https://colab.research.google.com/github/Ilyapan90/representation-learning-course/blob/master/midterm/colab_launcher.ipynb
+and choose a GPU runtime before running the first cell.
+
+- The pinned packages need Python 3.12 or newer.
+- Colab has no LaTeX, so the quick check prints a notice instead of compiling
+  the report.
+- Colab's disk is temporary: files written by a run are gone when the session
+  ends.
+- The results in this repository were produced on the M1 Pro, not on Colab.
