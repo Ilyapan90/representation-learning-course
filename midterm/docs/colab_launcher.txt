@@ -1,69 +1,88 @@
 colab_launcher.ipynb
 
 PURPOSE
-colab_launcher.ipynb is a thin launcher for Google Colab. It clones this
-repository on a Colab machine, installs the pinned packages and runs train.py
-with one config file. It holds no experiment code: every command in it is one
-of the README's commands.
+colab_launcher.ipynb is a thin launcher for Google Colab that runs all of
+Part A again from nothing: README section 6, "Everything, in order", stage by
+stage. It clones this repository on a Colab machine, installs the pinned
+packages, moves the committed results aside and starts every run through
+run_queue.py. It holds no experiment code and takes hours. For a check that
+takes minutes, use colab_launcher_shadow.ipynb.
 
 WHERE IT FITS
 It is an optional way in, beside the README. The assignment allows Colab
 notebooks only as thin launchers that clone the repository, install it and
-run train.py, and this notebook does exactly that. It calls git, pip,
-train.py, run_smoke.py and TensorBoard; nothing in midterm/ calls it. The
-results in this repository were produced on an Apple M1 Pro, not on Colab, so
-no reported number depends on this notebook.
+run train.py; here train.py is started once per config file by run_queue.py,
+exactly as in README section 6. It calls git, pip, make_configs.py,
+run_queue.py, make_tables.py, make_figures.py and TensorBoard; nothing in
+midterm/ calls it. The results in this repository were produced on an Apple
+M1 Pro, not on Colab, so no reported number depends on this notebook.
 
 INPUTS
 - A Colab GPU runtime (Runtime -> Change runtime type -> T4 GPU), chosen
   before the first cell, and Python 3.12 or newer (numpy's pinned version
   needs it).
-- CONFIG in code cell 4: the config file train.py is started with. The
-  default is configs/smoke/tuning/tune_r0_gaussian.yaml, a toy run (10
-  classes, 2 epochs).
 - The repository address in code cell 2.
+- The config files, the split files and the code that come with the
+  repository. The committed results/, logs/ and tb_logs/ are not used: code
+  cell 4 moves them aside.
 
 OUTPUTS
-- On the Colab machine: the clone in /content/representation-learning-course,
-  the image caches in midterm/dataset/ (built by the first run), and whatever
-  the chosen run writes (the toy run: files under midterm/smoke_outputs/).
-- On screen: the Python version, torch's version and whether a GPU is
-  available, the lines train.py prints (ending with "Results written to
-  <path>"), the quick check's table and its verdict ("SMOKE OK" or
-  "SMOKE FAILED:"), and the TensorBoard panel.
+- On the Colab machine, in /content/representation-learning-course/midterm:
+  committed_outputs/ (the results, logs and TensorBoard logs that came with
+  the repository), the image caches in dataset/, the new results/, logs/,
+  tb_logs/, encoders/, classifiers/, checkpoints/ and pilot_outputs/ written
+  by the runs, and report/assets/ rewritten from the new results.
+- On screen, per stage: one "DONE <run> in mm:ss" line per run and a last
+  line "N done, M skipped, K failed".
 - Nothing is written back to the repository. Colab's disk is temporary:
   these files are gone when the session ends.
 
 HOW IT WORKS, STEP BY STEP
-After an opening text cell there are six code cells.
+After an opening text cell there are ten code cells.
  1. Code cell 1 prints the Python version.
  2. Code cell 2 clones the repository (latest commit only) into
-    /content/representation-learning-course and changes into midterm/,
-    because config.py and the data folders are relative to that folder.
+    /content/representation-learning-course and changes into midterm/.
  3. Code cell 3 installs requirements.txt with pip, then starts a new Python
-    process that prints torch's version and whether it sees the GPU.
- 4. Code cell 4 sets CONFIG and runs "python train.py --config <CONFIG>".
-    The first run downloads Tiny-ImageNet and builds the image cache.
- 5. Code cell 5 (optional) runs run_smoke.py, the README's quick check.
-    Colab has no LaTeX, so that script prints a notice instead of compiling
-    the report.
- 6. Code cell 6 (optional) opens TensorBoard on tb_logs/, which holds the
-    logs committed with the repository.
+    process that prints torch's version and whether it sees the GPU. pip
+    ends with a red block about packages that Colab preinstalls; the
+    project does not use them.
+ 4. Code cell 4 moves results/, logs/ and tb_logs/ into committed_outputs/.
+    Each folder is moved only if it is not there yet, so running the cell
+    again changes nothing.
+ 5. Code cell 5 is stage 1: make_configs.py tuning, then the queue of the 30
+    search trials and the repeated trial.
+ 6. Code cell 6 is stage 2: make_configs.py final selects the trial and
+    writes the two final configs; the queue trains the two final models,
+    saves a random-init encoder and runs the five pilots.
+ 7. Code cell 7 is stage 3: make_configs.py evaluation, then the queues of
+    fine-tuning, k-NN, linear probes, layer check and retrieval.
+ 8. Code cell 8 is stage 4: make_configs.py bonus, then one more severity
+    pilot and the robustness test.
+ 9. Code cell 9 runs make_tables.py and make_figures.py on the new results.
+10. Code cell 10 (optional) opens TensorBoard on the new tb_logs/.
 
 WHY IT IS DONE THIS WAY
-- Thin: the notebook only starts commands. All logic stays in the .py files,
-  where it is documented and where the quick check exercises it.
-- Every command runs as "!python ...", a new process each time, so the
-  packages pip has just installed are the ones used, with no session restart.
-- The packages are installed from requirements.txt, the same pinned versions
-  the results were produced with, not Colab's preinstalled ones.
-- The default config is a toy run, so a first try takes minutes, not hours.
-- The clone takes the latest commit only (--depth 1), which is all a run
-  needs.
+- Thin: the notebook only starts commands, the same ones as README section
+  6. All logic stays in the .py files.
+- The committed results are moved aside because run_queue.py skips every run
+  whose results file exists; with them in place nothing would be trained.
+  The logs are moved too, so that the new log files and the TensorBoard
+  curves hold only the new runs and "run_queue.py --status" reports them
+  correctly.
+- One stage per cell: each stage needs the files of the stage before it (the
+  selection needs the search results, the evaluation needs the saved
+  encoders, the bonus needs the saved probes), and a cell that was
+  interrupted can be run again, because finished runs are skipped.
+- The report PDF is not built: Colab has no LaTeX. The tables and figures
+  are still written, so the numbers can be compared with the committed ones.
+- Numbers from Colab differ slightly from the committed ones, because GPU
+  arithmetic is not exactly repeatable; the search may therefore select a
+  different trial.
 
 HOW TO RUN OR CALL IT
 Open the notebook in Colab (the link is in README.md, section 11), choose a
-GPU runtime, and run the cells from top to bottom. To start another run, set
-CONFIG in code cell 4 to another file under configs/ and run that cell again.
-After a session restart, run code cell 2 again: git reports that the folder
-already exists, which is harmless, and the cell changes back into midterm/.
+GPU runtime, and run the cells from top to bottom, one at a time, waiting
+for each to finish. Keep the browser tab open. On the Apple M1 Pro the four
+stages took about 2 hours, 37 minutes, 1 hour 56 minutes and a few minutes.
+If the session is disconnected, the files are gone: start again from code
+cell 1.
