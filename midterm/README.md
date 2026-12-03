@@ -177,8 +177,7 @@ midterm/
   make_configs.py        writes the config files of each stage
   run_queue.py           runs many configs one after another; --status
   run_smoke.py           the whole pipeline on a toy problem
-  colab_launcher.ipynb   thin Colab launcher: the full run from nothing (hours)
-  colab_launcher_shadow.ipynb   thin Colab launcher: toy run and quick check
+  colab_launcher_shadow.ipynb   thin Colab launcher: toy run and quick check of the second version
   make_tables.py         results -> LaTeX tables and numbers
   make_figures.py        results -> figures
   helpers/               one function per file, named after the function (19 files)
@@ -233,29 +232,30 @@ first epoch.
 
 ## 11. Optional: Google Colab
 
-Two thin launchers for a Colab GPU runtime. Both clone this repository and
-install `requirements.txt`; neither holds experiment code. Choose a GPU
-runtime before running the first cell.
+`colab_launcher_shadow.ipynb` is a thin launcher for a Colab GPU runtime. It
+clones this repository, installs `requirements.txt` and runs `train.py` with
+one toy config of the second version (a denoising autoencoder with the
+ResNet-18 encoder, 10 classes, 2 epochs); two more cells run the quick check
+of section 13 and open TensorBoard on `tb_logs/`. It holds no experiment
+code. Choose a GPU runtime before running the first cell.
 
-- `colab_launcher_shadow.ipynb` takes minutes. It runs `train.py` with one
-  toy config; two more cells run the quick check and open TensorBoard on
-  `tb_logs/`.
-  https://colab.research.google.com/github/Ilyapan90/representation-learning-course/blob/master/midterm/colab_launcher_shadow.ipynb
-- `colab_launcher.ipynb` takes hours. It is section 6 from nothing: it moves
-  `results/`, `logs/` and `tb_logs/` aside, then runs the four queue lines
-  and the tables and figures again, stage by stage.
-  https://colab.research.google.com/github/Ilyapan90/representation-learning-course/blob/master/midterm/colab_launcher.ipynb
+https://colab.research.google.com/github/Ilyapan90/representation-learning-course/blob/master/midterm/colab_launcher_shadow.ipynb
 
 Notes:
 
+- The second version's code was run on Apple's MPS back end and, for one toy
+  run, on the CPU; it was not run on a CUDA GPU, and this notebook was not
+  run on Colab in its present form.
+- No time was measured on Colab: the quick check's 41 minutes 18 seconds and
+  its 5 to 6 GB of toy weights (section 13) are the M1 Pro's.
 - The pinned packages need Python 3.12 or newer.
-- After the install, pip prints a red block that starts with "ERROR: pip's
-  dependency resolver" and lists packages that Colab preinstalls. It is
-  expected: this project does not use those packages.
-- Colab has no LaTeX, so the quick check prints a notice instead of compiling
-  the report, and the full run ends with the tables and figures.
-- Colab's disk is temporary: files written by a run are gone when the session
-  ends.
+- If pip ends the install with a block that starts with "ERROR: pip's
+  dependency resolver" and lists packages already on the machine, the pinned
+  packages are installed all the same; the project uses none of those listed.
+- Where `latexmk` is not installed, the quick check prints a notice instead
+  of compiling the report.
+- Nothing is written back to the repository: what a run writes stays on the
+  Colab machine.
 - The results in this repository were produced on the M1 Pro, not on Colab.
 
 ## 12. The second version: what it is
@@ -275,8 +275,8 @@ and report are not changed: its results stay in the `results/` groups without
 the `v2_` prefix and its report is `report/part_a_report.tex`. The second
 version's results are in the `results/v2_*` groups, its decisions in
 `v2_decisions/`, and its report is `report/part_a_report_v2.tex`. Sections 1
-to 11 still apply to the first version; sections 12 to 17 are about the
-second.
+to 10 still apply to the first version; section 11 (Colab) and sections 12
+to 17 are about the second.
 
 ## 13. Quick check of the second version
 
