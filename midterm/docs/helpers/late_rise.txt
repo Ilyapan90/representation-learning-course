@@ -1,0 +1,47 @@
+helpers/late_rise.py
+
+PURPOSE
+late_rise(history, metric, window=0.10, learning_rate=None) measures check
+T2 of the training standard ("flat end"): how much a run's metric still rose
+over the last tenth of its epochs.
+
+WHERE IT FITS
+decide_v2.py calls it in the decisions pretrain_models, ft_models and
+probe_models, on the history of each reported run, with the window
+STANDARD_FLAT_WINDOW; T2 is met when the result is below
+STANDARD_FLAT_MAX_RISE (plan section 5.4). It uses no other file.
+
+INPUTS
+history:       the "history" list of a results file; each row has "epoch"
+               and, on validated epochs, the metric.
+metric:        the name of the metric, for example "val_top1" or
+               "val_knn_top1".
+window:        the share of the run that counts as its end (0.10).
+learning_rate: only rows of this rate; None means all rows.
+
+OUTPUTS
+A float: the metric at the last validated epoch E minus the metric at e0,
+the latest validated epoch at or before E - ceil(window x E). None when no
+row has the metric, or when no validated epoch is that early.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports math. Section 2 keeps the rows (of the rate) that have a value for the metric.
+The last of them is E. It computes the cutoff E - ceil(window x E), takes the
+latest kept row at or before it as e0, and returns the difference of the two
+values.
+
+WHY IT IS DONE THIS WAY
+- Only validated epochs have a value. A 1% cell is validated every 10
+  epochs, so "the epoch 10% before the end" is often not validated; the
+  latest validated epoch at or before it is the fair comparison point.
+- Under warm-up and cosine decay the learning rate is near zero at the end,
+  so this check is weak by construction; check T3 (doubling) carries the
+  weight (plan section 5.4).
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.late_rise import late_rise
+    h = [{"epoch": e, "val_top1": float(v)} for e, v in [(80, 8), (90, 9), (100, 9.4)]]
+    print(round(late_rise(h, "val_top1"), 6))
+prints
+    0.4

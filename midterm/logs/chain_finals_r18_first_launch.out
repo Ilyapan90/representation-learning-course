@@ -1,0 +1,53 @@
+[07:58:38] step 1/53: make_configs_v2.py pretrain --set r18
+make_configs_v2.py pretrain --set r18: 0 written, 5 unchanged
+[07:58:38] step 2/53: run_queue.py configs/v2/r18/random_init
+DONE r18_random_init in 00:12
+1 done, 0 skipped, 0 failed
+[07:58:50] step 3/53: run_queue.py configs/v2/r18/pretrain
+DONE r18_ae_full in 68:23
+DONE r18_ae_half in 34:39
+DONE r18_dae_full in 74:36
+DONE r18_dae_half in 37:19
+4 done, 0 skipped, 0 failed
+[11:33:50] step 4/53: decide_v2.py pretrain_t3 --set r18
+pretrain_t3 dae            half 10.339999943971634 full 11.089999973773956 g 0.7500000298023224 threshold 0.5 met False
+pretrain_t3 ae             half 9.269999712705612 full 9.640000015497208 g 0.37000030279159546 threshold 0.5 met True
+pretrain_t3: to_double ['dae'], left_out [], x1_hours 2.48 (spent before 0.00)
+Stored pretrain_t3 in ./v2_decisions/r18.json
+[11:33:50] step 5/53: make_configs_v2.py pretrain_double --set r18
+make_configs_v2.py pretrain_double --set r18: 1 written, 0 unchanged
+[11:33:50] step 6/53: run_queue.py configs/v2/r18/pretrain_double
+DONE r18_dae_double in 147:57
+1 done, 0 skipped, 0 failed
+[14:01:48] step 7/53: decide_v2.py pretrain_models --set r18
+pretrain_models dae            r18_dae_double                     value 12.139999866485596 T1 True T2 True T3 False
+pretrain_models ae             r18_ae_full                        value 9.640000015497208 T1 True T2 True T3 True
+Stored pretrain_models in ./v2_decisions/r18.json
+[14:01:48] step 8/53: make_configs_v2.py ft_tune --set r18 --dataset tiny
+make_configs_v2.py ft_tune --set r18 --dataset tiny: 9 written, 0 unchanged
+[14:01:48] step 9/53: run_queue.py configs/v2/r18/ft_tune_tiny
+DONE r18_fttune_tiny_ae_1 in 04:41
+DONE r18_fttune_tiny_ae_10 in 11:15
+DONE r18_fttune_tiny_ae_100 in 19:28
+DONE r18_fttune_tiny_dae_1 in 04:37
+DONE r18_fttune_tiny_dae_10 in 11:06
+DONE r18_fttune_tiny_dae_100 in 15:36
+DONE r18_fttune_tiny_scratch_1 in 04:38
+DONE r18_fttune_tiny_scratch_10 in 11:09
+DONE r18_fttune_tiny_scratch_100 in 15:35
+9 done, 0 skipped, 0 failed
+[15:39:57] step 10/53: decide_v2.py ft_lr --set r18 --dataset tiny
+ft_lr_tiny dae_1          rate 0.05       interior True  0.0125: 6.740000247955322, 0.05: 7.130000114440918, 0.2: 6.099999904632568
+ft_lr_tiny dae_10         rate 0.05       interior True  0.0125: 20.280000686645508, 0.05: 21.25, 0.2: 12.050000190734863
+ft_lr_tiny dae_100        rate 0.2        interior True  0.0125: 21.979999542236328, 0.05: 29.899999618530273, 0.2: 38.36000061035156, 0.8: 32.5
+ft_lr_tiny ae_1           rate 0.05       interior True  0.0125: 4.579999923706055, 0.05: 5.269999980926514, 0.2: 5.160000324249268
+ft_lr_tiny ae_10          rate 0.05       interior True  0.0125: 12.770000457763672, 0.05: 20.71000099182129, 0.2: 11.619999885559082
+ft_lr_tiny ae_100         rate 0.8        interior True  0.0125: 12.610000610351562, 0.05: 21.349998474121094, 0.2: 32.01000213623047, 0.8: 32.26000213623047, 3.2: 2.869999885559082
+ft_lr_tiny scratch_1      rate 0.05       interior True  0.0125: 4.25, 0.05: 4.480000019073486, 0.2: 4.380000114440918
+ft_lr_tiny scratch_10     rate 0.05       interior True  0.0125: 19.579999923706055, 0.05: 20.5, 0.2: 11.110000610351562
+ft_lr_tiny scratch_100    rate 0.2        interior True  0.0125: 28.90999984741211, 0.05: 32.939998626708984, 0.2: 34.61000061035156, 0.8: 29.600000381469727
+Stored ft_lr_tiny in ./v2_decisions/r18.json
+[15:39:58] step 11/53: make_configs_v2.py ft_alt --set r18 --dataset tiny
+make_configs_v2.py ft_alt --set r18 --dataset tiny: 33 written, 0 unchanged
+[15:39:58] step 12/53: run_queue.py configs/v2/r18/ft_alt_tiny
+DONE r18_ftalt_tiny_ae_100_batch in 03:47

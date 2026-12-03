@@ -1,0 +1,29 @@
+\begin{tabular}{lrrrrr}
+\toprule
+ & k-NN & Linear probe & Fine-tune 1\% & Fine-tune 10\% & Fine-tune 100\% \\
+\midrule
+\multicolumn{6}{l}{\emph{DAE $-$ plain AE}} \\
+gap & $+$2.46 & $+$4.58 & $+$2.94 & $+$3.40 & $+$4.88 \\
+doubling its own training added & -- & $+$0.24 & $-$0.42 & $+$1.00 & no g \\
+doubling the pretraining added & $+$0.18 & $+$0.60 & not measured & not measured & not measured \\
+gap / larger of the two & 13.67 & 7.63 & $\geq$ 29.40 & 3.40 & no g \\
+\midrule
+\multicolumn{6}{l}{\emph{DAE $-$ untrained encoder (frozen columns), $-$ from scratch (fine-tuning columns)}} \\
+gap & $+$9.92$^{d}$ & $+$11.02$^{d}$ & $+$3.70 & $+$2.48 & $+$1.26 \\
+doubling its own training added & -- & $+$0.28 & $+$0.20 & $+$2.74 & no g \\
+doubling the pretraining added & $+$0.08$^{\ast}$ & $+$0.60$^{\ast}$ & not measured & not measured & not measured \\
+gap / larger of the two & $\geq$ 99.20 & 18.37 & 18.50 & 0.91 & no g \\
+\midrule
+\multicolumn{6}{l}{\emph{Plain AE $-$ untrained encoder (frozen columns), $-$ from scratch (fine-tuning columns)}} \\
+gap & $+$7.46$^{d}$ & $+$6.44$^{d}$ & $+$0.76 & $-$0.92 & $-$3.62 \\
+doubling its own training added & -- & $+$0.28 & $+$0.20 & $+$2.74 & no g \\
+doubling the pretraining added & $+$0.18$^{\ast}$ & $+$0.40$^{\ast}$ & not measured & not measured & not measured \\
+gap / larger of the two & 41.44 & 16.10 & 3.80 & $-$0.34 & no g \\
+\midrule
+\multicolumn{6}{l}{\emph{Supervised $-$ DAE (frozen columns only)}} \\
+gap & $+$39.34 & $+$34.42 & -- & -- & -- \\
+doubling its own training added & -- & $+$0.12 & -- & -- & -- \\
+doubling the pretraining added & $+$0.08$^{\ast}$ & $+$0.60$^{\ast}$ & -- & -- & -- \\
+gap / larger of the two & $\geq$ 393.40 & 57.37 & -- & -- & -- \\
+\bottomrule
+\end{tabular}

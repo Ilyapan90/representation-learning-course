@@ -1,0 +1,76 @@
+make_figures_v2.py
+
+PURPOSE
+make_figures_v2.py draws the six figures of the second report from the
+results files and the decision files.
+    python make_figures_v2.py [--set r18] [--results results] [--out report/assets_v2]
+
+WHERE IT FITS
+It runs beside make_tables_v2.py, after the test chain of a set; its PDF files
+are read by report/part_a_report_v2.tex through \includegraphics.
+run_smoke.py --v2 runs it on the toy results in its step 7. It started as a
+copy of make_figures.py and keeps its style; the first version's figures in
+report/assets/ stay as they are.
+It depends on config.py (V2_SETS, KNN_HEADLINE_WEIGHTING, BN_TARGETS),
+helpers/load_results.py, matplotlib, numpy and pandas. It defines no function.
+
+INPUTS
+- --set: the headline set (default r18).
+- --results: the results folder (default "results"); the decision files are
+  read from the folder v2_decisions beside it (<set>.json, pilots.json).
+- --out: the folder for the PDF files (default "report/assets_v2").
+- For the retrieval grid: the dataset caches train_images.npy and
+  test_images.npy named in the retrieval result's config (the query images
+  are test images, as in the first version; only when that result exists).
+
+OUTPUTS
+Always the same six files in --out; a panel without results says "no
+results yet":
+- fig_recon_vs_knn.pdf: every proxy-length pretraining run (search trials,
+  bracket rates, alternatives): final-epoch hold-out k-NN against final-epoch
+  hold-out clean-input MSE; colour and marker = family, fill = stage (an alternative
+  also has a centre dot); the
+  selected DAE trial circled; Spearman over the search trials and over all
+  points in the title.
+- fig_label_efficiency.pdf: test top-1 after fine-tuning against the label
+  fraction, DAE, plain AE and from scratch, both datasets.
+- fig_retrieval.pdf: test queries and their nearest pool images per encoder.
+- fig_robustness.pdf: relative top-1 against severity, one panel per
+  condition family, one line per frozen row (both untrained lines).
+- fig_bn_curves.pdf: hold-out top-1 per epoch of the four supervised arms of
+  the batch-norm experiment, each at its selected learning rate; dotted lines
+  at BN_TARGETS.
+- fig_curves.pdf: six panels (plain AE and DAE k-NN; the three 100% cells and
+  the DAE's 1% cell on Tiny-ImageNet): the shorter and the longer run of the
+  model's last T3 pair, hold-out (solid) and clean training (dashed).
+On the screen: the list of files written.
+
+HOW IT WORKS, STEP BY STEP
+ 1. Section 1: read the arguments; load the results and the decision files;
+    set the first version's plot style and hues.
+ 2. Section 2: collect the final-epoch pairs of the search trials (from the
+    decision key "search" and their results), of each bracket rate
+    (per_learning_rate of S_bracket_<model>) and of the alternatives
+    (S_alt_<model>_<aug|batch>); draw them; compute the two Spearman values.
+ 3. Sections 3 to 5: the label-efficiency plot, the retrieval grid and the
+    robustness panels, as in the first version, on the set's test runs.
+ 4. Section 6: the batch-norm curves from the v2_pilot_bn histories, the
+    rows of the rate pilots.json names as selected.
+ 5. Section 7: the T3 pairs from pretrain_models and ft_models_tiny; a run
+    that tried several learning rates shows the rows of its selected one.
+ 6. Section 8: print the files written.
+
+WHY IT IS DONE THIS WAY
+- No new hue: the first version's three hues were checked with the dataviz
+  palette validator; further series (the two untrained lines, the four
+  batch-norm arms, the four curves of a T3 pair) are told apart by marker and
+  line style, so the figures also read in grey print.
+- One y-axis per panel; accuracy and k-NN share the percent scale.
+- Every figure is written in every run, so the report compiles at every
+  stage and the asset check of run_smoke.py --v2 always finds all six.
+- Saving with CreationDate=None makes a regenerated file identical.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    python make_figures_v2.py --set r18 --results smoke_outputs/results --out smoke_outputs/report_v2/assets_v2
+prints "make_figures_v2.py wrote 6 files:" and the list.

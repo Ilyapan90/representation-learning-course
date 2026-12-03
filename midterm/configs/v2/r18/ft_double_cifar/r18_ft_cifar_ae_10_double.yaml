@@ -1,0 +1,26 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: r18_ft_cifar_ae_10_double
+GROUP: v2_ft_double_cifar
+MODE: finetune
+ENCODER: resnet18_a
+LATENT_DIM: 512
+FEATURE_BATCH_SIZE: 512
+EVAL_BATCH_SIZE: 512
+BN_RECALIBRATE: true
+DATASET: cifar100
+LABEL_FRACTION: 10
+ENCODER_PATH: encoders/r18_ae_full.pt
+OPTIMIZER: sgd
+MOMENTUM: 0.9
+LR_SCHEDULE: cosine
+WARMUP_FRACTION: 0.05
+AUGMENT: true
+EARLY_STOPPING_PATIENCE: null
+VAL_EVERY_N_EPOCHS: 3
+TRAIN_EVAL_IMAGES: 10000
+WEIGHT_DECAY: 0.005
+BATCH_SIZE: 32
+AUGMENT_KIND: crop_flip
+LEARNING_RATES: [0.025]
+KEEP_WEIGHTS: true
+NUM_EPOCHS: 120

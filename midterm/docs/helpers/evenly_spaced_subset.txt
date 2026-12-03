@@ -1,0 +1,40 @@
+helpers/evenly_spaced_subset.py
+
+PURPOSE
+evenly_spaced_subset(count, total) returns the positions of an evenly spaced
+sample of total items out of count, chosen without labels and without random
+numbers.
+
+WHERE IT FITS
+datamodule.py uses it for the two fixed subsets of the second version (plan
+section 5.1): the re-estimation subset of the pool (BN_RECAL_IMAGES) and the
+clean training subset (TRAIN_EVAL_IMAGES). It depends only on torch.
+
+INPUTS
+count: how many items there are, in stored order.
+total: how many to take.
+
+OUTPUTS
+A torch.int64 tensor of positions: floor(i x count / total) for i = 0 to
+total - 1 when count is larger than total, otherwise 0 to count - 1.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports torch. Section 2 returns (arange(total) x count) // total,
+or arange(count) when there are not more items than asked for.
+
+WHY IT IS DONE THIS WAY
+- The re-estimated statistics end up inside the autoencoders' encoder files,
+  and pretraining may not use labels, so the subset cannot be chosen by
+  class. The pools are class-balanced, so an evenly spaced sample is close
+  to balanced anyway.
+- No random number is drawn, so calling it never changes a run's random
+  streams.
+- Examples: of 90,000 pool images every 9th; of 45,000 the positions 0, 4,
+  9, 13, 18, ...; of 1,000 training images (a 1% cell) all of them.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.evenly_spaced_subset import evenly_spaced_subset
+    print(evenly_spaced_subset(9, 4).tolist())
+prints
+    [0, 2, 4, 6]

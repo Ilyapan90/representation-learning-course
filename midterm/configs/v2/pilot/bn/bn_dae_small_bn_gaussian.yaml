@@ -1,0 +1,12 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: bn_dae_small_bn_gaussian
+GROUP: v2_pilot_bn
+MODE: pretrain
+BATCH_SIZE: 256
+LEARNING_RATES: [0.00162]
+CORRUPTION: gaussian
+CORRUPTION_STRENGTH: 0.408
+MASK_PATCH_SIZE: 1
+NUM_EPOCHS: 10
+ENCODER: small_bn
+BN_RECALIBRATE: true

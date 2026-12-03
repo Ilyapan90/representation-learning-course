@@ -1,0 +1,24 @@
+\begin{tabular}{lrlrl}
+\toprule
+Model & Hold-out & T1 (learning rate) & g (T3) & Standard \\
+\midrule
+Plain AE, pretraining & 9.64 & interior, at proxy length & $+$0.37 & met \\
+DAE, pretraining & 12.71 & interior, at proxy length & $+$0.57 & not met \\
+\midrule
+Tiny-ImageNet: DAE, 1\% & 6.96 & interior & $-$0.24 & met \\
+Tiny-ImageNet: DAE, 10\% & 22.60$^{s}$ & interior & $-$1.75 & met \\
+Tiny-ImageNet: DAE, 100\% & 52.36 & interior, at proxy length & $+$0.72 & not met \\
+Tiny-ImageNet: Plain AE, 1\% & 6.34 & interior & $+$0.31 & met \\
+Tiny-ImageNet: Plain AE, 10\% & 20.57 & interior & $-$0.26 & not met \\
+Tiny-ImageNet: Plain AE, 100\% & 44.30$^{s}$ & interior, at proxy length & $-$0.99 & not met \\
+Tiny-ImageNet: From scratch, 1\% & 5.67 & interior & $+$0.43 & met \\
+Tiny-ImageNet: From scratch, 10\% & 20.61$^{s}$ & interior & $-$0.38 & met \\
+Tiny-ImageNet: From scratch, 100\% & 49.81 & interior, at half length & $+$0.20 & not met \\
+\midrule
+Tiny-ImageNet: probe on Untrained & 4.89 & interior & $+$0.03 & met \\
+Tiny-ImageNet: probe on Untrained, default statistics & 8.21 & interior & $+$0.03 & met \\
+Tiny-ImageNet: probe on Plain AE & 11.87 & interior & $+$0.04 & met \\
+Tiny-ImageNet: probe on DAE (ours) & 17.07 & interior & $+$0.03 & met \\
+Tiny-ImageNet: probe on Supervised & 50.00 & interior & $-$0.05 & met \\
+\bottomrule
+\end{tabular}

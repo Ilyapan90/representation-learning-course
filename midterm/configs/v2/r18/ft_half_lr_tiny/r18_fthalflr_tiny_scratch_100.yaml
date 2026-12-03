@@ -1,0 +1,27 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: r18_fthalflr_tiny_scratch_100
+GROUP: v2_ft_half_lr_tiny
+MODE: finetune
+ENCODER: resnet18_a
+LATENT_DIM: 512
+FEATURE_BATCH_SIZE: 512
+EVAL_BATCH_SIZE: 512
+BN_RECALIBRATE: true
+DATASET: tiny_imagenet
+LABEL_FRACTION: 100
+ENCODER_PATH: encoders/r18_random_init.pt
+OPTIMIZER: sgd
+MOMENTUM: 0.9
+LR_SCHEDULE: cosine
+WARMUP_FRACTION: 0.05
+AUGMENT: true
+EARLY_STOPPING_PATIENCE: null
+VAL_EVERY_N_EPOCHS: 1
+TRAIN_EVAL_IMAGES: 10000
+WEIGHT_DECAY: 0.0005
+BATCH_SIZE: 128
+AUGMENT_KIND: crop_flip
+KEEP_WEIGHTS: false
+NUM_EPOCHS: 24
+LEARNING_RATES: [0.05, 0.8]
+LR_AUTO_EXTEND: false

@@ -1,0 +1,73 @@
+CHAIN LAUNCHED 2026-11-30 04:09:34
+[04:09:34] step 1/9: make_configs_v2.py pilots
+make_configs_v2.py pilots: 0 written, 23 unchanged
+[04:09:34] step 2/9: run_queue.py configs/v2/pilot/init
+DONE ab_a_random_init in 00:17
+DONE ab_b_random_init in 00:14
+DONE bn_small_bn_random_init in 00:08
+DONE bn_small_random_init in 00:05
+4 done, 0 skipped, 0 failed
+[04:10:20] step 3/9: run_queue.py configs/v2/pilot/untrained
+DONE ab_a_knn_random in 00:24
+DONE ab_a_knn_random_rawbn in 00:27
+DONE ab_b_knn_random in 00:53
+DONE ab_b_knn_random_rawbn in 00:52
+DONE bn_knn_small_bn_random in 00:11
+DONE bn_knn_small_bn_random_rawbn in 00:10
+6 done, 0 skipped, 0 failed
+[04:13:20] step 4/9: run_queue.py configs/v2/pilot/timing
+DONE tm_a_dae in 05:26
+DONE tm_a_sup in 02:08
+DONE tm_a_sup_b32_1 in 00:32
+DONE tm_a_sup_b64_10 in 00:57
+DONE tm_a_sup_strong in 02:06
+DONE tm_b_dae in 10:36
+DONE tm_b_sup in 05:45
+7 done, 0 skipped, 0 failed
+[04:40:54] step 5/9: run_queue.py configs/v2/pilot/bn
+DONE bn_dae_small_bn_gaussian in 03:58
+DONE bn_dae_small_bn_mask8 in 03:45
+DONE bn_sup_small_adam in 12:35
+DONE bn_sup_small_bn_adam in 11:14
+DONE bn_sup_small_bn_sgd in 11:08
+DONE bn_sup_small_sgd in 11:30
+6 done, 0 skipped, 0 failed
+[05:35:07] step 6/9: decide_v2.py bn
+arm                        rate   best clean train  final  ep>=15  ep>=25  s/epoch  rates tried
+bn_sup_small_sgd         0.0125  29.61       36.40  29.61       3       8    10.72  [0.0125, 0.05, 0.2, 0.8, 0.003125]
+bn_sup_small_adam        0.0016  29.89       36.88  29.89       2       6    12.52  [0.0001, 0.0004, 0.0016, 0.0064]
+bn_sup_small_bn_sgd        0.05  30.48       37.90  30.48       2       7    10.85  [0.0125, 0.05, 0.2, 0.8]
+bn_sup_small_bn_adam     0.0016  30.77       39.27  30.74       2       5    10.98  [0.0001, 0.0004, 0.0016, 0.0064]
+check 1 bn_dae_small_bn_gaussian: k-NN 5.679999828338623 re-estimated, 5.519999980926514 as trained
+check 1 bn_dae_small_bn_mask8: k-NN 6.5 re-estimated, 6.869999885559082 as trained
+check 2 untrained small_bn: k-NN 3.359999880194664 re-estimated, 3.57000008225441 default statistics
+check 2 untrained resnet18_a: k-NN 2.9600000008940697 re-estimated, 4.659999907016754 default statistics
+check 2 untrained resnet18_b: k-NN 3.9400000125169754 re-estimated, 5.880000069737434 default statistics
+sm_classifier_optimizer: sgd (Adam needs 0.3 points over SGD on 'small')
+Stored bn_experiment, bn_checks, sm_classifier_optimizer in ./v2_decisions/pilots.json
+[05:35:07] step 7/9: make_configs_v2.py variant
+tm_a_sup: 56.7 s per epoch -> 21 epochs in 20 minutes
+tm_a_dae: 168.3 s per epoch -> 10 epochs in 30 minutes
+tm_b_sup: 160.7 s per epoch -> 7 epochs in 20 minutes
+tm_b_dae: 336.1 s per epoch -> 5 epochs in 30 minutes
+make_configs_v2.py variant: 4 written, 0 unchanged
+[05:35:07] step 8/9: run_queue.py configs/v2/pilot/variant
+DONE ab_a_dae in 25:13
+DONE ab_a_sup in 40:07
+DONE ab_b_dae in 25:02
+DONE ab_b_sup in 38:08
+4 done, 0 skipped, 0 failed
+[07:43:39] step 9/9: decide_v2.py variant
+timing tm_a_sup             56.7 s/epoch    2 epochs  memory 1170.59375 MiB
+timing tm_b_sup            160.7 s/epoch    2 epochs  memory 2698.59375 MiB
+timing tm_a_dae            168.3 s/epoch    2 epochs  memory 4300.65625 MiB
+timing tm_b_dae            336.1 s/epoch    2 epochs  memory 4292.78125 MiB
+timing tm_a_sup_strong      57.0 s/epoch    2 epochs  memory 1138.59375 MiB
+timing tm_a_sup_b64_10       7.2 s/epoch    6 epochs  memory 1170.59375 MiB
+timing tm_a_sup_b32_1        1.0 s/epoch   20 epochs  memory 1298.59375 MiB
+resnet18_a: S 49.36000061035156 (rate 0.2, clean train 86.1500015258789) | K 8.83999988436699 (untrained 2.9600000008940697) | DAE clean error train 0.25404489040374756 hold-out 0.2555899918079376 | epochs 21 / 10 | memory 4300.65625 MiB | sanity_ok True
+resnet18_b: S 49.15999984741211 (rate 0.2, clean train 58.35000228881836) | K 9.17000025510788 (untrained 3.9400000125169754) | DAE clean error train 0.3133423626422882 hold-out 0.31448110938072205 | epochs 7 / 5 | memory 4812.78125 MiB | sanity_ok True
+variant rule: resnet18_a | epoch ratios sup 0.353, ae 0.501
+Stored timing, variant_rule in ./v2_decisions/pilots.json
+CHAIN pilots OK
+chain exit code 0

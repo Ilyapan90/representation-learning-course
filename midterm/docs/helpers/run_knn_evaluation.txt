@@ -17,7 +17,7 @@ helpers/extract_features.py, helpers/knn_evaluate.py, torch and numpy.
 INPUTS
 - cfg: the run's settings. Read: DATASET (and the data settings the
   datamodule reads), OUTPUT_ROOT, ENCODER_PATH (relative to OUTPUT_ROOT),
-  LATENT_DIM, BATCH_SIZE, KNN_K, KNN_TEMPERATURE, KNN_CHUNK_SIZE,
+  LATENT_DIM, ENCODER, FEATURE_BATCH_SIZE, BATCH_SIZE, KNN_K, KNN_TEMPERATURE, KNN_CHUNK_SIZE,
   KNN_HEADLINE_WEIGHTING, USE_TEST_SPLIT, GROUP, RUN_NAME.
 - device: where features and similarities are computed (EVAL_DEVICE).
 Files read: the encoder file, the dataset caches and the split files.
@@ -35,9 +35,12 @@ The summary of plan section 5.4, plain Python numbers:
 HOW IT WORKS, STEP BY STEP
 Section 1 imports. Section 2 is the function:
  1. Build and set up the classification datamodule (bank = the whole pool,
-    the hold-out, and the test split only if unlocked); build the encoder and
-    load its weights.
- 2. Extract h for the pool and the hold-out, run knn_evaluate (both votes)
+    the hold-out, and the test split only if unlocked); build the encoder of
+    ENCODER and load its weights. The file is used as it is: for an encoder
+    with batch-norm, <name>.pt holds re-estimated statistics and
+    <name>_rawbn.pt the ones as trained or untrained.
+ 2. Extract h for the pool and the hold-out (in batches of
+    FEATURE_BATCH_SIZE), run knn_evaluate (both votes)
     and record the four hold-out numbers.
  3. If USE_TEST_SPLIT: extract h for the test images, run knn_evaluate,
     record the four test numbers and save the headline vote's top-5

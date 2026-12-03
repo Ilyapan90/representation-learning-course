@@ -1,0 +1,47 @@
+===== 2026-12-01 22:43:29 start: train.py --config configs/v2/r18/ft_alt_tiny/r18_ftalt_tiny_ae_1_batch.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/loops/fit_loop.py:321: The number of training batches (32) is smaller than the logging interval Trainer(log_every_n_steps=50). Set a lower value for log_every_n_steps if you want to see logs for the training epoch.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 102 K  | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.3 M    Trainable params
+0         Non-trainable params
+11.3 M    Total params
+45.116    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_ftalt_tiny_ae_1_batch] epoch 10/100 | train_loss 3.8372 | val_loss 5.1174 | train_top1 21.00 | val_top1 3.40 | val_top5 11.19 | 00:00:11
+[r18_ftalt_tiny_ae_1_batch] epoch 20/100 | train_loss 2.8182 | val_loss 5.1671 | train_top1 43.30 | val_top1 4.30 | val_top5 12.98 | 00:00:21
+[r18_ftalt_tiny_ae_1_batch] epoch 30/100 | train_loss 2.0793 | val_loss 5.3471 | train_top1 59.80 | val_top1 4.48 | val_top5 13.80 | 00:00:32
+[r18_ftalt_tiny_ae_1_batch] epoch 40/100 | train_loss 1.2653 | val_loss 5.7406 | train_top1 78.90 | val_top1 4.19 | val_top5 13.60 | 00:00:42
+[r18_ftalt_tiny_ae_1_batch] epoch 50/100 | train_loss 0.6577 | val_loss 6.2699 | train_top1 91.50 | val_top1 4.36 | val_top5 13.43 | 00:00:53
+[r18_ftalt_tiny_ae_1_batch] epoch 60/100 | train_loss 0.2853 | val_loss 6.2285 | train_top1 98.80 | val_top1 4.39 | val_top5 14.24 | 00:01:03
+[r18_ftalt_tiny_ae_1_batch] epoch 70/100 | train_loss 0.1798 | val_loss 6.0766 | train_top1 99.60 | val_top1 4.82 | val_top5 14.27 | 00:01:14
+[r18_ftalt_tiny_ae_1_batch] epoch 80/100 | train_loss 0.1172 | val_loss 5.9845 | train_top1 100.00 | val_top1 5.08 | val_top5 14.49 | 00:01:25
+[r18_ftalt_tiny_ae_1_batch] epoch 90/100 | train_loss 0.0938 | val_loss 5.9171 | train_top1 100.00 | val_top1 5.19 | val_top5 14.53 | 00:01:36
+[r18_ftalt_tiny_ae_1_batch] epoch 100/100 | train_loss 0.0991 | val_loss 5.9007 | train_top1 100.00 | val_top1 5.10 | val_top5 14.58 | 00:01:46
+`Trainer.fit` stopped: `max_epochs=100` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Training is done.
+Results written to results/v2_ft_alt_tiny/r18_ftalt_tiny_ae_1_batch.json

@@ -1,0 +1,77 @@
+===== 2026-11-30 07:05:30 start: train.py --config configs/v2/pilot/variant/ab_b_sup.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 102 K  | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.3 M    Trainable params
+0         Non-trainable params
+11.3 M    Total params
+45.086    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[ab_b_sup] epoch 1/7 | train_loss 4.4712 | val_loss 4.0595 | train_top1 8.22 | val_top1 12.46 | val_top5 34.55 | 00:02:40
+[ab_b_sup] epoch 2/7 | train_loss 3.5185 | val_loss 3.4782 | train_top1 20.38 | val_top1 21.40 | val_top5 47.86 | 00:05:21
+[ab_b_sup] epoch 3/7 | train_loss 3.0843 | val_loss 3.1662 | train_top1 28.00 | val_top1 27.50 | val_top5 54.36 | 00:08:04
+[ab_b_sup] epoch 4/7 | train_loss 2.7353 | val_loss 2.8417 | train_top1 34.75 | val_top1 33.54 | val_top5 61.50 | 00:10:45
+[ab_b_sup] epoch 5/7 | train_loss 2.4247 | val_loss 2.4893 | train_top1 41.09 | val_top1 40.74 | val_top5 68.27 | 00:13:25
+[ab_b_sup] epoch 6/7 | train_loss 2.1312 | val_loss 2.2902 | train_top1 47.34 | val_top1 45.36 | val_top5 71.39 | 00:16:05
+[ab_b_sup] epoch 7/7 | train_loss 1.9455 | val_loss 2.2369 | train_top1 51.82 | val_top1 46.57 | val_top5 72.41 | 00:18:45
+`Trainer.fit` stopped: `max_epochs=7` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 102 K  | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.3 M    Trainable params
+0         Non-trainable params
+11.3 M    Total params
+45.086    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[ab_b_sup] epoch 1/7 | train_loss 4.5396 | val_loss 4.0554 | train_top1 7.05 | val_top1 11.62 | val_top5 33.51 | 00:02:43
+[ab_b_sup] epoch 2/7 | train_loss 3.6897 | val_loss 3.7231 | train_top1 17.28 | val_top1 17.19 | val_top5 42.72 | 00:05:23
+[ab_b_sup] epoch 3/7 | train_loss 3.3118 | val_loss 3.7443 | train_top1 24.14 | val_top1 18.93 | val_top5 42.80 | 00:08:04
+[ab_b_sup] epoch 4/7 | train_loss 2.9819 | val_loss 3.4122 | train_top1 30.05 | val_top1 23.93 | val_top5 50.93 | 00:10:48
+[ab_b_sup] epoch 5/7 | train_loss 2.6170 | val_loss 2.6589 | train_top1 36.94 | val_top1 37.28 | val_top5 65.13 | 00:13:29
+[ab_b_sup] epoch 6/7 | train_loss 2.2022 | val_loss 2.2358 | train_top1 45.67 | val_top1 46.32 | val_top5 72.61 | 00:16:13
+[ab_b_sup] epoch 7/7 | train_loss 1.8424 | val_loss 2.1058 | train_top1 53.84 | val_top1 49.16 | val_top5 74.61 | 00:18:55
+`Trainer.fit` stopped: `max_epochs=7` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Training is done.
+Results written to results/v2_pilot_variant/ab_b_sup.json

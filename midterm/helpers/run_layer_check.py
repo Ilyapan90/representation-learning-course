@@ -18,9 +18,12 @@ from helpers.knn_evaluate import knn_evaluate
 
 # =============================================================================
 # SECTION 2: k-NN on every layer in LAYER_CANDIDATES
-# What: loads the dataset and the encoder named by ENCODER_PATH (relative to
-#       OUTPUT_ROOT); for each candidate layer (plan section 4.2) extracts the
-#       features of the pool and the hold-out and runs k-NN with both votes.
+# What: loads the dataset, builds the encoder of ENCODER and loads the file
+#       named by ENCODER_PATH (relative to OUTPUT_ROOT); for each candidate
+#       layer of LAYER_CANDIDATES (the first version's names for the small
+#       encoders, the ResNet-18 names of plan section 5.2 otherwise) extracts
+#       the features of the pool and the hold-out, in batches of
+#       FEATURE_BATCH_SIZE, and runs k-NN with both votes.
 #       Returns {"layers": {name: {"dimension", "val_cosine_top1",
 #       "val_cosine_top5", "val_exp_top1", "val_exp_top5"}}}.
 # Why:  this is the evidence for taking the encoder output as h. It uses the
@@ -33,7 +36,7 @@ def run_layer_check(cfg, device) -> dict:
     dm = ImageDataModule(cfg, task="classify", batch_size=cfg["BATCH_SIZE"])
     dm.prepare_data()
     dm.setup("fit")
-    encoder = build_encoder(cfg["LATENT_DIM"])
+    encoder = build_encoder(cfg["LATENT_DIM"], cfg["ENCODER"])
     encoder_path = os.path.normpath(os.path.join(cfg["OUTPUT_ROOT"], cfg["ENCODER_PATH"]))
     encoder.load_state_dict(torch.load(encoder_path, map_location="cpu", weights_only=True))
 
@@ -41,9 +44,10 @@ def run_layer_check(cfg, device) -> dict:
     # What: features of the pool and the hold-out at this layer, both votes,
     #       and the feature dimension.
     layers = {}
+    batch_size = cfg["FEATURE_BATCH_SIZE"]
     for layer in cfg["LAYER_CANDIDATES"]:
-        bank = extract_features(encoder, dm.bank_images, dm.mean, dm.std, device, layer=layer)
-        queries = extract_features(encoder, dm.val_images, dm.mean, dm.std, device, layer=layer)
+        bank = extract_features(encoder, dm.bank_images, dm.mean, dm.std, device, layer=layer, batch_size=batch_size)
+        queries = extract_features(encoder, dm.val_images, dm.mean, dm.std, device, layer=layer, batch_size=batch_size)
         result = knn_evaluate(bank, dm.bank_labels, queries, dm.val_labels, dm.num_classes, k=cfg["KNN_K"],
                               temperature=cfg["KNN_TEMPERATURE"], device=device, chunk_size=cfg["KNN_CHUNK_SIZE"])
         layers[layer] = {"dimension": int(bank.shape[1])}

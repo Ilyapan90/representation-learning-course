@@ -1,0 +1,10 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: ab_b_knn_random
+GROUP: v2_pilot_untrained
+MODE: knn
+ENCODER: resnet18_b
+LATENT_DIM: 512
+FEATURE_BATCH_SIZE: 512
+EVAL_BATCH_SIZE: 512
+BN_RECALIBRATE: true
+ENCODER_PATH: encoders/ab_b_random_init.pt

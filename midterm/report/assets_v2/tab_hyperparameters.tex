@@ -1,0 +1,18 @@
+\begin{tabular}{lp{0.52\linewidth}p{0.2\linewidth}}
+\toprule
+Hyperparameter & Range or fixed value & Selected \\
+\midrule
+Encoder & ResNet-18 variants A and B (variant pilot); the small encoder in the second set & resnet18-a (rule, equal time) \\
+Width of $h$ & pooled encoder output, fixed in advance & 512 \\
+Corruption family (DAE) & Gaussian; mask, patch 4; mask, patch 8 (tuned, 3 trials each) & mask, patch 8 \\
+Corruption strength (DAE) & Gaussian $\sigma\in[0.1, 0.8]$; mask fraction $\in[0.25, 0.75]$ (tuned) & 0.732 \\
+Pretraining learning rate & search log-uniform in $[0.0002, 0.005]$, then a bracket of ratio 3 & DAE 0.0005667; AE 0.004829 \\
+Pretraining batch, augmentation & batch 128 or 256; crop and flip off or on & DAE 128, off; AE 128, off \\
+Pretraining schedule & Adam, weight decay 0, 5\% warm-up, cosine to zero; epochs tune / half / full: 5 / 15 / 30 & best hold-out k-NN epoch kept \\
+Cells: learning rate & grid 0.0125, 0.05, 0.2, extended at an edge & 0.00625, 0.025, 0.05, 0.1, 0.2, 0.8 \\
+Cells: weight decay & 1\%: 0.005, 0.0005, 0.05; 10\%: 0.005, 0.0005, 0.05; 100\%: 0.0005, 5e-05, 0.005 & 0.0005, 0.005 \\
+Cells: batch, augmentation & 1\%: 64 or 32; 10\%: 64 or 32; 100\%: 128 or 256; crop and flip, or strong & 128, 32, 64, crop flip, rrc flip, strong \\
+Linear probes & learning rate 0.01, 0.1, 1; weight decay 0, 0.0001, 0.001; batch 1024 or 256 & 0.01, 0.025, 0.1; 0, 0.0001, 0.001; 1024, 256 \\
+k-NN & $k=20$, cosine similarity, headline vote: cosine, exp temperature 0.07 &  \\
+\bottomrule
+\end{tabular}

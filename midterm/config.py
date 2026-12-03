@@ -5,6 +5,9 @@ A run never edits this file. Each run has its own YAML file under configs/ that
 names only the settings that differ from these defaults; helpers/load_config.py
 merges the two. Run settings are read by train.py for the run at hand. Recipe
 settings are read by make_configs.py when it writes the config files.
+Sections 11 to 13 hold the settings of the second version (v2): its run
+settings, whose defaults reproduce the first version exactly, and the recipes,
+thresholds and toy values read by make_configs_v2.py and decide_v2.py.
 """
 
 # =============================================================================
@@ -193,4 +196,230 @@ SMOKE_OVERRIDES = {
     "FINETUNE_LEARNING_RATES": [0.001, 0.0003],
     "IMAGE_LOG_EVERY_N_EPOCHS": 1,
     "LOG_EVERY_N_STEPS": 10,  # a toy epoch has fewer than 50 steps; without this no step point is logged
+}
+
+# =============================================================================
+# SECTION 11: Second version - new run settings
+# What: the settings of one run that the second version (v2) adds: which
+#       encoder, the optimiser and its schedule, the strong augmentation,
+#       batch-norm re-estimation, the clean training pass, and a few switches
+#       for later packages (cached features, resume, the freeze file).
+# Why:  every default reproduces the first version exactly, so a config that
+#       names none of them runs as before (plan section 7.1). They are all
+#       defined now, because load_config rejects a key that this file does
+#       not define, and this file must not change while a chain runs.
+# =============================================================================
+ENCODER = "small"  # "small" (v1), "small_bn", "resnet18_a" or "resnet18_b"
+FEATURE_BATCH_SIZE = 1024  # batch size of every feature extraction outside a training step
+EVAL_BATCH_SIZE = None  # batch size of the validation and test loaders; None means BATCH_SIZE
+OPTIMIZER = "adam"  # "adam" or "sgd"
+MOMENTUM = 0.9  # SGD only
+WEIGHT_DECAY = 0.0  # passed to the optimiser; applies to all trainable parameters
+LR_SCHEDULE = "constant"  # "constant" or "cosine", stepped every optimisation step
+WARMUP_FRACTION = 0.0  # share of all optimisation steps spent on linear warm-up
+AUGMENT_KIND = "crop_flip"  # what AUGMENT applies: "crop_flip" (v1) or "rrc_flip" (random resized crop and flip)
+RRC_SCALE_MIN = 0.25  # smallest area share of the random resized crop
+RRC_SCALE_MAX = 1.0  # largest area share of the random resized crop
+BN_RECALIBRATE = False  # evaluate and save frozen encoders with re-estimated batch-norm statistics
+BN_RECAL_IMAGES = 10000  # size of the re-estimation subset of the pool
+TRAIN_EVAL_IMAGES = 0  # size of the clean training subset; 0 means no clean training pass
+CACHE_FEATURES = False  # linear probe: compute h once per run and train on the cached features
+KEEP_WEIGHTS = True  # classifier modes: keep the classifier file and the best checkpoint
+LR_AUTO_EXTEND = False  # classifier modes and several-rate pretraining: add rates beyond a grid edge while the best is there
+LR_MAX_EXTENSIONS = 2  # per side of the grid
+RESUME = False  # write a resume checkpoint every epoch and continue from it
+INTERRUPT_AFTER_EPOCH = None  # testing only: stop the process once, with exit code 75
+REQUIRE_FREEZE_FILE = None  # path of a freeze file; the run refuses to start without it
+# EARLY_STOPPING_PATIENCE (section 5) may also be None: no early stopping.
+
+# =============================================================================
+# SECTION 12: Second version - recipes, thresholds and lists
+# What: the values that make_configs_v2.py writes into the v2 config files
+#       and that decide_v2.py applies (plan section 7.2). Values marked
+#       PROVISIONAL may still change before the stage that first uses them.
+# Why:  a recipe or a threshold is changed here and the configs are written
+#       again, so each run's own file states the exact values that run used,
+#       and each decision rule reads its threshold from one place.
+#       The four settings after ALTERNATIVE_MARGIN are amendment 19 (the
+#       user's "Yes, all three" of 2/12): one doubling of the CIFAR-100
+#       few-label cells that fail T3, rule R3 (a shorter run that is higher
+#       by SHORTER_RUN_MARGIN is the reported one), the three hold-out-only
+#       evidence runs, and the list of reruns or doubles that failed.
+# =============================================================================
+# The block of settings every config of a set carries. For "r18" the encoder
+# is replaced by the final choice of the pilots (pilots.json: variant).
+V2_SETS = {
+    "r18": {"ENCODER": "resnet18_a", "LATENT_DIM": 512, "FEATURE_BATCH_SIZE": 512, "EVAL_BATCH_SIZE": 512,
+            "BN_RECALIBRATE": True},
+    "sm": {"ENCODER": "small", "LATENT_DIM": 64, "FEATURE_BATCH_SIZE": 1024, "EVAL_BATCH_SIZE": None,
+           "BN_RECALIBRATE": False},
+}
+# Epochs, as [tune, half, full, validate every] (PROVISIONAL). Keys of "ft" are label fractions.
+V2_EPOCHS = {
+    "r18": {
+        "pretrain": [5, 15, 30, 1],
+        "ft": {1: [100, 100, 200, 10], 10: [30, 30, 60, 3], 100: [4, 24, 48, 1]},
+        "ft_transfer": {1: [100, 100, 200, 10], 10: [30, 30, 60, 3], 100: [4, 15, 30, 1]},
+        "probe": [50, 50, 100, 1],
+    },
+    "sm": {
+        "pretrain": [10, 25, 50, 1],
+        "ft": {1: [100, 100, 200, 10], 10: [30, 30, 60, 3], 100: [4, 24, 48, 1]},
+        "ft_transfer": {1: [100, 100, 200, 10], 10: [30, 30, 60, 3], 100: [4, 15, 30, 1]},
+        "probe": [50, 50, 100, 1],
+    },
+}
+# The search of the autoencoders (PROVISIONAL). Family -> [corruption, mask patch size].
+V2_SEARCH_ROUNDS = 3
+V2_SEARCH_FAMILIES = {
+    "none": ["none", 1],
+    "gaussian": ["gaussian", 1],
+    "mask4": ["mask", 4],
+    "mask8": ["mask", 8],
+}
+V2_SEARCH_LR_RANGE = [0.0002, 0.005]  # sampled log-uniformly
+V2_SEARCH_STRENGTH_RANGES = {"gaussian": [0.1, 0.8], "mask": [0.25, 0.75]}  # sampled uniformly
+# Recipe of pretraining (PROVISIONAL). Batch sizes are [base, alternative] per set.
+V2_PRETRAIN = {
+    "OPTIMIZER": "adam",
+    "WEIGHT_DECAY": 0.0,
+    "LR_SCHEDULE": "cosine",
+    "WARMUP_FRACTION": 0.05,
+    "batch_sizes": {"r18": [128, 256], "sm": [256, 128]},
+    "bracket_ratio": 3.0,
+}
+# Recipe of the cells (PROVISIONAL). Keys of the inner maps are label fractions.
+# Weight decays are [base, low, high]; batch sizes are [base, alternative].
+V2_FT = {
+    "OPTIMIZER": "sgd",
+    "MOMENTUM": 0.9,
+    "LR_SCHEDULE": "cosine",
+    "WARMUP_FRACTION": 0.05,
+    "learning_rates": [0.0125, 0.05, 0.2],
+    "batch_sizes": {1: [64, 32], 10: [64, 32], 100: [128, 256]},
+    "weight_decays": {1: [0.005, 0.0005, 0.05], 10: [0.005, 0.0005, 0.05], 100: [0.0005, 0.00005, 0.005]},
+    "alternatives": {1: ["wdlow", "wdhigh", "aug", "batch"], 10: ["wdlow", "wdhigh", "aug", "batch"],
+                     100: ["wdlow", "wdhigh", "batch"]},
+    "half_augmentations": ["light", "strong"],
+}
+# Used for the "sm" cells only if the pilot decides on Adam (PROVISIONAL, an assumption of the plan).
+V2_FT_ADAM = {
+    "learning_rates": [0.0003, 0.001, 0.003],
+    "weight_decays": {1: [0.0, 0.00005, 0.0005], 10: [0.0, 0.00005, 0.0005], 100: [0.0, 0.00005, 0.0005]},
+}
+# Recipe of the linear probes (PROVISIONAL).
+V2_PROBE = {
+    "OPTIMIZER": "sgd",
+    "MOMENTUM": 0.9,
+    "LR_SCHEDULE": "cosine",
+    "WARMUP_FRACTION": 0.05,
+    "learning_rates": [0.01, 0.1, 1.0],
+    "batch_sizes": [1024, 256],
+    "weight_decays": [0.0, 0.0001, 0.001],
+    "alternatives": ["wdlow", "wdhigh", "batch"],
+}
+# Which cells (starting encoder -> label fractions) and rows exist per dataset.
+V2_CELLS = {
+    "tiny": {"dae": [1, 10, 100], "ae": [1, 10, 100], "scratch": [1, 10, 100]},
+    "cifar": {"dae": [1, 10, 100], "ae": [1, 10, 100], "scratch": [1, 10, 100]},
+}
+V2_ROWS = {"tiny": ["random", "ae", "dae", "sup"], "cifar": ["random", "ae", "dae", "sup"]}
+# Settings fixed at the user gate (Gate B), from the user's answers.
+V2_ENCODER_CHOICE = "rule"  # "rule" (the pilot rule's outcome), "resnet18_a" or "resnet18_b"
+V2_EPOCH_SCALING = "equal_time"  # "equal_time" or "equal_epochs"; matters only for resnet18_b
+V2_PRETRAIN_EXTRA_DOUBLINGS = 1  # 1 if the user chooses X1
+V2_FT_EXTRA_DOUBLINGS = 1  # 1 if the user chooses X1
+V2_PROBE_EXTRA_DOUBLINGS = 1  # a failing probe is doubled in the core tier
+# The user's decision of 1/12 (amendment 18): one more doubling of a listed autoencoder after its double failed T3
+# (4 x the full length, reported whatever its value). Allowed values [] and ["dae"]; outside X1's ceiling.
+V2_PRETRAIN_SECOND_DOUBLE = ["dae"]
+V2_X1_CEILING_HOURS = 6  # hours approved for X1; None means no ceiling
+V2_TRANSFER_PROCEDURE = "reduced"  # "reduced", or "full" for X3
+V2_SECOND_SEED = ["ae_dae"]  # X4: [] or ["ae_dae"] (X4a, built); "sup" (X4b) is not built and stops the scripts
+V2_HALF_LENGTH_LR = ["sup"]  # X5: [] or ["sup"] (X5a, built); "ae_dae" (X5b) is not built and stops the scripts
+V2_UNTRAINED_HEADLINE = "both"  # U8: "both", "re_estimated" or "default"; read only by make_tables_v2.py
+# The variant pilot (PROVISIONAL): minutes per run kind, and the two supervised learning rates.
+V2_VARIANT_MINUTES = {"sup": 20, "dae": 30}
+V2_VARIANT_LEARNING_RATES = [0.05, 0.2]
+# The batch-norm experiment (PROVISIONAL), and the accuracies whose first epoch it reports.
+V2_BN_EXPERIMENT = {
+    "epochs": 15,
+    "learning_rates": {"sgd": [0.0125, 0.05, 0.2, 0.8], "adam": [0.0001, 0.0004, 0.0016, 0.0064]},
+}
+BN_TARGETS = [15.0, 25.0]
+# A copy of ROBUSTNESS_SEVERITIES, written into every v2 robustness config, so v1's own setting never changes.
+V2_ROBUSTNESS_SEVERITIES = {name: list(values) for name, values in ROBUSTNESS_SEVERITIES.items()}
+# The training standard (PROVISIONAL): T2 flat end and T3 small gain from doubling.
+STANDARD_FLAT_WINDOW = 0.10
+STANDARD_FLAT_MAX_RISE = 0.5
+STANDARD_DOUBLING_MAX_GAIN_ABS = 0.5
+STANDARD_DOUBLING_MAX_GAIN_REL = 0.04
+# What counts as a tie when a setting is chosen among a base and its alternatives (PROVISIONAL).
+ALTERNATIVE_MARGIN = 0.3
+V2_FT_TRANSFER_EXTRA_DOUBLINGS = 1  # reduced CIFAR-100 procedure: 1 = a few-label cell that fails T3 is doubled once; 0 = never
+SHORTER_RUN_MARGIN = ALTERNATIVE_MARGIN  # rule R3: a shorter run is reported when it is higher by at least this (the same 0.3)
+V2_EVIDENCE = ["sup_strong"]  # [] or ["sup_strong"]: three hold-out-only runs from scratch with the strong augmentation
+V2_FAILED_RUNS = []  # reruns and cells' doubles whose every learning rate diverged (R27); set on the user's word only
+# The variant rule and the stop rules of the recipe pilot (PROVISIONAL).
+VARIANT_MIN_GAIN = 1.0
+VARIANT_MAX_LOSS = 0.5
+PILOT_MIN_SUPERVISED_TOP1 = 30.0
+PILOT_MIN_KNN_MARGIN = 1.0
+
+# =============================================================================
+# SECTION 13: Second version - smoke overrides
+# What: the values that shrink the second version to a toy problem, applied
+#       on top of SMOKE_OVERRIDES (10 classes, smoke_outputs/) by
+#       make_configs_v2.py --smoke and decide_v2.py --smoke (plan section 7.4).
+# Why:  the toy path runs the real run list through the real code, only
+#       smaller. Thresholds that would let toy numbers stop the chain or
+#       change the list of toy runs are set far out of reach.
+#       V2_ENCODER_CHOICE, V2_PRETRAIN_EXTRA_DOUBLINGS, V2_TRANSFER_PROCEDURE,
+#       V2_HALF_LENGTH_LR, V2_SECOND_SEED and V2_PRETRAIN_SECOND_DOUBLE are
+#       deliberately not overridden: the toy run uses the real values, so it
+#       takes the paths of X5a, X4a and the DAE's second doubling exactly
+#       when the real chains will. Since amendment 19 no toy Tiny-ImageNet
+#       cell is doubled (V2_FT_EXTRA_DOUBLINGS 0) and SHORTER_RUN_MARGIN is
+#       -1000: every toy cell takes the path of a rerun under rule R3, the
+#       toy CIFAR-100 cell takes the path of a double (through
+#       V2_FT_TRANSFER_EXTRA_DOUBLINGS, which is not overridden), and the
+#       toy doubles are reported at their full runs, whatever toy numbers say.
+# =============================================================================
+SMOKE_OVERRIDES_V2 = {
+    "V2_EPOCHS": {
+        "r18": {
+            "pretrain": [2, 2, 4, 1],
+            "ft": {1: [4, 4, 8, 2], 10: [2, 2, 4, 1], 100: [2, 2, 4, 1]},
+            "ft_transfer": {1: [4, 4, 8, 2], 10: [2, 2, 4, 1], 100: [2, 2, 4, 1]},
+            "probe": [2, 2, 4, 1],
+        },
+        "sm": {
+            "pretrain": [2, 2, 4, 1],
+            "ft": {1: [4, 4, 8, 2], 10: [2, 2, 4, 1], 100: [2, 2, 4, 1]},
+            "ft_transfer": {1: [4, 4, 8, 2], 10: [2, 2, 4, 1], 100: [2, 2, 4, 1]},
+            "probe": [2, 2, 4, 1],
+        },
+    },
+    "V2_SEARCH_ROUNDS": 1,
+    "V2_FT": {**V2_FT, "learning_rates": [0.05, 0.2],
+              "alternatives": {1: ["wdlow", "aug"], 10: ["wdhigh", "aug"], 100: ["wdhigh", "batch"]}},
+    "V2_PROBE": {**V2_PROBE, "learning_rates": [0.1, 1.0], "alternatives": ["wdlow", "wdhigh", "batch"]},
+    "LR_MAX_EXTENSIONS": 1,
+    "V2_BN_EXPERIMENT": {"epochs": 2, "learning_rates": {"sgd": [0.05, 0.2], "adam": [0.0004, 0.0016]}},
+    "V2_VARIANT_MINUTES": {"sup": 0.2, "dae": 0.3},
+    "V2_CELLS": {"tiny": {"dae": [1, 100], "ae": [10], "scratch": [100]}, "cifar": {"dae": [1], "scratch": [100]}},
+    "V2_ROWS": {"tiny": ["random", "ae", "dae", "sup"], "cifar": ["dae", "sup"]},
+    "STANDARD_DOUBLING_MAX_GAIN_ABS": -1000.0,
+    "STANDARD_DOUBLING_MAX_GAIN_REL": -1000.0,
+    "V2_FT_EXTRA_DOUBLINGS": 0,  # amendment 19: no toy Tiny-ImageNet cell is doubled, so each takes the path of a rerun
+    "V2_PROBE_EXTRA_DOUBLINGS": 1,
+    "SHORTER_RUN_MARGIN": -1000.0,  # amendment 19: every comparison of rule R3 goes to the shorter run, whatever toy numbers say
+    "V2_X1_CEILING_HOURS": None,
+    "V2_EPOCH_SCALING": "equal_epochs",
+    "PILOT_MIN_SUPERVISED_TOP1": -1000.0,
+    "PILOT_MIN_KNN_MARGIN": -1000.0,
+    "BN_RECAL_IMAGES": 500,  # written into every toy config
+    "TRAIN_EVAL_IMAGES": 500,  # written into every toy config whose real counterpart sets 10000, and no other
+    # Run name -> epoch after which that toy run interrupts itself (the resume path).
+    "INTERRUPT_AFTER_EPOCH": {"r18_dae_full": 1},
 }

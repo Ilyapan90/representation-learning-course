@@ -1,0 +1,58 @@
+===== 2026-12-03 05:42:51 start: train.py --config configs/v2/r18/second_seed_a/r18_ae_full_s43.yaml
+Seed set to 43
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/callbacks/model_checkpoint.py:881: Checkpoint directory ~/Projects/representation-learning-midterm/representation-learning-course/midterm/checkpoints/r18_ae_full_s43/resume exists and is not empty.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name    | Type       | Params | Mode  | FLOPs
+-------------------------------------------------------
+0 | encoder | ResNet     | 11.2 M | train | 0    
+1 | decoder | Sequential | 2.5 M  | train | 0    
+2 | loss_fn | MSELoss    | 0      | train | 0    
+-------------------------------------------------------
+13.7 M    Trainable params
+0         Non-trainable params
+13.7 M    Total params
+54.702    Total estimated model params size (MB)
+90        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_ae_full_s43] epoch 1/30 | train_loss 0.3963 | val_loss 0.3941 | val_clean_mse 0.3941 | val_knn_top1 8.13 | 00:02:17
+[r18_ae_full_s43] epoch 2/30 | train_loss 0.2914 | val_loss 0.2897 | val_clean_mse 0.2897 | val_knn_top1 8.90 | 00:04:34
+[r18_ae_full_s43] epoch 3/30 | train_loss 0.2605 | val_loss 0.2626 | val_clean_mse 0.2626 | val_knn_top1 9.12 | 00:06:52
+[r18_ae_full_s43] epoch 4/30 | train_loss 0.2387 | val_loss 0.2551 | val_clean_mse 0.2551 | val_knn_top1 9.67 | 00:09:09
+[r18_ae_full_s43] epoch 5/30 | train_loss 0.2237 | val_loss 0.2276 | val_clean_mse 0.2276 | val_knn_top1 9.65 | 00:11:26
+[r18_ae_full_s43] epoch 6/30 | train_loss 0.2122 | val_loss 0.2168 | val_clean_mse 0.2168 | val_knn_top1 9.26 | 00:13:43
+[r18_ae_full_s43] epoch 7/30 | train_loss 0.2037 | val_loss 0.2115 | val_clean_mse 0.2115 | val_knn_top1 9.19 | 00:16:00
+[r18_ae_full_s43] epoch 8/30 | train_loss 0.1968 | val_loss 0.2074 | val_clean_mse 0.2074 | val_knn_top1 9.10 | 00:18:16
+[r18_ae_full_s43] epoch 9/30 | train_loss 0.1905 | val_loss 0.2156 | val_clean_mse 0.2156 | val_knn_top1 8.67 | 00:20:33
+[r18_ae_full_s43] epoch 10/30 | train_loss 0.1856 | val_loss 0.2003 | val_clean_mse 0.2003 | val_knn_top1 8.61 | 00:22:50
+[r18_ae_full_s43] epoch 11/30 | train_loss 0.1810 | val_loss 0.1838 | val_clean_mse 0.1838 | val_knn_top1 8.08 | 00:25:06
+[r18_ae_full_s43] epoch 12/30 | train_loss 0.1773 | val_loss 0.1800 | val_clean_mse 0.1800 | val_knn_top1 7.83 | 00:27:22
+[r18_ae_full_s43] epoch 13/30 | train_loss 0.1738 | val_loss 0.1829 | val_clean_mse 0.1829 | val_knn_top1 7.38 | 00:29:38
+[r18_ae_full_s43] epoch 14/30 | train_loss 0.1701 | val_loss 0.1774 | val_clean_mse 0.1774 | val_knn_top1 7.85 | 00:31:55
+[r18_ae_full_s43] epoch 15/30 | train_loss 0.1670 | val_loss 0.1731 | val_clean_mse 0.1731 | val_knn_top1 7.42 | 00:34:11
+[r18_ae_full_s43] epoch 16/30 | train_loss 0.1641 | val_loss 0.1685 | val_clean_mse 0.1685 | val_knn_top1 7.17 | 00:36:27
+[r18_ae_full_s43] epoch 17/30 | train_loss 0.1622 | val_loss 0.1629 | val_clean_mse 0.1629 | val_knn_top1 6.88 | 00:38:42
+[r18_ae_full_s43] epoch 18/30 | train_loss 0.1596 | val_loss 0.1593 | val_clean_mse 0.1593 | val_knn_top1 6.74 | 00:41:00
+[r18_ae_full_s43] epoch 19/30 | train_loss 0.1573 | val_loss 0.1578 | val_clean_mse 0.1578 | val_knn_top1 6.34 | 00:43:16
+[r18_ae_full_s43] epoch 20/30 | train_loss 0.1554 | val_loss 0.1553 | val_clean_mse 0.1553 | val_knn_top1 6.57 | 00:45:32
+[r18_ae_full_s43] epoch 21/30 | train_loss 0.1535 | val_loss 0.1530 | val_clean_mse 0.1530 | val_knn_top1 6.11 | 00:47:48
+[r18_ae_full_s43] epoch 22/30 | train_loss 0.1520 | val_loss 0.1524 | val_clean_mse 0.1524 | val_knn_top1 5.92 | 00:50:04
+[r18_ae_full_s43] epoch 23/30 | train_loss 0.1503 | val_loss 0.1483 | val_clean_mse 0.1483 | val_knn_top1 6.48 | 00:52:20
+[r18_ae_full_s43] epoch 24/30 | train_loss 0.1489 | val_loss 0.1467 | val_clean_mse 0.1467 | val_knn_top1 5.66 | 00:54:37
+[r18_ae_full_s43] epoch 25/30 | train_loss 0.1479 | val_loss 0.1452 | val_clean_mse 0.1452 | val_knn_top1 5.56 | 00:56:52
+[r18_ae_full_s43] epoch 26/30 | train_loss 0.1468 | val_loss 0.1439 | val_clean_mse 0.1439 | val_knn_top1 5.32 | 00:59:09
+[r18_ae_full_s43] epoch 27/30 | train_loss 0.1460 | val_loss 0.1434 | val_clean_mse 0.1434 | val_knn_top1 5.17 | 01:01:25
+[r18_ae_full_s43] epoch 28/30 | train_loss 0.1453 | val_loss 0.1429 | val_clean_mse 0.1429 | val_knn_top1 5.09 | 01:03:41
+[r18_ae_full_s43] epoch 29/30 | train_loss 0.1448 | val_loss 0.1426 | val_clean_mse 0.1426 | val_knn_top1 4.90 | 01:05:57
+[r18_ae_full_s43] epoch 30/30 | train_loss 0.1448 | val_loss 0.1424 | val_clean_mse 0.1424 | val_knn_top1 5.02 | 01:08:31
+`Trainer.fit` stopped: `max_epochs=30` reached.
+Training is done.
+Results written to results/v2_second_seed_a/r18_ae_full_s43.json

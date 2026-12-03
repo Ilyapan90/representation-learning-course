@@ -10,6 +10,10 @@ model.py holds the two LightningModules of Part A:
   encoder plus a new linear head, used for the linear probe (encoder frozen),
   for fine-tuning, and for the supervised baseline (fine-tuning the random-init
   encoder).
+The second version adds, to both classes, the choice of encoder, the matching
+decoder, the optimiser and its schedule, and the clean training pass (a second
+validation loader over training images). With the default arguments both
+classes are exactly the first version's.
 
 WHERE IT FITS
 helpers/build_model.py builds DenoisingAutoEncoder for MODE "pretrain" and
@@ -19,16 +23,20 @@ encoder after every validation. A pretrained encoder is saved alone (its state
 dict) to encoders/<RUN_NAME>.pt; EncoderClassifier loads such a file; a trained
 classifier is saved whole to classifiers/<RUN_NAME>.pt.
 It depends on torch, torchmetrics (accuracy), torchvision (image grids),
-pytorch_lightning, and the helpers build_encoder and apply_corruption.
+pytorch_lightning, and the helpers build_encoder, build_decoder,
+build_optimizer and apply_corruption.
 
 INPUTS
 DenoisingAutoEncoder(learning_rate, latent_dim, corruption ("none",
 "gaussian", "mask" or "salt_pepper"), corruption_strength, mask_patch_size,
 channel_mean, channel_std (three numbers each), val_corruption_seed,
-image_log_every_n_epochs). Its batches are clean, normalised images
+image_log_every_n_epochs, and the second version's encoder_name="small",
+optimizer="adam", weight_decay=0.0, momentum=0.9, lr_schedule="constant",
+warmup_fraction=0.0). Its batches are clean, normalised images
 [B, 3, 64, 64] with no labels.
 EncoderClassifier(learning_rate, num_classes, latent_dim, encoder_path,
-freeze_encoder=False). encoder_path is an encoder state-dict file; with None
+freeze_encoder=False, and the same six second-version arguments).
+encoder_path is an encoder state-dict file; with None
 no weights are loaded (used when a complete saved classifier is loaded right
 afterwards). Its batches are (images, labels).
 
@@ -36,47 +44,65 @@ OUTPUTS
 DenoisingAutoEncoder: forward(x) is the reconstruction [B, 3, 64, 64]. It logs
 train_loss (per step), train_loss_epoch (the epoch mean, for the callbacks
 only), val_loss and val_clean_mse (per epoch), and an image grid
-"val_reconstructions".
+"val_reconstructions"; with the clean training pass also train_eval_loss and
+train_eval_clean_mse (the same two errors on the clean training subset).
 EncoderClassifier: forward(x) gives class scores [B, num_classes]. It logs
 train_loss and train_top1 (per step; their epoch means as train_loss_epoch and
 train_top1_epoch for the callbacks), val_loss, val_top1, val_top5, test_loss,
-test_top1 and test_top5. All accuracies are in percent. After a test run,
+test_top1 and test_top5; with the clean training pass also train_eval_loss
+and train_eval_top1. All accuracies are in percent. After a test run,
 self.test_top5 holds the five best classes of every test image [N, 5].
 Neither class writes files itself.
 
 HOW IT WORKS, STEP BY STEP
  1. Imports.
  DenoisingAutoEncoder:
- 2. __init__: build the encoder with build_encoder (first, right after the
-    run's seed), then the mirror decoder: Linear(64, 64*16*16) -> ReLU ->
-    Unflatten to 64x16x16 -> ConvTranspose2d(64, 32) -> ReLU ->
+ 2. __init__: build the encoder with build_encoder(latent_dim, encoder_name)
+    (first, right after the run's seed), then the decoder with
+    build_decoder(encoder_name, encoder.feature_dim). For the small encoders
+    that is the first version's mirror decoder: Linear(64, 64*16*16) -> ReLU
+    -> Unflatten to 64x16x16 -> ConvTranspose2d(64, 32) -> ReLU ->
     ConvTranspose2d(32, 3), each transposed convolution doubling the size
-    (16 -> 32 -> 64). No final activation. 1,084,291 decoder parameters. The
-    channel statistics are kept as buffers so they move to the device.
+    (16 -> 32 -> 64), 1,084,291 parameters; for ResNet-18 the light
+    upsampling decoder that reads h (2,498,915 parameters). No final
+    activation. The optimiser settings are kept for step 6. The channel
+    statistics are kept as buffers so they move to the device.
  3. training_step: x_tilde = apply_corruption(x), drawn on the device; loss =
     mean squared error between decoder(encoder(x_tilde)) and the clean x.
- 4. validation_step: the same loss with a seeded corruption (a CPU generator
-    seeded with val_corruption_seed + batch number) as val_loss, and the
-    error on the clean input as val_clean_mse (identical to val_loss for
-    "none"). On batch 0 of every image_log_every_n_epochs-th epoch and of the
-    last epoch, an image grid is logged.
+ 4. validation_step(batch, batch_idx, dataloader_idx=0): the same loss with a
+    seeded corruption (a CPU generator seeded with val_corruption_seed +
+    batch number) as val_loss, and the error on the clean input as
+    val_clean_mse (identical to val_loss for "none"). On batch 0 of every
+    image_log_every_n_epochs-th epoch and of the last epoch, an image grid is
+    logged. For loader 1 (the clean training subset) the same two errors are
+    logged as train_eval_loss and train_eval_clean_mse, without images. Every
+    call uses add_dataloader_idx=False, so the names stay plain.
  5. _log_reconstructions: 8 images in three rows (clean, corrupted,
     reconstruction), converted back to pixel colours.
- 6. configure_optimizers: Adam with the run's learning rate.
+ 6. configure_optimizers: build_optimizer over the trainable parameters with
+    the run's optimiser, weight decay and schedule; by default the course's
+    plain Adam with the run's learning rate. The number of optimisation
+    steps (trainer.estimated_stepping_batches) is read only when a schedule
+    is used.
  EncoderClassifier:
- 7. __init__: build the encoder, load encoder_path if given, add the head
-    Linear(latent_dim, num_classes), the buffers feature_mean (zeros) and
-    feature_std (ones), and accuracy objects (top-1 and top-5) for validation
-    and test. A frozen encoder is put in eval mode with gradients off.
+ 7. __init__: build the encoder of encoder_name, load encoder_path if given,
+    add the head Linear(encoder.feature_dim, num_classes), the buffers
+    feature_mean (zeros) and feature_std (ones), and accuracy objects (top-1
+    and top-5) for validation and test, plus a top-1 object for the clean
+    training pass. A frozen encoder is put in eval mode with gradients off.
  8. set_feature_scaling(mean, std) stores fixed statistics of h (probe only);
     train() keeps a frozen encoder in eval mode whenever Lightning switches
     the model to training; forward = head((encoder(x) - feature_mean) /
-    feature_std).
+    feature_std); a 2-D input is taken as h already (cached features, used
+    by a linear probe with CACHE_FEATURES) and skips the encoder.
  9. training_step: cross-entropy; top-1 of the batch in percent.
 10. validation and test: the loss per batch; accuracies accumulated over the
     split and logged at its end; the test run also collects the top-5
-    predictions in the order of the test split.
-11. configure_optimizers: Adam over the trainable parameters only.
+    predictions in the order of the test split. Loader 1 (the clean training
+    subset) gives train_eval_loss per epoch and train_eval_top1, logged in
+    on_validation_epoch_end only when loader 1 sent batches, then reset.
+11. configure_optimizers: build_optimizer over the trainable parameters only
+    (by default Adam).
 
 WHY IT IS DONE THIS WAY
 - The DAE loss is the assignment's L_DAE: squared error between the
@@ -105,6 +131,13 @@ WHY IT IS DONE THIS WAY
   in the step.
 - Accuracies are in percent everywhere, as in the tables.
 - Images are logged rarely to keep the logs small.
+- Second version: the clean training pass is measured exactly like the
+  hold-out (no augmentation, evaluation mode, the seeded validation
+  corruption), so the two numbers can be set side by side to show
+  over-fitting (v2 plan section 5.8). The seeded corruption draws nothing
+  from a global random stream, so the pass cannot change training. The extra
+  accuracy object keeps no saved state, so a saved classifier file has
+  exactly the first version's keys (check V1.14).
 
 HOW TO RUN OR CALL IT
 The models are trained through train.py:

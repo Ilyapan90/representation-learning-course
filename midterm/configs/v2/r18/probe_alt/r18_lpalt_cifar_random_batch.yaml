@@ -1,0 +1,24 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: r18_lpalt_cifar_random_batch
+GROUP: v2_probe_alt
+MODE: linear_probe
+ENCODER: resnet18_a
+LATENT_DIM: 512
+FEATURE_BATCH_SIZE: 512
+EVAL_BATCH_SIZE: 512
+BN_RECALIBRATE: true
+DATASET: cifar100
+ENCODER_PATH: encoders/r18_random_init.pt
+OPTIMIZER: sgd
+MOMENTUM: 0.9
+LR_SCHEDULE: cosine
+WARMUP_FRACTION: 0.05
+CACHE_FEATURES: true
+EARLY_STOPPING_PATIENCE: null
+VAL_EVERY_N_EPOCHS: 1
+TRAIN_EVAL_IMAGES: 10000
+WEIGHT_DECAY: 0.0
+BATCH_SIZE: 256
+KEEP_WEIGHTS: false
+NUM_EPOCHS: 50
+LEARNING_RATES: [0.0025]

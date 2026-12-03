@@ -1,0 +1,2 @@
+===== 2026-12-02 12:09:25 start: train.py --config configs/v2/r18/knn/r18_knn_tiny_sup.yaml
+Results written to results/v2_knn/r18_knn_tiny_sup.json

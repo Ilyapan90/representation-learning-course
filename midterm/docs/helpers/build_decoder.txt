@@ -1,0 +1,49 @@
+helpers/build_decoder.py
+
+PURPOSE
+build_decoder(encoder_name, feature_dim) returns the decoder of an
+autoencoder, chosen to match its encoder: the first version's mirror decoder
+for the two small encoders, a light upsampling decoder for ResNet-18.
+
+WHERE IT FITS
+DenoisingAutoEncoder (model.py) builds its encoder with build_encoder and
+then its decoder with this function, passing encoder.feature_dim. It depends
+only on torch.
+
+INPUTS
+encoder_name: "small", "small_bn", "resnet18_a" or "resnet18_b".
+feature_dim:  the width of h (64 for the small encoders, 512 for ResNet-18).
+
+OUTPUTS
+An nn.Sequential that maps [B, feature_dim] to [B, 3, 64, 64]:
+- small, small_bn: Linear(feature_dim, 64*16*16) -> ReLU -> reshape to
+  64x16x16 -> ConvTranspose2d(64, 32, stride 2) -> ReLU ->
+  ConvTranspose2d(32, 3, stride 2). 1,084,291 parameters at feature_dim 64.
+- resnet18_a, resnet18_b: Linear(512, 256*4*4) -> ReLU -> reshape to
+  256x4x4 -> four blocks of [nearest upsampling x2, Conv2d 3x3 without bias,
+  BatchNorm2d, ReLU] with 128, 64, 32 and 32 channels -> Conv2d(32, 3, 3x3).
+  2,498,915 parameters.
+Any other name raises a ValueError.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports torch.nn. Section 2 returns the layers of the named
+decoder; the ResNet decoder's four blocks are added in a loop over the
+channel counts.
+
+WHY IT IS DONE THIS WAY
+- The small decoder has exactly v1's layers in v1's order (it was written
+  inline in model.py before), so under the same seed its random starting
+  weights are unchanged and a v1 run trains exactly as before (check V1.10).
+- The ResNet decoder reads h itself, the pooled 512 numbers, so the loss
+  trains the very vector every evaluation measures (plan section 5.3). It is
+  the decoder that was timed on this Mac.
+- The last layer has no activation: the target is the normalised image,
+  whose values are not limited to (0, 1).
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    import torch
+    from helpers.build_decoder import build_decoder
+    print(build_decoder("resnet18_a", 512)(torch.zeros(2, 512)).shape)
+prints
+    torch.Size([2, 3, 64, 64])

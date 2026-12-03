@@ -1,0 +1,49 @@
+helpers/random_resized_crop_flip.py
+
+PURPOSE
+random_resized_crop_flip(x, scale_min, scale_max, ratio_min, ratio_max)
+applies the "strong" augmentation to a batch on the device: a random box per
+image, resized back to the full image, mirrored with probability one half.
+
+WHERE IT FITS
+datamodule.py applies it during training when AUGMENT is on and AUGMENT_KIND
+is "rrc_flip" (the strong alternative of the cells, plan section 5.6; the
+timing run tm_a_sup_strong). It depends on torch and math.
+
+INPUTS
+x:                    a normalised float batch [B, C, H, W] on any device.
+scale_min, scale_max: the range of the box's share of the image area
+                      (RRC_SCALE_MIN 0.25, RRC_SCALE_MAX 1.0).
+ratio_min, ratio_max: the range of the box's aspect ratio (3/4 to 4/3).
+
+OUTPUTS
+A tensor of the same shape and device as x.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports math, torch and torch.nn.functional. Section 2:
+1. Per image draws the area share a (uniform), the aspect ratio r
+   (log-uniform), computes the width share min(1, sqrt(a x r)) and the
+   height share min(1, sqrt(a / r)), a centre that keeps the box inside the
+   image, and a sign (+1 or -1) for the mirror.
+2. Builds one affine matrix per image, [[sign x w, 0, cx], [0, h, cy]], and
+   reads the box back at full size with F.affine_grid and a bilinear
+   F.grid_sample.
+
+WHY IT IS DONE THIS WAY
+- It is the random resized crop and flip of standard ImageNet training,
+  written for whole batches on the GPU so that the loader stays a plain
+  in-memory loader.
+- A box wider than the image is clipped, not drawn again (simpler than
+  torchvision's retry loop).
+- The random numbers are drawn on the input's device, as random_crop_flip
+  does.
+- With scale and ratio fixed at 1 every box is the whole image: the output is
+  the image or its mirror (check V1.9, on the CPU and on the GPU).
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    import torch
+    from helpers.random_resized_crop_flip import random_resized_crop_flip
+    print(random_resized_crop_flip(torch.randn(8, 3, 64, 64), 0.25, 1.0).shape)
+prints
+    torch.Size([8, 3, 64, 64])

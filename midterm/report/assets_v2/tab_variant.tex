@@ -1,0 +1,26 @@
+\begin{tabular}{lrr}
+\toprule
+ & Variant A & Variant B \\
+\midrule
+Supervised pilot: seconds per epoch & 56.67 & 160.74 \\
+Supervised pilot: epochs & 21 & 7 \\
+Supervised pilot: learning rate of S & 0.2 & 0.2 \\
+S: hold-out top-1 & 49.36 & 49.16 \\
+Clean-training top-1, same run and epoch & 86.15 & 58.35 \\
+DAE pilot: seconds per epoch & 168.30 & 336.11 \\
+DAE pilot: epochs & 10 & 5 \\
+K: DAE hold-out k-NN (best epoch) & 8.84 & 9.17 \\
+DAE hold-out MSE & 0.2556 & 0.3145 \\
+DAE clean-training MSE & 0.2540 & 0.3133 \\
+Untrained hold-out k-NN & 2.96 & 3.94 \\
+Recorded memory (MiB) & 4301 & 4813 \\
+Sanity check & passed & passed \\
+\midrule
+Rule's outcome & \multicolumn{2}{l}{resnet18-a} \\
+Final choice & \multicolumn{2}{l}{resnet18-a, chosen by the rule, equal time} \\
+\midrule
+DAE pilot run, batch 128: memory, steady epoch & \multicolumn{2}{l}{4301 MiB, 148.5 s} \\
+Batch measurement, batch 256: memory, steady epoch & \multicolumn{2}{l}{4245 MiB, 144.7 s} \\
+Batch alternative used in the tuning & \multicolumn{2}{l}{256} \\
+\bottomrule
+\end{tabular}

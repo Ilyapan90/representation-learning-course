@@ -1,0 +1,32 @@
+===== 2026-11-30 22:04:15 start: train.py --config configs/v2/r18/search/r18_search_r0_mask4.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name    | Type       | Params | Mode  | FLOPs
+-------------------------------------------------------
+0 | encoder | ResNet     | 11.2 M | train | 0    
+1 | decoder | Sequential | 2.5 M  | train | 0    
+2 | loss_fn | MSELoss    | 0      | train | 0    
+-------------------------------------------------------
+13.7 M    Trainable params
+0         Non-trainable params
+13.7 M    Total params
+54.702    Total estimated model params size (MB)
+90        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_search_r0_mask4] epoch 1/5 | train_loss 0.3966 | val_loss 0.3626 | val_clean_mse 0.3560 | val_knn_top1 7.36 | 00:02:28
+[r18_search_r0_mask4] epoch 2/5 | train_loss 0.3020 | val_loss 0.3013 | val_clean_mse 0.2969 | val_knn_top1 8.49 | 00:04:56
+[r18_search_r0_mask4] epoch 3/5 | train_loss 0.2752 | val_loss 0.2652 | val_clean_mse 0.2623 | val_knn_top1 8.61 | 00:07:23
+[r18_search_r0_mask4] epoch 4/5 | train_loss 0.2576 | val_loss 0.2481 | val_clean_mse 0.2418 | val_knn_top1 8.02 | 00:09:50
+[r18_search_r0_mask4] epoch 5/5 | train_loss 0.2475 | val_loss 0.2414 | val_clean_mse 0.2345 | val_knn_top1 7.97 | 00:12:36
+`Trainer.fit` stopped: `max_epochs=5` reached.
+Training is done.
+Results written to results/v2_search/r18_search_r0_mask4.json

@@ -1,0 +1,100 @@
+\begin{tabular}{llrp{0.3\linewidth}ll}
+\toprule
+Model & Setting & Hold-out & Gap: clean training $-$ hold-out top-1 (AEs: hold-out $-$ clean-training MSE) & Candidate & Chosen \\
+\midrule
+DAE, pretraining & base & 9.12 & 0.0011 (MSE) & no & $\star$ \\
+DAE, pretraining & augmentation & 8.01 & 0.0007 (MSE) & no &  \\
+DAE, pretraining & other batch size & 8.63 & 0.0013 (MSE) & no &  \\
+Plain AE, pretraining & base & 8.94 & 0.0014 (MSE) & no & $\star$ \\
+Plain AE, pretraining & augmentation & 8.62 & 0.0011 (MSE) & no &  \\
+Plain AE, pretraining & other batch size & 8.75 & 0.0017 (MSE) & no &  \\
+Tiny-ImageNet: DAE, 1\% & base & 7.43 & 76.67 & yes &  \\
+Tiny-ImageNet: DAE, 1\% & low weight decay & 6.57 & 88.23 & no &  \\
+Tiny-ImageNet: DAE, 1\% & high weight decay & 2.34 & 8.76 & no &  \\
+Tiny-ImageNet: DAE, 1\% & augmentation & 6.80 & 53.50 & no &  \\
+Tiny-ImageNet: DAE, 1\% & other batch size & 7.20 & 76.50 & yes & $\star$ \\
+Tiny-ImageNet: DAE, 10\% & base & 22.60 & 61.98 & yes & $\star$ \\
+Tiny-ImageNet: DAE, 10\% & low weight decay & 21.44 & 66.30 & no &  \\
+Tiny-ImageNet: DAE, 10\% & high weight decay & 0.50 & 0.00 & no &  \\
+Tiny-ImageNet: DAE, 10\% & augmentation & 20.50 & 19.16 & no &  \\
+Tiny-ImageNet: DAE, 10\% & other batch size & 22.67 & 63.11 & yes &  \\
+Tiny-ImageNet: DAE, 100\% & base & 38.71 & 5.92 & yes & $\star$ \\
+Tiny-ImageNet: DAE, 100\% & low weight decay & 35.08 & 6.08 & no &  \\
+Tiny-ImageNet: DAE, 100\% & high weight decay & 21.40 & 1.48 & no &  \\
+Tiny-ImageNet: DAE, 100\% & other batch size & 37.91 & 6.34 & no &  \\
+Tiny-ImageNet: Plain AE, 1\% & base & 5.27 & 94.73 & no &  \\
+Tiny-ImageNet: Plain AE, 1\% & low weight decay & 4.23 & 91.77 & no &  \\
+Tiny-ImageNet: Plain AE, 1\% & high weight decay & 0.85 & $-$0.25 & no &  \\
+Tiny-ImageNet: Plain AE, 1\% & augmentation & 6.03 & 93.97 & yes & $\star$ \\
+Tiny-ImageNet: Plain AE, 1\% & other batch size & 5.19 & 94.81 & no &  \\
+Tiny-ImageNet: Plain AE, 10\% & base & 20.71 & 63.05 & yes &  \\
+Tiny-ImageNet: Plain AE, 10\% & low weight decay & 16.41 & 34.43 & no &  \\
+Tiny-ImageNet: Plain AE, 10\% & high weight decay & 0.50 & 0.00 & no &  \\
+Tiny-ImageNet: Plain AE, 10\% & augmentation & 19.33 & 16.36 & no &  \\
+Tiny-ImageNet: Plain AE, 10\% & other batch size & 20.83 & 56.51 & yes & $\star$ \\
+Tiny-ImageNet: Plain AE, 100\% & base & 32.26 & 4.58 & yes & $\star$ \\
+Tiny-ImageNet: Plain AE, 100\% & low weight decay & 32.12 & 6.84 & yes &  \\
+Tiny-ImageNet: Plain AE, 100\% & high weight decay & 1.77 & 0.01 & no &  \\
+Tiny-ImageNet: Plain AE, 100\% & other batch size & 30.82 & 4.37 & no &  \\
+Tiny-ImageNet: From scratch, 1\% & base & 4.48 & 95.52 & no &  \\
+Tiny-ImageNet: From scratch, 1\% & low weight decay & 3.82 & 96.18 & no &  \\
+Tiny-ImageNet: From scratch, 1\% & high weight decay & 1.32 & 0.38 & no &  \\
+Tiny-ImageNet: From scratch, 1\% & augmentation & 5.24 & 94.76 & yes & $\star$ \\
+Tiny-ImageNet: From scratch, 1\% & other batch size & 4.60 & 95.40 & no &  \\
+Tiny-ImageNet: From scratch, 10\% & base & 20.50 & 62.90 & yes &  \\
+Tiny-ImageNet: From scratch, 10\% & low weight decay & 19.60 & 80.36 & no &  \\
+Tiny-ImageNet: From scratch, 10\% & high weight decay & 0.98 & $-$0.01 & no &  \\
+Tiny-ImageNet: From scratch, 10\% & augmentation & 18.50 & 15.77 & no &  \\
+Tiny-ImageNet: From scratch, 10\% & other batch size & 20.61 & 58.05 & yes & $\star$ \\
+Tiny-ImageNet: From scratch, 100\% & base & 34.61 & 5.59 & yes & $\star$ \\
+Tiny-ImageNet: From scratch, 100\% & low weight decay & 32.89 & 5.54 & no &  \\
+Tiny-ImageNet: From scratch, 100\% & high weight decay & 20.18 & 1.27 & no &  \\
+Tiny-ImageNet: From scratch, 100\% & other batch size & 33.51 & 5.38 & no &  \\
+Tiny-ImageNet: DAE, 100\% (augmentation, half length) & base (light) & 49.61 & 40.82 & yes &  \\
+Tiny-ImageNet: DAE, 100\% (augmentation, half length) & strong augmentation & 49.51 & 16.52 & yes & $\star$ \\
+Tiny-ImageNet: Plain AE, 100\% (augmentation, half length) & base (light) & 41.98 & 14.37 & yes & $\star$ \\
+Tiny-ImageNet: Plain AE, 100\% (augmentation, half length) & strong augmentation & 34.99 & 5.73 & no &  \\
+Tiny-ImageNet: From scratch, 100\% (augmentation, half length) & base (light) & 49.61 & 40.16 & yes & $\star$ \\
+Tiny-ImageNet: From scratch, 100\% (augmentation, half length) & strong augmentation & 48.55 & 17.27 & no &  \\
+Tiny-ImageNet: probe on Untrained & base & 4.82 & 6.43 & yes &  \\
+Tiny-ImageNet: probe on Untrained & low weight decay & 4.84 & 6.37 & yes &  \\
+Tiny-ImageNet: probe on Untrained & high weight decay & 4.86 & 6.18 & yes & $\star$ \\
+Tiny-ImageNet: probe on Untrained & other batch size & 4.84 & 6.47 & yes &  \\
+Tiny-ImageNet: probe on Untrained, default statistics & base & 8.18 & 4.39 & yes & $\star$ \\
+Tiny-ImageNet: probe on Untrained, default statistics & low weight decay & 8.18 & 4.42 & yes &  \\
+Tiny-ImageNet: probe on Untrained, default statistics & high weight decay & 8.14 & 4.47 & yes &  \\
+Tiny-ImageNet: probe on Untrained, default statistics & other batch size & 8.19 & 4.42 & yes &  \\
+Tiny-ImageNet: probe on Plain AE & base & 11.92 & 8.75 & yes &  \\
+Tiny-ImageNet: probe on Plain AE & low weight decay & 11.84 & 8.80 & yes &  \\
+Tiny-ImageNet: probe on Plain AE & high weight decay & 11.61 & 7.02 & no &  \\
+Tiny-ImageNet: probe on Plain AE & other batch size & 11.83 & 8.53 & yes & $\star$ \\
+Tiny-ImageNet: probe on DAE (ours) & base & 17.19 & 10.53 & yes &  \\
+Tiny-ImageNet: probe on DAE (ours) & low weight decay & 17.21 & 10.23 & yes &  \\
+Tiny-ImageNet: probe on DAE (ours) & high weight decay & 17.04 & 8.28 & yes & $\star$ \\
+Tiny-ImageNet: probe on DAE (ours) & other batch size & 17.23 & 10.50 & yes &  \\
+Tiny-ImageNet: probe on Supervised & base & 50.00 & 48.61 & yes &  \\
+Tiny-ImageNet: probe on Supervised & low weight decay & 50.00 & 48.61 & yes &  \\
+Tiny-ImageNet: probe on Supervised & high weight decay & 50.05 & 48.50 & yes & $\star$ \\
+Tiny-ImageNet: probe on Supervised & other batch size & 50.02 & 48.57 & yes &  \\
+CIFAR-100: probe on Untrained & base & 14.60 & 7.34 & yes &  \\
+CIFAR-100: probe on Untrained & low weight decay & 14.60 & 7.34 & yes &  \\
+CIFAR-100: probe on Untrained & high weight decay & 14.62 & 7.27 & yes & $\star$ \\
+CIFAR-100: probe on Untrained & other batch size & 14.48 & 9.96 & yes &  \\
+CIFAR-100: probe on Untrained, default statistics & base & 18.92 & 14.57 & no &  \\
+CIFAR-100: probe on Untrained, default statistics & low weight decay & 19.12 & 14.94 & no &  \\
+CIFAR-100: probe on Untrained, default statistics & high weight decay & 19.50 & 13.09 & yes & $\star$ \\
+CIFAR-100: probe on Untrained, default statistics & other batch size & 18.94 & 15.34 & no &  \\
+CIFAR-100: probe on Plain AE & base & 25.94 & 13.67 & yes &  \\
+CIFAR-100: probe on Plain AE & low weight decay & 25.94 & 13.45 & yes &  \\
+CIFAR-100: probe on Plain AE & high weight decay & 25.98 & 11.36 & yes & $\star$ \\
+CIFAR-100: probe on Plain AE & other batch size & 25.96 & 13.54 & yes &  \\
+CIFAR-100: probe on DAE (ours) & base & 30.88 & 14.30 & yes &  \\
+CIFAR-100: probe on DAE (ours) & low weight decay & 30.98 & 14.19 & yes &  \\
+CIFAR-100: probe on DAE (ours) & high weight decay & 30.68 & 12.45 & yes & $\star$ \\
+CIFAR-100: probe on DAE (ours) & other batch size & 30.88 & 15.02 & yes &  \\
+CIFAR-100: probe on Supervised & base & 65.16 & 34.66 & yes &  \\
+CIFAR-100: probe on Supervised & low weight decay & 65.18 & 34.64 & yes & $\star$ \\
+CIFAR-100: probe on Supervised & high weight decay & 65.14 & 34.69 & yes &  \\
+CIFAR-100: probe on Supervised & other batch size & 65.14 & 34.66 & yes &  \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,2 @@
+===== 2026-12-02 12:16:51 start: train.py --config configs/v2/r18/severity_pilot/r18_severity_pilot.yaml
+Results written to results/v2_severity_pilot/r18_severity_pilot.json

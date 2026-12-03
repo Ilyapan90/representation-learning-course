@@ -1,0 +1,2 @@
+===== 2026-11-30 04:11:12 start: train.py --config configs/v2/pilot/untrained/ab_b_knn_random.yaml
+Results written to results/v2_pilot_untrained/ab_b_knn_random.json

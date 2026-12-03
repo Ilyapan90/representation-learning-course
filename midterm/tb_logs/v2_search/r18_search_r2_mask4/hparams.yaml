@@ -1,0 +1,21 @@
+channel_mean:
+- 0.48019641637802124
+- 0.44798892736434937
+- 0.3974532186985016
+channel_std:
+- 0.27647197246551514
+- 0.2689249515533447
+- 0.2815864384174347
+corruption: mask
+corruption_strength: 0.509
+encoder_name: resnet18_a
+image_log_every_n_epochs: 10
+latent_dim: 512
+learning_rate: 0.002182
+lr_schedule: cosine
+mask_patch_size: 4
+momentum: 0.9
+optimizer: adam
+val_corruption_seed: 1234
+warmup_fraction: 0.05
+weight_decay: 0.0

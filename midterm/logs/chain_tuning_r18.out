@@ -1,0 +1,59 @@
+[21:51:10] step 1/11: decide_v2.py variant_final --set r18
+variant_final: resnet18_a (source rule), scaling equal_time, epoch ratios sup 1.0, ae 1.0, sanity_ok True
+Stored variant in ./v2_decisions/pilots.json
+[21:51:10] step 2/11: make_configs_v2.py search --set r18
+make_configs_v2.py search --set r18: 12 written, 0 unchanged
+[21:51:10] step 3/11: run_queue.py configs/v2/r18/search
+DONE r18_search_r0_gaussian in 13:05
+DONE r18_search_r0_mask4 in 12:46
+DONE r18_search_r0_mask8 in 12:43
+DONE r18_search_r0_none in 11:49
+DONE r18_search_r1_gaussian in 12:58
+DONE r18_search_r1_mask4 in 12:49
+DONE r18_search_r1_mask8 in 12:43
+DONE r18_search_r1_none in 11:49
+DONE r18_search_r2_gaussian in 13:00
+DONE r18_search_r2_mask4 in 12:42
+DONE r18_search_r2_mask8 in 12:45
+DONE r18_search_r2_none in 11:48
+12 done, 0 skipped, 0 failed
+[00:22:13] step 4/11: decide_v2.py search --set r18
+r18_search_r0_gaussian       gaussian   0.263 patch 1 rate 0.004296  best k-NN 9.08999964594841 (epoch 3, clean error 0.2553560733795166) final k-NN 8.820000648498535
+r18_search_r0_mask4          mask       0.357 patch 4 rate 0.001581  best k-NN 8.60999971628189 (epoch 3, clean error 0.2623317241668701) final k-NN 7.970000267028809
+r18_search_r0_mask8          mask       0.476 patch 8 rate 0.001319  best k-NN 8.749999850988388 (epoch 4, clean error 0.2618565559387207) final k-NN 8.670000076293945
+r18_search_r0_none           none         0.0 patch 1 rate 0.0004162 best k-NN 8.410000056028366 (epoch 2, clean error 0.27178075909614563) final k-NN 7.410000324249268
+r18_search_r1_gaussian       gaussian   0.794 patch 1 rate 0.000647  best k-NN 8.659999817609787 (epoch 3, clean error 0.4356376528739929) final k-NN 8.630000114440918
+r18_search_r1_mask4          mask       0.657 patch 4 rate 0.0004835 best k-NN 7.880000025033951 (epoch 2, clean error 0.31620776653289795) final k-NN 7.610000133514404
+r18_search_r1_mask8          mask       0.732 patch 8 rate 0.0005667 best k-NN 9.120000153779984 (epoch 4, clean error 0.30224063992500305) final k-NN 9.0
+r18_search_r1_none           none         0.0 patch 1 rate 0.004829  best k-NN 8.940000087022781 (epoch 2, clean error 0.27859362959861755) final k-NN 8.5
+r18_search_r2_gaussian       gaussian   0.517 patch 1 rate 0.0004526 best k-NN 8.190000057220459 (epoch 3, clean error 0.3470768928527832) final k-NN 7.7699995040893555
+r18_search_r2_mask4          mask       0.509 patch 4 rate 0.002182  best k-NN 8.079999685287476 (epoch 5, clean error 0.244901642203331) final k-NN 8.079999923706055
+r18_search_r2_mask8          mask       0.282 patch 8 rate 0.003942  best k-NN 8.810000121593475 (epoch 5, clean error 0.2326270043849945) final k-NN 8.8100004196167
+r18_search_r2_none           none         0.0 patch 1 rate 0.0008702 best k-NN 8.749999850988388 (epoch 2, clean error 0.2725210189819336) final k-NN 7.829999923706055
+search: DAE r18_search_r1_mask8, AE r18_search_r1_none
+Stored search in ./v2_decisions/r18.json
+[00:22:13] step 5/11: make_configs_v2.py bracket --set r18
+make_configs_v2.py bracket --set r18: 2 written, 0 unchanged
+[00:22:13] step 6/11: run_queue.py configs/v2/r18/bracket
+DONE r18_bracket_ae in 35:12
+DONE r18_bracket_dae in 37:59
+2 done, 0 skipped, 0 failed
+[01:35:25] step 7/11: decide_v2.py pretrain_lr --set r18
+pretrain_lr dae            rate 0.0005667  interior True  0.0001889: 8.500000089406967, 0.0005667: 9.120000153779984, 0.0017: 8.43999981880188
+pretrain_lr ae             rate 0.004829   interior True  0.00161: 8.879999816417694, 0.004829: 8.940000087022781, 0.01449: 8.910000324249268
+Stored pretrain_lr in ./v2_decisions/r18.json
+[01:35:25] step 8/11: make_configs_v2.py pretrain_alt --set r18
+make_configs_v2.py pretrain_alt --set r18: 4 written, 0 unchanged
+[01:35:26] step 9/11: run_queue.py configs/v2/r18/pretrain_alt
+DONE r18_alt_ae_aug in 11:51
+DONE r18_alt_ae_batch in 11:21
+DONE r18_alt_dae_aug in 12:43
+DONE r18_alt_dae_batch in 12:10
+4 done, 0 skipped, 0 failed
+[02:23:32] step 10/11: decide_v2.py pretrain_recipe --set r18
+pretrain_recipe dae            choice base    base 9.120000153779984 (gap 0.0010710954666137695) | aug 8.009999990463257 (gap 0.0006601214408874512) | batch 8.630000054836273 (gap 0.0013337135314941406)
+pretrain_recipe ae             choice base    base 8.940000087022781 (gap 0.0014066696166992188) | aug 8.619999885559082 (gap 0.0010784268379211426) | batch 8.749999850988388 (gap 0.0016606450080871582)
+Stored pretrain_recipe in ./v2_decisions/r18.json
+[02:23:32] step 11/11: make_configs_v2.py pretrain --set r18
+make_configs_v2.py pretrain --set r18: 5 written, 0 unchanged
+CHAIN tuning OK

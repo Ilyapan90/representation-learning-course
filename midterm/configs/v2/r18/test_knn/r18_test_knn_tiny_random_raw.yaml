@@ -1,0 +1,13 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: r18_test_knn_tiny_random_raw
+GROUP: v2_test_knn
+MODE: knn
+ENCODER: resnet18_a
+LATENT_DIM: 512
+FEATURE_BATCH_SIZE: 512
+EVAL_BATCH_SIZE: 512
+BN_RECALIBRATE: true
+DATASET: tiny_imagenet
+ENCODER_PATH: encoders/r18_random_init_rawbn.pt
+USE_TEST_SPLIT: true
+REQUIRE_FREEZE_FILE: v2_decisions/r18_freeze.json

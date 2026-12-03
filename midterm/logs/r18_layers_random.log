@@ -1,0 +1,2 @@
+===== 2026-12-02 12:12:56 start: train.py --config configs/v2/r18/layer_check/r18_layers_random.yaml
+Results written to results/v2_layer_check/r18_layers_random.json

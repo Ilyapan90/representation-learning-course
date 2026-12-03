@@ -1,0 +1,8 @@
+[03:10:16] step 1/2: make_configs_v2.py evidence --set r18
+make_configs_v2.py evidence --set r18: 0 written, 3 unchanged
+[03:10:16] step 2/2: run_queue.py configs/v2/r18/evidence
+DONE r18_evidence_cifar_sup_strong in 14:58
+DONE r18_evidence_tiny_sup_strong in 45:57
+DONE r18_evidence_tiny_sup_strong_double in 91:38
+3 done, 0 skipped, 0 failed
+CHAIN evidence OK

@@ -1,0 +1,3 @@
+===== 2026-12-01 07:58:38 start: train.py --config configs/v2/r18/random_init/r18_random_init.yaml
+Seed set to 42
+Results written to results/v2_random_init/r18_random_init.json

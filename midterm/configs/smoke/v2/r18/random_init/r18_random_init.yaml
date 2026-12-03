@@ -1,0 +1,15 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: r18_random_init
+GROUP: v2_random_init
+MODE: random_init
+ENCODER: resnet18_a
+LATENT_DIM: 512
+FEATURE_BATCH_SIZE: 512
+EVAL_BATCH_SIZE: 512
+BN_RECALIBRATE: true
+SAVE_ENCODER_AS: encoders/r18_random_init.pt
+OUTPUT_ROOT: smoke_outputs
+CLASS_LIMIT: 10
+IMAGE_LOG_EVERY_N_EPOCHS: 1
+LOG_EVERY_N_STEPS: 10
+BN_RECAL_IMAGES: 500

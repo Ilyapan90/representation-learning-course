@@ -1,0 +1,14 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: r18_test_ft_cifar_ae_1
+GROUP: v2_test_classifier
+MODE: test_classifier
+ENCODER: resnet18_a
+LATENT_DIM: 512
+FEATURE_BATCH_SIZE: 512
+EVAL_BATCH_SIZE: 512
+BN_RECALIBRATE: true
+DATASET: cifar100
+LABEL_FRACTION: 1
+CLASSIFIER_PATH: classifiers/r18_ft_cifar_ae_1_short.pt
+USE_TEST_SPLIT: true
+REQUIRE_FREEZE_FILE: v2_decisions/r18_freeze.json

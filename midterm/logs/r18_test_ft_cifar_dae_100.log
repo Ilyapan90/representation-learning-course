@@ -1,0 +1,2 @@
+===== 2026-12-03 02:56:05 start: train.py --config configs/v2/r18/test_classifier/r18_test_ft_cifar_dae_100.yaml
+Results written to results/v2_test_classifier/r18_test_ft_cifar_dae_100.json

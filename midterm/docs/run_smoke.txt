@@ -5,6 +5,10 @@ run_smoke.py runs the whole Part A pipeline on a toy problem (10 classes,
 2 or 3 epochs) in a few minutes, to show that every stage works and fits to
 the next before any long real run starts ("Smoke B" of the plan).
     python run_smoke.py [--skip-bonus]
+With --v2 it runs the second version's toy path instead (plan v2, section
+9.5, steps 1 to 8), about 41 minutes on the M1 Pro, tables, figures and
+report included (measured on 3/12: wall time 41:18):
+    python run_smoke.py --v2
 
 WHERE IT FITS
 It runs the same scripts a real run uses, in the real order:
@@ -14,14 +18,22 @@ the report. Everything is written under smoke_outputs/, which the tables and
 figures never read unless told to, so toy numbers cannot reach the report.
 It is used before every long queue after the tuning queue (Gate B) and in
 the clean-copy check of the README (WP9.5).
-It depends on the standard library only; it calls make_configs.py,
+Its first-version path uses the standard library only; it calls make_configs.py,
 run_queue.py, make_tables.py, make_figures.py and latexmk (if installed).
+The --v2 path uses PyYAML as well (to read the toy configs) and calls
+run_chain.py, train.py, make_configs_v2.py, decide_v2.py,
+make_tables_v2.py, make_figures_v2.py and latexmk. It is run
+before the first real chain of a set and as the pre-flight of plan v2
+section 14.
 
 INPUTS
 - --skip-bonus: leave out the robustness stage (the bonus), for a shorter
-  check.
+  check. Ignored with --v2.
+- --v2: run the second version's toy path; the first version's path does
+  not run.
 - Files read: report/part_a_report.tex and report/references.bib (copied),
-  the toy configs and results.
+  the toy configs and results; with --v2 report/part_a_report_v2.tex and
+  report/references.bib (copied).
 
 OUTPUTS
 - configs/smoke/<group>/ (rewritten), smoke_outputs/results/<group>/ (toy
@@ -33,6 +45,22 @@ OUTPUTS
   table and figure files written, the wall time, then "SMOKE OK" or
   "SMOKE FAILED:" with the list of problems.
 - Exit code 0 only for "SMOKE OK", otherwise 1.
+- With --v2: configs/smoke/v2/ (rewritten), toy results in
+  smoke_outputs/results/v2_*, toy decisions in smoke_outputs/v2_decisions/
+  (pilots.json, r18.json, r18_freeze.json), toy weights under
+  smoke_outputs/ (about 5.5 GiB in all after the first run), the 29 toy
+  assets (one more with V2_SECOND_SEED ["ae_dae"], X4a: tab_seeds.tex, and
+  one more with V2_EVIDENCE ["sup_strong"], amendment 19: tab_evidence.tex;
+  31 with the settings of 2/12) in smoke_outputs/report_v2/assets_v2/ and
+  smoke_outputs/report_v2/part_a_report_v2.pdf with its latexmk.out log
+  (about 4 MiB). Printed at the end: a table of expected and found results
+  per v2 group, the line "resume: r18_dae_full resumed_from_epoch 1, history
+  epochs [1, 2, 3, 4]", the line "TOY ENCODER <encoder> (<source>)", the
+  line "assets written (31 of 31): ..." (29 of 29 with X4a and the
+  evidence runs off) and "TEST
+  DISCIPLINE: OK", the wall
+  time, then "SMOKE OK" or "SMOKE FAILED:" with the problems. Exit code 0
+  only for "SMOKE OK", otherwise 1.
 
 HOW IT WORKS, STEP BY STEP
  1. Section 1: read --skip-bonus, note the start time, list the stages, each
@@ -43,11 +71,64 @@ HOW IT WORKS, STEP BY STEP
  2. Section 2: run the commands in order; the first command with a non-zero
     exit code ends the run and is recorded as a problem.
  3. Section 3: if everything ran, copy the report source next to the toy
-    assets and run latexmk there (output in latexmk.out); if latexmk is not
-    installed, print a notice and go on.
+    assets and run latexmk there with -g, which forces a full compile
+    (output in latexmk.out); if latexmk is not installed, print a notice and
+    go on. The compile counts as failed when latexmk exits with an error or
+    when the PDF is older than the start of the smoke run.
  4. Section 4: per group, count the toy configs and the results files
     written since the start; list the assets written since the start and
     check the expected ones; print the wall time and the verdict.
+With --v2 (sections V2-1, V2-2, V2-2b and V2-3, right after the arguments
+are read; the script ends there):
+ 1. Section V2-1 lists the steps: (1) run_chain.py pilots --smoke;
+    (2) run_chain.py tuning --set r18 --smoke; (3) train.py on
+    configs/smoke/v2/r18/pretrain/r18_dae_full.yaml, which interrupts
+    itself after epoch 1; (4) run_chain.py finals --set r18 --smoke, whose
+    queue continues r18_dae_full from its resume file, and which, with
+    V2_HALF_LENGTH_LR ["sup"] (X5a), also runs the toy ft_half_lr_tiny
+    folder (one run with two rates) and its decision; (4b) run_chain.py second_seed --set r18 --smoke
+    (X4a; with V2_SECOND_SEED [] its make step writes nothing and both
+    queue steps are skipped); (4c) make_configs_v2.py evidence --set r18
+    --smoke (amendment 19: the toy configs of the three evidence runs;
+    none with V2_EVIDENCE []); (5)
+    make_configs_v2.py test --set sm --smoke, which must be refused because
+    sm has no freeze file; (6) decide_v2.py freeze --set r18 --smoke (it
+    replaces the toy freeze file of an earlier smoke run), then
+    run_chain.py test --set r18 --smoke; (6c) run_chain.py evidence --set
+    r18 --smoke, so that the toy evidence runs train after the toy freeze
+    and the toy test read, as the real ones do. Step 7 is section V2-2b.
+    Since amendment 19 the finals chain also runs the toy reruns of rule
+    R3 (ft_short_<D>; the toy settings send every toy cell that was not
+    doubled down that path) and the toy CIFAR-100 double.
+ 2. Section V2-2 runs them in order. Steps 1, 2, 4, 4b, 4c, 6 and 6c must
+    exit with 0;
+    step 3 with 75 (0 is accepted only when its results file, written
+    during this run, says the run was resumed: a resume file left by an
+    aborted smoke run); step 5 with any non-zero code. The first step that
+    ends otherwise stops the path and is recorded as a problem.
+ 3. Section V2-2b (step 7, only when steps 1 to 6 passed) runs
+    make_tables_v2.py --set r18 --results smoke_outputs/results --out
+    smoke_outputs/report_v2/assets_v2 (its output is shown and kept, to find
+    its "TEST DISCIPLINE" line) and make_figures_v2.py with the same
+    arguments; a non-zero exit code is a problem. Then it copies
+    report/part_a_report_v2.tex and report/references.bib into
+    smoke_outputs/report_v2/ and runs latexmk -g -pdf there (output in
+    latexmk.out); the compile counts as failed when latexmk exits with an
+    error or the PDF is older than the start. Without latexmk: a notice.
+ 4. Section V2-3 reads every toy config under configs/smoke/v2/pilot and
+    configs/smoke/v2/r18 (the sm set's toy configs are not counted), groups
+    them by their GROUP, and per group counts the results files written
+    since the start; checks that r18_dae_full has resumed_from_epoch 1 and
+    epochs 1 to 4; prints TOY ENCODER from the toy pilots.json "variant";
+    lists the assets written since the start and checks all 29 (22 tables,
+    numbers.tex, 6 figures; plus tab_seeds.tex when V2_SECOND_SEED lists
+    "ae_dae", and tab_evidence.tex when V2_EVIDENCE lists "sup_strong");
+    the group table therefore also shows v2_ft_half_lr_tiny (X5a),
+    v2_second_seed_a and v2_second_seed_b (X4a), and v2_ft_short_tiny,
+    v2_ft_short_cifar and v2_evidence (amendment 19) when they have toy
+    configs; prints "TEST DISCIPLINE: OK" when
+    make_tables_v2.py printed it, and records a problem otherwise; prints
+    the wall time and the verdict.
 
 WHY IT IS DONE THIS WAY
 - The smoke path is the real run list shrunk by config.SMOKE_OVERRIDES, not
@@ -58,9 +139,31 @@ WHY IT IS DONE THIS WAY
   earlier smoke run can never hide a failure.
 - --force reruns every toy run, so the check always exercises the code as
   it is now.
+- The report compile is forced (latexmk -g). Toy runs repeat exactly on this
+  Mac, so a second smoke run in the same folder writes byte-identical tables
+  and figures; a plain latexmk would then find nothing to do and keep the old
+  PDF, and the rule above (the PDF must be newer than the start) would report
+  a failed compile although nothing is wrong. With -g the PDF is rebuilt
+  every time, so a repeated smoke run passes (plan section 9.5). The --v2
+  path compiles its copy of the second report the same way.
+- The --v2 path runs the six chains of a real set (the second_seed chain
+  right after finals, where the reported run launched it last, and the
+  evidence chain after the test chain, as the reported run did), so the
+  hand-overs between chains, the resume of an interrupted run and the
+  test lock are tested before a long real run relies on them. The runs
+  expected are read from the toy configs themselves, so the count follows
+  whatever the config stages wrote.
 
 HOW TO RUN OR CALL IT
 From inside midterm/:
     python run_smoke.py --skip-bonus; echo "exit code $?"
 ends with the table of groups, the list of 14 assets, "wall time mm:ss",
 "SMOKE OK" and "exit code 0".
+    python run_smoke.py --v2; echo "exit code $?"
+prints "CHAIN pilots OK", "CHAIN tuning OK", "CHAIN finals OK",
+"CHAIN second_seed OK", "CHAIN test OK" and "CHAIN evidence OK" among the
+step output, then the table of v2 groups, the
+resume line, "TOY ENCODER resnet18_a (rule)" (or the encoder the toy
+pilots chose), "assets written (31 of 31): ..." (29 of 29 with X4a and the
+evidence runs off), "TEST DISCIPLINE: OK",
+"wall time mm:ss", "SMOKE OK" and "exit code 0".

@@ -1,0 +1,2 @@
+===== 2026-12-03 03:05:40 start: train.py --config configs/v2/r18/test_robustness/r18_test_robust_dae.yaml
+Results written to results/v2_test_robustness/r18_test_robust_dae.json

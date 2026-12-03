@@ -1,0 +1,54 @@
+helpers/shorter_run_candidate.py
+
+PURPOSE
+shorter_run_candidate(t3_entry, doubled, margin) says whether rule R3 asks
+for a rerun of a model's half-length run, and returns that run's name, or
+None.
+
+WHERE IT FITS
+Rule R3 (plan section 5.4, amendment 19, the user's "Yes, all three" of
+2/12): a model that was not doubled is compared with its half-length run.
+That run was a tuning run and kept no weights, so when it is higher than
+the full run by the margin SHORTER_RUN_MARGIN it is trained once more, with
+its weights kept, as <full run>_short, and the rerun's own value decides
+which run is reported. Three places call this one function with the same
+stored entry of the "_t3" decision:
+- make_configs_v2.py, stage ft_short: which rerun configs to write;
+- decide_v2.py, decisions ft_models and probe_models: which reruns a model
+  has (the probe decision stops with a message when one is asked for,
+  because no stage writes a probe rerun);
+- decide_v2.py, decision budget: which reruns to price.
+It uses no other file.
+
+INPUTS
+t3_entry: a model's entry in the stored "_t3" decision; it holds applied,
+          half_run, half_value and full_value.
+doubled:  True when the model was doubled (a doubled model is compared with
+          its full run instead and needs no rerun).
+margin:   SHORTER_RUN_MARGIN of the recipe (0.3; -1000.0 in the toy run).
+
+OUTPUTS
+The name of the half-length run (t3_entry["half_run"]) when
+half_value >= full_value + margin - 1e-9; None when the model was doubled,
+when T3 was not applied to it, when either value is missing, or when the
+half-length run is not higher by the margin.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 returns None for a doubled model and for a model without T3,
+then for a missing value, then for a half-length run that is not higher by
+the margin; otherwise it returns the half-length run's name.
+
+WHY IT IS DONE THIS WAY
+- "Higher by the margin" is written the same way everywhere in rule R3
+  (A >= B + margin - 1e-9, the tolerance of select_alternative), so a value
+  exactly at the margin counts as higher on every machine.
+- One function decides which reruns exist, so the configs, the decisions
+  and the budget can never disagree on them.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.shorter_run_candidate import shorter_run_candidate
+    entry = {"applied": True, "half_run": "r18_fttune_tiny_dae_10", "half_value": 22.60, "full_value": 20.85}
+    print(shorter_run_candidate(entry, False, 0.3))
+prints
+    r18_fttune_tiny_dae_10

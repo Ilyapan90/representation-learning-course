@@ -1,0 +1,40 @@
+\begin{tabular}{lllrr}
+\toprule
+Dataset & Evaluation & Comparison & Difference & 95\% interval \\
+\midrule
+Tiny-ImageNet & k-NN & DAE vs plain AE & 2.20 & [1.56, 2.85] \\
+Tiny-ImageNet & k-NN & DAE vs untrained & 8.65 & [7.98, 9.31] \\
+Tiny-ImageNet & k-NN & DAE vs untrained, default statistics & 6.59 & [5.92, 7.26] \\
+Tiny-ImageNet & k-NN & DAE vs supervised & $-$38.16 & [$-$39.21, $-$37.13] \\
+Tiny-ImageNet & Linear probe & DAE vs plain AE & 5.46 & [4.77, 6.14] \\
+Tiny-ImageNet & Linear probe & DAE vs untrained & 11.55 & [10.78, 12.32] \\
+Tiny-ImageNet & Linear probe & DAE vs untrained, default statistics & 8.75 & [8.02, 9.52] \\
+Tiny-ImageNet & Linear probe & DAE vs supervised & $-$32.94 & [$-$34.01, $-$31.92] \\
+Tiny-ImageNet & Fine-tune 1\% & DAE vs from scratch & 1.28 & [0.69, 1.83] \\
+Tiny-ImageNet & Fine-tune 1\% & Plain AE vs from scratch & 0.68 & [0.24, 1.13] \\
+Tiny-ImageNet & Fine-tune 1\% & DAE vs plain AE & 0.60 & [0.01, 1.19] \\
+Tiny-ImageNet & Fine-tune 10\% & DAE vs from scratch & 1.30 & [0.61, 2.03] \\
+Tiny-ImageNet & Fine-tune 10\% & Plain AE vs from scratch & $-$0.72 & [$-$1.45, 0.01] \\
+Tiny-ImageNet & Fine-tune 10\% & DAE vs plain AE & 2.02 & [1.25, 2.77] \\
+Tiny-ImageNet & Fine-tune 100\% & DAE vs from scratch & 2.81 & [1.86, 3.72] \\
+Tiny-ImageNet & Fine-tune 100\% & Plain AE vs from scratch & $-$5.62 & [$-$6.47, $-$4.73] \\
+Tiny-ImageNet & Fine-tune 100\% & DAE vs plain AE & 8.43 & [7.45, 9.38] \\
+CIFAR-100 & k-NN & DAE vs plain AE & 2.46 & [1.69, 3.25] \\
+CIFAR-100 & k-NN & DAE vs untrained & 13.46 & [12.60, 14.33] \\
+CIFAR-100 & k-NN & DAE vs untrained, default statistics & 10.41 & [9.56, 11.26] \\
+CIFAR-100 & k-NN & DAE vs supervised & $-$38.61 & [$-$39.64, $-$37.56] \\
+CIFAR-100 & Linear probe & DAE vs plain AE & 4.42 & [3.55, 5.24] \\
+CIFAR-100 & Linear probe & DAE vs untrained & 16.37 & [15.43, 17.34] \\
+CIFAR-100 & Linear probe & DAE vs untrained, default statistics & 10.50 & [9.59, 11.42] \\
+CIFAR-100 & Linear probe & DAE vs supervised & $-$34.36 & [$-$35.38, $-$33.31] \\
+CIFAR-100 & Fine-tune 1\% & DAE vs from scratch & 2.49 & [1.77, 3.19] \\
+CIFAR-100 & Fine-tune 1\% & Plain AE vs from scratch & $-$0.29 & [$-$0.93, 0.35] \\
+CIFAR-100 & Fine-tune 1\% & DAE vs plain AE & 2.78 & [2.12, 3.46] \\
+CIFAR-100 & Fine-tune 10\% & DAE vs from scratch & 3.94 & [3.08, 4.75] \\
+CIFAR-100 & Fine-tune 10\% & Plain AE vs from scratch & 0.52 & [$-$0.23, 1.29] \\
+CIFAR-100 & Fine-tune 10\% & DAE vs plain AE & 3.42 & [2.57, 4.24] \\
+CIFAR-100 & Fine-tune 100\% & DAE vs from scratch & 0.21 & [$-$0.61, 1.07] \\
+CIFAR-100 & Fine-tune 100\% & Plain AE vs from scratch & $-$3.11 & [$-$3.94, $-$2.28] \\
+CIFAR-100 & Fine-tune 100\% & DAE vs plain AE & 3.32 & [2.48, 4.18] \\
+\bottomrule
+\end{tabular}

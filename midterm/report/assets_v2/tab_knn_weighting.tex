@@ -1,0 +1,19 @@
+\begin{tabular}{llrrrr}
+\toprule
+ &  & \multicolumn{2}{c}{cosine vote} & \multicolumn{2}{c}{exp vote} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Dataset & Encoder & top-1 & top-5 & top-1 & top-5 \\
+\midrule
+Tiny-ImageNet & Untrained & 3.01 & 8.67 & 3.02 & 8.67 \\
+Tiny-ImageNet & Untrained, default statistics & 5.07 & 12.79 & 5.07 & 12.79 \\
+Tiny-ImageNet & Plain AE & 9.46 & 21.59 & 9.71 & 21.62 \\
+Tiny-ImageNet & DAE (ours) & 11.66 & 25.38 & 11.79 & 25.37 \\
+Tiny-ImageNet & Supervised & 49.82 & 71.50 & 50.17 & 71.48 \\
+\midrule
+CIFAR-100 & Untrained & 13.16 & 30.87 & 13.79 & 30.93 \\
+CIFAR-100 & Untrained, default statistics & 16.21 & 36.68 & 16.22 & 36.68 \\
+CIFAR-100 & Plain AE & 24.16 & 47.80 & 26.15 & 48.03 \\
+CIFAR-100 & DAE (ours) & 26.62 & 50.35 & 28.07 & 50.40 \\
+CIFAR-100 & Supervised & 65.23 & 84.25 & 65.45 & 84.31 \\
+\bottomrule
+\end{tabular}

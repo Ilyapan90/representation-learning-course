@@ -1,0 +1,87 @@
+===== 2026-12-02 11:31:57 start: train.py --config configs/v2/r18/probe_alt/r18_lpalt_tiny_dae_wdlow.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | eval  | 0    
+1 | head                     | Linear             | 102 K  | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+102 K     Trainable params
+11.2 M    Non-trainable params
+11.3 M    Total params
+45.116    Total estimated model params size (MB)
+7         Modules in train mode
+68        Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/loops/fit_loop.py:538: Found 68 module(s) in eval mode at the start of training. This may lead to unexpected behavior during training. If this is intentional, you can ignore this warning.
+Starting to train!
+[r18_lpalt_tiny_dae_wdlow] epoch 1/50 | train_loss 5.0480 | val_loss 4.5714 | train_top1 3.99 | val_top1 9.01 | val_top5 24.08 | 00:00:00
+[r18_lpalt_tiny_dae_wdlow] epoch 2/50 | train_loss 4.2931 | val_loss 4.2311 | train_top1 12.75 | val_top1 13.30 | val_top5 32.87 | 00:00:01
+[r18_lpalt_tiny_dae_wdlow] epoch 3/50 | train_loss 4.0261 | val_loss 4.1390 | train_top1 16.49 | val_top1 14.68 | val_top5 34.94 | 00:00:02
+[r18_lpalt_tiny_dae_wdlow] epoch 4/50 | train_loss 3.8885 | val_loss 4.1042 | train_top1 18.42 | val_top1 15.11 | val_top5 35.89 | 00:00:03
+[r18_lpalt_tiny_dae_wdlow] epoch 5/50 | train_loss 3.8068 | val_loss 4.0935 | train_top1 19.55 | val_top1 15.76 | val_top5 36.00 | 00:00:03
+[r18_lpalt_tiny_dae_wdlow] epoch 6/50 | train_loss 3.7551 | val_loss 4.0774 | train_top1 20.25 | val_top1 15.58 | val_top5 36.73 | 00:00:04
+[r18_lpalt_tiny_dae_wdlow] epoch 7/50 | train_loss 3.7160 | val_loss 4.0726 | train_top1 20.82 | val_top1 15.89 | val_top5 36.23 | 00:00:05
+[r18_lpalt_tiny_dae_wdlow] epoch 8/50 | train_loss 3.6829 | val_loss 4.0695 | train_top1 21.29 | val_top1 15.81 | val_top5 36.51 | 00:00:06
+[r18_lpalt_tiny_dae_wdlow] epoch 9/50 | train_loss 3.6580 | val_loss 4.0592 | train_top1 21.79 | val_top1 16.10 | val_top5 36.59 | 00:00:06
+[r18_lpalt_tiny_dae_wdlow] epoch 10/50 | train_loss 3.6354 | val_loss 4.0600 | train_top1 22.02 | val_top1 16.28 | val_top5 37.17 | 00:00:07
+[r18_lpalt_tiny_dae_wdlow] epoch 11/50 | train_loss 3.6122 | val_loss 4.0541 | train_top1 22.44 | val_top1 16.16 | val_top5 37.11 | 00:00:08
+[r18_lpalt_tiny_dae_wdlow] epoch 12/50 | train_loss 3.5941 | val_loss 4.0545 | train_top1 22.55 | val_top1 15.84 | val_top5 37.10 | 00:00:09
+[r18_lpalt_tiny_dae_wdlow] epoch 13/50 | train_loss 3.5796 | val_loss 4.0488 | train_top1 22.84 | val_top1 16.40 | val_top5 36.88 | 00:00:09
+[r18_lpalt_tiny_dae_wdlow] epoch 14/50 | train_loss 3.5612 | val_loss 4.0460 | train_top1 23.25 | val_top1 16.05 | val_top5 36.78 | 00:00:10
+[r18_lpalt_tiny_dae_wdlow] epoch 15/50 | train_loss 3.5466 | val_loss 4.0391 | train_top1 23.28 | val_top1 16.52 | val_top5 37.15 | 00:00:11
+[r18_lpalt_tiny_dae_wdlow] epoch 16/50 | train_loss 3.5330 | val_loss 4.0361 | train_top1 23.55 | val_top1 16.25 | val_top5 37.26 | 00:00:12
+[r18_lpalt_tiny_dae_wdlow] epoch 17/50 | train_loss 3.5203 | val_loss 4.0358 | train_top1 23.69 | val_top1 16.37 | val_top5 37.29 | 00:00:12
+[r18_lpalt_tiny_dae_wdlow] epoch 18/50 | train_loss 3.5075 | val_loss 4.0299 | train_top1 23.99 | val_top1 16.54 | val_top5 37.86 | 00:00:13
+[r18_lpalt_tiny_dae_wdlow] epoch 19/50 | train_loss 3.4956 | val_loss 4.0269 | train_top1 24.20 | val_top1 16.62 | val_top5 37.35 | 00:00:14
+[r18_lpalt_tiny_dae_wdlow] epoch 20/50 | train_loss 3.4844 | val_loss 4.0291 | train_top1 24.51 | val_top1 16.84 | val_top5 37.63 | 00:00:15
+[r18_lpalt_tiny_dae_wdlow] epoch 21/50 | train_loss 3.4732 | val_loss 4.0261 | train_top1 24.63 | val_top1 16.84 | val_top5 37.79 | 00:00:15
+[r18_lpalt_tiny_dae_wdlow] epoch 22/50 | train_loss 3.4619 | val_loss 4.0227 | train_top1 24.78 | val_top1 16.78 | val_top5 37.64 | 00:00:16
+[r18_lpalt_tiny_dae_wdlow] epoch 23/50 | train_loss 3.4524 | val_loss 4.0221 | train_top1 25.01 | val_top1 16.53 | val_top5 37.86 | 00:00:17
+[r18_lpalt_tiny_dae_wdlow] epoch 24/50 | train_loss 3.4427 | val_loss 4.0201 | train_top1 25.09 | val_top1 16.85 | val_top5 37.67 | 00:00:17
+[r18_lpalt_tiny_dae_wdlow] epoch 25/50 | train_loss 3.4324 | val_loss 4.0161 | train_top1 25.27 | val_top1 16.79 | val_top5 37.84 | 00:00:18
+[r18_lpalt_tiny_dae_wdlow] epoch 26/50 | train_loss 3.4238 | val_loss 4.0142 | train_top1 25.33 | val_top1 16.85 | val_top5 38.00 | 00:00:19
+[r18_lpalt_tiny_dae_wdlow] epoch 27/50 | train_loss 3.4154 | val_loss 4.0135 | train_top1 25.55 | val_top1 16.83 | val_top5 37.89 | 00:00:20
+[r18_lpalt_tiny_dae_wdlow] epoch 28/50 | train_loss 3.4067 | val_loss 4.0106 | train_top1 25.83 | val_top1 16.76 | val_top5 37.87 | 00:00:20
+[r18_lpalt_tiny_dae_wdlow] epoch 29/50 | train_loss 3.3983 | val_loss 4.0113 | train_top1 25.95 | val_top1 16.96 | val_top5 37.87 | 00:00:21
+[r18_lpalt_tiny_dae_wdlow] epoch 30/50 | train_loss 3.3905 | val_loss 4.0106 | train_top1 26.03 | val_top1 17.02 | val_top5 38.19 | 00:00:22
+[r18_lpalt_tiny_dae_wdlow] epoch 31/50 | train_loss 3.3834 | val_loss 4.0101 | train_top1 26.23 | val_top1 17.08 | val_top5 38.19 | 00:00:23
+[r18_lpalt_tiny_dae_wdlow] epoch 32/50 | train_loss 3.3763 | val_loss 4.0064 | train_top1 26.32 | val_top1 17.21 | val_top5 38.13 | 00:00:23
+[r18_lpalt_tiny_dae_wdlow] epoch 33/50 | train_loss 3.3690 | val_loss 4.0071 | train_top1 26.54 | val_top1 17.15 | val_top5 38.04 | 00:00:24
+[r18_lpalt_tiny_dae_wdlow] epoch 34/50 | train_loss 3.3625 | val_loss 4.0052 | train_top1 26.64 | val_top1 16.99 | val_top5 38.18 | 00:00:25
+[r18_lpalt_tiny_dae_wdlow] epoch 35/50 | train_loss 3.3563 | val_loss 4.0055 | train_top1 26.73 | val_top1 17.01 | val_top5 38.31 | 00:00:25
+[r18_lpalt_tiny_dae_wdlow] epoch 36/50 | train_loss 3.3507 | val_loss 4.0049 | train_top1 26.88 | val_top1 16.97 | val_top5 38.24 | 00:00:26
+[r18_lpalt_tiny_dae_wdlow] epoch 37/50 | train_loss 3.3450 | val_loss 4.0034 | train_top1 26.96 | val_top1 17.05 | val_top5 38.25 | 00:00:27
+[r18_lpalt_tiny_dae_wdlow] epoch 38/50 | train_loss 3.3399 | val_loss 4.0033 | train_top1 27.11 | val_top1 17.18 | val_top5 38.25 | 00:00:28
+[r18_lpalt_tiny_dae_wdlow] epoch 39/50 | train_loss 3.3351 | val_loss 4.0045 | train_top1 27.17 | val_top1 17.08 | val_top5 38.15 | 00:00:28
+[r18_lpalt_tiny_dae_wdlow] epoch 40/50 | train_loss 3.3307 | val_loss 4.0035 | train_top1 27.29 | val_top1 17.09 | val_top5 38.09 | 00:00:29
+[r18_lpalt_tiny_dae_wdlow] epoch 41/50 | train_loss 3.3266 | val_loss 4.0027 | train_top1 27.40 | val_top1 17.02 | val_top5 38.15 | 00:00:30
+[r18_lpalt_tiny_dae_wdlow] epoch 42/50 | train_loss 3.3231 | val_loss 4.0030 | train_top1 27.37 | val_top1 17.15 | val_top5 38.18 | 00:00:30
+[r18_lpalt_tiny_dae_wdlow] epoch 43/50 | train_loss 3.3198 | val_loss 4.0029 | train_top1 27.51 | val_top1 17.16 | val_top5 38.19 | 00:00:31
+[r18_lpalt_tiny_dae_wdlow] epoch 44/50 | train_loss 3.3170 | val_loss 4.0027 | train_top1 27.59 | val_top1 17.11 | val_top5 38.21 | 00:00:32
+[r18_lpalt_tiny_dae_wdlow] epoch 45/50 | train_loss 3.3145 | val_loss 4.0029 | train_top1 27.60 | val_top1 17.12 | val_top5 38.23 | 00:00:32
+[r18_lpalt_tiny_dae_wdlow] epoch 46/50 | train_loss 3.3125 | val_loss 4.0027 | train_top1 27.64 | val_top1 17.15 | val_top5 38.22 | 00:00:33
+[r18_lpalt_tiny_dae_wdlow] epoch 47/50 | train_loss 3.3108 | val_loss 4.0027 | train_top1 27.69 | val_top1 17.11 | val_top5 38.19 | 00:00:34
+[r18_lpalt_tiny_dae_wdlow] epoch 48/50 | train_loss 3.3095 | val_loss 4.0027 | train_top1 27.70 | val_top1 17.13 | val_top5 38.20 | 00:00:35
+[r18_lpalt_tiny_dae_wdlow] epoch 49/50 | train_loss 3.3087 | val_loss 4.0027 | train_top1 27.74 | val_top1 17.14 | val_top5 38.18 | 00:00:35
+[r18_lpalt_tiny_dae_wdlow] epoch 50/50 | train_loss 3.3083 | val_loss 4.0027 | train_top1 27.74 | val_top1 17.14 | val_top5 38.20 | 00:00:36
+`Trainer.fit` stopped: `max_epochs=50` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Training is done.
+Results written to results/v2_probe_alt/r18_lpalt_tiny_dae_wdlow.json

@@ -1,0 +1,37 @@
+\begin{tabular}{lp{0.55\linewidth}rl}
+\toprule
+Model & Rates tried: hold-out value ($\star$ selected) & Selected & Interior \\
+\midrule
+DAE, pretraining & 0.0001889: 8.50; 0.0005667: 9.12$^{\star}$; 0.0017: 8.44 & 0.0005667 & yes \\
+Plain AE, pretraining & 0.00161: 8.88; 0.004829: 8.94$^{\star}$; 0.01449: 8.91 & 0.004829 & yes \\
+Tiny-ImageNet: DAE, 1\% & 0.003125: 4.45; 0.0125: 7.43$^{\star}$; 0.05: 7.04; 0.2: 6.17 & 0.0125 & yes \\
+Tiny-ImageNet: DAE, 10\% & 0.0125: 19.40; 0.05: 22.60$^{\star}$; 0.2: 12.32 & 0.05 & yes \\
+Tiny-ImageNet: DAE, 100\% & 0.0125: 20.14; 0.05: 29.15; 0.2: 38.71$^{\star}$; 0.8: 32.65 & 0.2 & yes \\
+Tiny-ImageNet: Plain AE, 1\% & 0.0125: 4.58; 0.05: 5.27$^{\star}$; 0.2: 5.16 & 0.05 & yes \\
+Tiny-ImageNet: Plain AE, 10\% & 0.0125: 12.77; 0.05: 20.71$^{\star}$; 0.2: 11.62 & 0.05 & yes \\
+Tiny-ImageNet: Plain AE, 100\% & 0.0125: 12.61; 0.05: 21.35; 0.2: 32.01; 0.8: 32.26$^{\star}$; 3.2: 2.87 & 0.8 & yes \\
+Tiny-ImageNet: From scratch, 1\% & 0.0125: 4.25; 0.05: 4.48$^{\star}$; 0.2: 4.38 & 0.05 & yes \\
+Tiny-ImageNet: From scratch, 10\% & 0.0125: 19.58; 0.05: 20.50$^{\star}$; 0.2: 11.11 & 0.05 & yes \\
+Tiny-ImageNet: From scratch, 100\% & 0.0125: 28.91; 0.05: 32.94; 0.2: 34.61$^{\star}$; 0.8: 29.60 & 0.2 & yes \\
+CIFAR-100: DAE, 1\% & 0.00625: 11.66; 0.025: 12.90; 0.1: 13.80$^{\star}$; 0.4: 9.56 & 0.1 & yes \\
+CIFAR-100: DAE, 10\% & 0.0125: 28.34; 0.05: 37.18$^{\star}$; 0.2: 26.24 & 0.05 & yes \\
+CIFAR-100: DAE, 100\% & 0.0125: 25.32; 0.05: 36.30; 0.2: 44.26$^{\star}$; 0.8: 42.66 & 0.2 & yes \\
+CIFAR-100: Plain AE, 1\% & 0.0125: 10.62; 0.05: 10.86$^{\star}$; 0.2: 10.82 & 0.05 & yes \\
+CIFAR-100: Plain AE, 10\% & 0.00625: 21.46; 0.025: 31.40$^{\star}$; 0.1: 26.36 & 0.025 & yes \\
+CIFAR-100: Plain AE, 100\% & 0.0125: 22.66; 0.05: 30.04; 0.2: 39.54; 0.8: 45.76$^{\star}$; 3.2: 7.82 & 0.8 & yes \\
+CIFAR-100: From scratch, 1\% & 0.0125: 9.30; 0.05: 8.94; 0.2: 9.38$^{\star}$; 0.8: 7.32 & 0.2 & yes \\
+CIFAR-100: From scratch, 10\% & 0.00625: 27.92; 0.025: 30.26$^{\star}$; 0.1: 24.14 & 0.025 & yes \\
+CIFAR-100: From scratch, 100\% & 0.0125: 37.88; 0.05: 42.86; 0.2: 43.74$^{\star}$; 0.8: 41.28 & 0.2 & yes \\
+Tiny-ImageNet: probe on Untrained & 0.001: 2.69; 0.01: 4.82$^{\star}$; 0.1: 4.64; 1: 4.30 & 0.01 & yes \\
+Tiny-ImageNet: probe on Untrained, default statistics & 0.001: 4.92; 0.01: 8.18$^{\star}$; 0.1: 7.62; 1: 5.96 & 0.01 & yes \\
+Tiny-ImageNet: probe on Plain AE & 0.01: 10.71; 0.1: 11.92$^{\star}$; 1: 10.60 & 0.1 & yes \\
+Tiny-ImageNet: probe on DAE (ours) & 0.01: 15.80; 0.1: 17.19$^{\star}$; 1: 15.91 & 0.1 & yes \\
+Tiny-ImageNet: probe on Supervised & 0.01: 49.94; 0.1: 50.00$^{\star}$; 1: 49.62 & 0.1 & yes \\
+CIFAR-100: probe on Untrained & 0.001: 8.98; 0.01: 14.60$^{\star}$; 0.1: 14.10; 1: 13.10 & 0.01 & yes \\
+CIFAR-100: probe on Untrained, default statistics & 0.01: 18.42; 0.1: 18.92$^{\star}$; 1: 16.26 & 0.1 & yes \\
+CIFAR-100: probe on Plain AE & 0.01: 23.64; 0.1: 25.94$^{\star}$; 1: 24.48 & 0.1 & yes \\
+CIFAR-100: probe on DAE (ours) & 0.01: 27.86; 0.1: 30.88$^{\star}$; 1: 28.58 & 0.1 & yes \\
+CIFAR-100: probe on Supervised & 0.01: 65.06; 0.1: 65.16$^{\star}$; 1: 64.92 & 0.1 & yes \\
+Tiny-ImageNet: From scratch, 100\% (at half length) & 0.05: 46.79; 0.2: 49.61$^{\star}$; 0.8: 43.08 & 0.2 & yes \\
+\bottomrule
+\end{tabular}

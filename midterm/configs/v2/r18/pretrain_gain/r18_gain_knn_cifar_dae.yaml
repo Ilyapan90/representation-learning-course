@@ -1,0 +1,11 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: r18_gain_knn_cifar_dae
+GROUP: v2_pretrain_gain
+MODE: knn
+ENCODER: resnet18_a
+LATENT_DIM: 512
+FEATURE_BATCH_SIZE: 512
+EVAL_BATCH_SIZE: 512
+BN_RECALIBRATE: true
+DATASET: cifar100
+ENCODER_PATH: encoders/r18_dae_double.pt

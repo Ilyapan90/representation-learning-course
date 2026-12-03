@@ -1,0 +1,85 @@
+===== 2026-12-03 03:25:14 start: train.py --config configs/v2/r18/evidence/r18_evidence_tiny_sup_strong.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/callbacks/model_checkpoint.py:881: Checkpoint directory ~/Projects/representation-learning-midterm/representation-learning-course/midterm/checkpoints/r18_evidence_tiny_sup_strong/resume exists and is not empty.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 102 K  | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.3 M    Trainable params
+0         Non-trainable params
+11.3 M    Total params
+45.116    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_evidence_tiny_sup_strong] epoch 1/48 | train_loss 4.8058 | val_loss 4.3664 | train_top1 4.93 | val_top1 8.83 | val_top5 26.63 | 00:00:57
+[r18_evidence_tiny_sup_strong] epoch 2/48 | train_loss 4.1671 | val_loss 4.5079 | train_top1 11.42 | val_top1 9.19 | val_top5 25.54 | 00:01:54
+[r18_evidence_tiny_sup_strong] epoch 3/48 | train_loss 3.9551 | val_loss 4.2185 | train_top1 14.44 | val_top1 11.57 | val_top5 31.90 | 00:02:51
+[r18_evidence_tiny_sup_strong] epoch 4/48 | train_loss 3.7996 | val_loss 4.0027 | train_top1 16.88 | val_top1 14.89 | val_top5 37.35 | 00:03:48
+[r18_evidence_tiny_sup_strong] epoch 5/48 | train_loss 3.7081 | val_loss 3.8420 | train_top1 18.20 | val_top1 15.83 | val_top5 40.13 | 00:04:45
+[r18_evidence_tiny_sup_strong] epoch 6/48 | train_loss 3.6336 | val_loss 3.6374 | train_top1 19.40 | val_top1 18.89 | val_top5 44.62 | 00:05:42
+[r18_evidence_tiny_sup_strong] epoch 7/48 | train_loss 3.5891 | val_loss 4.0313 | train_top1 20.33 | val_top1 14.82 | val_top5 36.16 | 00:06:39
+[r18_evidence_tiny_sup_strong] epoch 8/48 | train_loss 3.5384 | val_loss 4.0386 | train_top1 21.11 | val_top1 15.11 | val_top5 36.43 | 00:07:36
+[r18_evidence_tiny_sup_strong] epoch 9/48 | train_loss 3.5052 | val_loss 3.6057 | train_top1 21.59 | val_top1 20.13 | val_top5 44.33 | 00:08:33
+[r18_evidence_tiny_sup_strong] epoch 10/48 | train_loss 3.4649 | val_loss 3.8213 | train_top1 22.34 | val_top1 18.52 | val_top5 42.68 | 00:09:30
+[r18_evidence_tiny_sup_strong] epoch 11/48 | train_loss 3.4212 | val_loss 3.5074 | train_top1 23.07 | val_top1 21.37 | val_top5 47.28 | 00:10:28
+[r18_evidence_tiny_sup_strong] epoch 12/48 | train_loss 3.3869 | val_loss 3.3898 | train_top1 23.65 | val_top1 23.66 | val_top5 49.42 | 00:11:25
+[r18_evidence_tiny_sup_strong] epoch 13/48 | train_loss 3.3658 | val_loss 3.4929 | train_top1 24.08 | val_top1 22.52 | val_top5 46.95 | 00:12:22
+[r18_evidence_tiny_sup_strong] epoch 14/48 | train_loss 3.3372 | val_loss 3.7283 | train_top1 24.67 | val_top1 18.90 | val_top5 41.79 | 00:13:19
+[r18_evidence_tiny_sup_strong] epoch 15/48 | train_loss 3.3052 | val_loss 3.4658 | train_top1 25.17 | val_top1 23.20 | val_top5 48.66 | 00:14:16
+[r18_evidence_tiny_sup_strong] epoch 16/48 | train_loss 3.2802 | val_loss 3.3946 | train_top1 25.57 | val_top1 23.42 | val_top5 49.40 | 00:15:13
+[r18_evidence_tiny_sup_strong] epoch 17/48 | train_loss 3.2336 | val_loss 3.3247 | train_top1 26.51 | val_top1 24.29 | val_top5 50.87 | 00:16:10
+[r18_evidence_tiny_sup_strong] epoch 18/48 | train_loss 3.2152 | val_loss 3.4029 | train_top1 26.68 | val_top1 23.72 | val_top5 49.26 | 00:17:07
+[r18_evidence_tiny_sup_strong] epoch 19/48 | train_loss 3.1772 | val_loss 3.4275 | train_top1 27.37 | val_top1 24.08 | val_top5 49.81 | 00:18:04
+[r18_evidence_tiny_sup_strong] epoch 20/48 | train_loss 3.1472 | val_loss 3.3736 | train_top1 27.94 | val_top1 24.73 | val_top5 50.55 | 00:19:01
+[r18_evidence_tiny_sup_strong] epoch 21/48 | train_loss 3.1086 | val_loss 3.2483 | train_top1 28.57 | val_top1 26.76 | val_top5 53.66 | 00:19:59
+[r18_evidence_tiny_sup_strong] epoch 22/48 | train_loss 3.0760 | val_loss 3.2892 | train_top1 29.22 | val_top1 25.50 | val_top5 52.43 | 00:20:56
+[r18_evidence_tiny_sup_strong] epoch 23/48 | train_loss 3.0381 | val_loss 3.1352 | train_top1 29.75 | val_top1 28.36 | val_top5 54.86 | 00:21:53
+[r18_evidence_tiny_sup_strong] epoch 24/48 | train_loss 2.9971 | val_loss 3.1547 | train_top1 30.67 | val_top1 29.13 | val_top5 55.28 | 00:22:50
+[r18_evidence_tiny_sup_strong] epoch 25/48 | train_loss 2.9550 | val_loss 3.0457 | train_top1 31.55 | val_top1 30.42 | val_top5 57.19 | 00:23:47
+[r18_evidence_tiny_sup_strong] epoch 26/48 | train_loss 2.9125 | val_loss 3.3179 | train_top1 32.30 | val_top1 26.92 | val_top5 52.29 | 00:24:44
+[r18_evidence_tiny_sup_strong] epoch 27/48 | train_loss 2.8720 | val_loss 2.8275 | train_top1 32.90 | val_top1 33.99 | val_top5 61.53 | 00:25:41
+[r18_evidence_tiny_sup_strong] epoch 28/48 | train_loss 2.8133 | val_loss 3.1808 | train_top1 34.24 | val_top1 29.10 | val_top5 54.89 | 00:26:38
+[r18_evidence_tiny_sup_strong] epoch 29/48 | train_loss 2.7739 | val_loss 2.9447 | train_top1 34.91 | val_top1 32.76 | val_top5 59.75 | 00:27:35
+[r18_evidence_tiny_sup_strong] epoch 30/48 | train_loss 2.7139 | val_loss 2.8064 | train_top1 35.82 | val_top1 35.17 | val_top5 62.12 | 00:28:32
+[r18_evidence_tiny_sup_strong] epoch 31/48 | train_loss 2.6601 | val_loss 2.6855 | train_top1 37.05 | val_top1 36.96 | val_top5 64.80 | 00:29:29
+[r18_evidence_tiny_sup_strong] epoch 32/48 | train_loss 2.5953 | val_loss 2.6658 | train_top1 38.19 | val_top1 37.42 | val_top5 65.18 | 00:30:27
+[r18_evidence_tiny_sup_strong] epoch 33/48 | train_loss 2.5360 | val_loss 2.7193 | train_top1 39.45 | val_top1 36.38 | val_top5 63.98 | 00:31:24
+[r18_evidence_tiny_sup_strong] epoch 34/48 | train_loss 2.4670 | val_loss 2.5992 | train_top1 40.94 | val_top1 39.51 | val_top5 66.46 | 00:32:21
+[r18_evidence_tiny_sup_strong] epoch 35/48 | train_loss 2.4014 | val_loss 2.5159 | train_top1 42.09 | val_top1 40.20 | val_top5 67.71 | 00:33:18
+[r18_evidence_tiny_sup_strong] epoch 36/48 | train_loss 2.3167 | val_loss 2.6044 | train_top1 44.08 | val_top1 39.47 | val_top5 66.46 | 00:34:15
+[r18_evidence_tiny_sup_strong] epoch 37/48 | train_loss 2.2376 | val_loss 2.6321 | train_top1 45.59 | val_top1 39.19 | val_top5 66.60 | 00:35:13
+[r18_evidence_tiny_sup_strong] epoch 38/48 | train_loss 2.1602 | val_loss 2.4199 | train_top1 47.19 | val_top1 42.66 | val_top5 69.68 | 00:36:10
+[r18_evidence_tiny_sup_strong] epoch 39/48 | train_loss 2.0510 | val_loss 2.2735 | train_top1 49.36 | val_top1 45.64 | val_top5 71.94 | 00:37:07
+[r18_evidence_tiny_sup_strong] epoch 40/48 | train_loss 1.9586 | val_loss 2.3348 | train_top1 51.70 | val_top1 44.85 | val_top5 71.41 | 00:38:04
+[r18_evidence_tiny_sup_strong] epoch 41/48 | train_loss 1.8470 | val_loss 2.2512 | train_top1 53.81 | val_top1 46.78 | val_top5 72.88 | 00:39:01
+[r18_evidence_tiny_sup_strong] epoch 42/48 | train_loss 1.7334 | val_loss 2.1677 | train_top1 56.42 | val_top1 48.24 | val_top5 74.39 | 00:39:57
+[r18_evidence_tiny_sup_strong] epoch 43/48 | train_loss 1.6264 | val_loss 2.1763 | train_top1 58.97 | val_top1 48.65 | val_top5 74.32 | 00:40:54
+[r18_evidence_tiny_sup_strong] epoch 44/48 | train_loss 1.5156 | val_loss 2.0999 | train_top1 61.60 | val_top1 50.29 | val_top5 75.50 | 00:41:52
+[r18_evidence_tiny_sup_strong] epoch 45/48 | train_loss 1.4204 | val_loss 2.0822 | train_top1 63.84 | val_top1 51.19 | val_top5 76.14 | 00:42:48
+[r18_evidence_tiny_sup_strong] epoch 46/48 | train_loss 1.3435 | val_loss 2.0676 | train_top1 65.69 | val_top1 51.10 | val_top5 76.13 | 00:43:45
+[r18_evidence_tiny_sup_strong] epoch 47/48 | train_loss 1.2849 | val_loss 2.0606 | train_top1 67.31 | val_top1 51.31 | val_top5 76.63 | 00:44:42
+[r18_evidence_tiny_sup_strong] epoch 48/48 | train_loss 1.2591 | val_loss 2.0755 | train_top1 68.02 | val_top1 51.40 | val_top5 76.26 | 00:45:39
+`Trainer.fit` stopped: `max_epochs=48` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Training is done.
+Results written to results/v2_evidence/r18_evidence_tiny_sup_strong.json

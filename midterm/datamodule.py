@@ -3,15 +3,19 @@
 It builds the image caches, the split files and the channel statistics when
 they are missing, holds the images in memory as uint8 tensors, serves them in
 batches, and converts each batch to normalised floats on the device. The test
-split stays locked unless the run's config sets USE_TEST_SPLIT.
+split stays locked unless the run's config sets USE_TEST_SPLIT. The second
+version adds the validation batch size EVAL_BATCH_SIZE, the strong
+augmentation (AUGMENT_KIND), the re-estimation subset of the pool
+(recal_images), the clean training pass (a second validation loader) and
+the feature cache of a linear probe (use_feature_cache).
 """
 
 # =============================================================================
 # SECTION 1: Imports
-# What: the standard library, numpy, torch, Lightning and four helpers.
+# What: the standard library, numpy, torch, Lightning and six helpers.
 # Why:  the helpers hold the steps that other files reuse (building a cache,
-#       the split rule, the preprocessing and the augmentation); this file
-#       only puts them together.
+#       the split rule, the evenly spaced subsets, the preprocessing and the
+#       two augmentations); this file only puts them together.
 # =============================================================================
 import hashlib
 import json
@@ -22,10 +26,12 @@ import pytorch_lightning as pl
 import torch
 from torch.utils.data import DataLoader, TensorDataset
 
+from helpers.evenly_spaced_subset import evenly_spaced_subset
 from helpers.make_splits import make_splits
 from helpers.prepare_dataset import prepare_dataset
 from helpers.preprocess_images import preprocess_images
 from helpers.random_crop_flip import random_crop_flip
+from helpers.random_resized_crop_flip import random_resized_crop_flip
 
 # Which split-file entry a classifier run trains on, by LABEL_FRACTION.
 SUBSET_BY_FRACTION = {1: "labeled_1_idx", 10: "labeled_10_idx", 100: "train_idx"}
@@ -52,6 +58,7 @@ class ImageDataModule(pl.LightningDataModule):
         self.batch_size = batch_size
         self.augment = augment
         self.is_set_up = False
+        self.feature_cache = None  # set by use_feature_cache (linear probe with CACHE_FEATURES)
 
     # =========================================================================
     # SECTION 3: Build whatever is missing on disk
@@ -190,16 +197,71 @@ class ImageDataModule(pl.LightningDataModule):
             all_names = json.load(f)
         self.num_classes = cfg["CLASS_LIMIT"] if cfg["CLASS_LIMIT"] is not None else len(all_names)
         self.class_names = all_names[: self.num_classes]
+
+        # --- Step 5: the two fixed subsets of the second version ---------------------
+        # What: recal_images, every (pool / BN_RECAL_IMAGES)-th image of the
+        #       pool, when BN_RECALIBRATE is on (otherwise None); and, when
+        #       TRAIN_EVAL_IMAGES is above 0, the clean training subset: the
+        #       training part's images (and labels) at the positions
+        #       evenly_spaced_subset(len(train_images), TRAIN_EVAL_IMAGES), all
+        #       of them when there are fewer.
+        # Why:  both are chosen by position alone, with no label read and no
+        #       random number drawn (plan section 5.1), so a run seeded before
+        #       setup still builds exactly the same encoder. They are made only
+        #       when used, so a first-version run holds nothing extra in memory.
+        self.recal_images = None
+        if cfg["BN_RECALIBRATE"]:
+            self.recal_images = self.bank_images[evenly_spaced_subset(len(self.bank_images), cfg["BN_RECAL_IMAGES"])]
+        self.train_eval_images, self.train_eval_labels = None, None
+        if cfg["TRAIN_EVAL_IMAGES"] > 0:
+            positions = evenly_spaced_subset(len(self.train_images), cfg["TRAIN_EVAL_IMAGES"])
+            self.train_eval_images = self.train_images[positions]
+            self.train_eval_labels = self.train_labels[positions]
         self.is_set_up = True
 
     # =========================================================================
-    # SECTION 5: Data loaders
+    # SECTION 5: Serve cached features instead of images (linear probe)
+    # What: keeps the cache of cache_probe_features and replaces the
+    #       training and hold-out images by their cached features [N, D] (the
+    #       labels stay as they are); the clean training subset becomes the
+    #       cached features at the same positions,
+    #       evenly_spaced_subset(len(train), TRAIN_EVAL_IMAGES). Called by
+    #       train.py right after setup. The pool used as the k-NN bank and the
+    #       test split are not changed.
+    # Why:  a probe's frozen encoder gives the same h for an image in every
+    #       epoch, so the loaders can serve h directly; the classifier skips
+    #       its encoder for a 2-D input. The positions are those of setup, so
+    #       the clean training pass covers the same images with and without
+    #       the cache. The feature tensors have as many rows as the images had,
+    #       so the shuffled training order is the same as without the cache.
+    # =========================================================================
+    def use_feature_cache(self, cache: dict):
+        self.feature_cache = cache
+        self.train_images = cache["train"]
+        self.val_images = cache["val"]
+        if self.train_eval_images is not None:
+            positions = evenly_spaced_subset(len(cache["train"]), self.cfg["TRAIN_EVAL_IMAGES"])
+            self.train_eval_images = cache["train"][positions]
+
+    # =========================================================================
+    # SECTION 6: Data loaders
     # What: batches of the training, validation and test parts. Pretraining
     #       batches are bare image tensors; classification batches are
     #       (images, labels). Training is shuffled; validation and test are not.
+    #       Validation and test use EVAL_BATCH_SIZE when it is set. With the
+    #       clean training pass on, val_dataloader returns a list: the
+    #       hold-out loader, then a loader over the clean training subset,
+    #       created with a random generator of its own seeded with SEED.
+    #       Without it, it returns the hold-out loader alone, as in the first
+    #       version.
     # Why:  a bare image tensor means no label can reach an autoencoder's
     #       training step. The test loader refuses to run while the test split
-    #       is locked, so no run can read test data by mistake.
+    #       is locked, so no run can read test data by mistake. Each time a
+    #       DataLoader is iterated it draws one number, from its own generator
+    #       when it has one and otherwise from the global stream that also
+    #       sets the order of the training batches; the extra loader's own
+    #       generator keeps that stream, and so the training, exactly as it is
+    #       without the pass (plan section 7.3).
     # =========================================================================
     def _dataset(self, images, labels):
         return images if self.task == "pretrain" else TensorDataset(images, labels)
@@ -208,32 +270,55 @@ class ImageDataModule(pl.LightningDataModule):
         dataset = self._dataset(self.train_images, self.train_labels)
         return DataLoader(dataset, batch_size=self.batch_size, shuffle=True, num_workers=self.cfg["NUM_WORKERS"])
 
+    def _eval_batch_size(self):
+        return self.batch_size if self.cfg["EVAL_BATCH_SIZE"] is None else self.cfg["EVAL_BATCH_SIZE"]
+
     def val_dataloader(self):
         dataset = self._dataset(self.val_images, self.val_labels)
-        return DataLoader(dataset, batch_size=self.batch_size, shuffle=False, num_workers=self.cfg["NUM_WORKERS"])
+        holdout = DataLoader(dataset, batch_size=self._eval_batch_size(), shuffle=False,
+                             num_workers=self.cfg["NUM_WORKERS"])
+        if self.train_eval_images is None:
+            return holdout
+        clean_training = DataLoader(self._dataset(self.train_eval_images, self.train_eval_labels),
+                                    batch_size=self._eval_batch_size(), shuffle=False,
+                                    num_workers=self.cfg["NUM_WORKERS"],
+                                    generator=torch.Generator().manual_seed(self.cfg["SEED"]))
+        return [holdout, clean_training]
 
     def test_dataloader(self):
         if not self.cfg["USE_TEST_SPLIT"]:
             raise RuntimeError("the test split is locked: USE_TEST_SPLIT is false")
         dataset = self._dataset(self.test_images, self.test_labels)
-        return DataLoader(dataset, batch_size=self.batch_size, shuffle=False, num_workers=self.cfg["NUM_WORKERS"])
+        return DataLoader(dataset, batch_size=self._eval_batch_size(), shuffle=False,
+                          num_workers=self.cfg["NUM_WORKERS"])
 
     # =========================================================================
-    # SECTION 6: Preprocess each batch on the device
+    # SECTION 7: Preprocess each batch on the device
     # What: after Lightning has moved a batch to the device, converts the
     #       uint8 images to normalised floats and, when augmenting during
-    #       training, applies the random crop and flip.
+    #       training, applies the augmentation of AUGMENT_KIND: the random crop
+    #       and flip ("crop_flip", the first version's) or the random resized
+    #       crop and flip ("rrc_flip"). A 2-D batch holds cached features
+    #       (use_feature_cache) and is passed through untouched.
     # Why:  the conversion is cheap on the GPU and keeps the data in memory as
     #       bytes. Augmentation is applied only while the trainer is training,
     #       never in validation or test; with no trainer attached (direct calls
-    #       in checks) there is no augmentation.
+    #       in checks) there is no augmentation. Cached features are already
+    #       h; a linear probe has no augmentation.
     # =========================================================================
     def on_after_batch_transfer(self, batch, dataloader_idx):
         if self.task == "pretrain":
             images, labels = batch, None
         else:
             images, labels = batch
+        if images.dim() == 2:
+            return batch
         x = preprocess_images(images, self.mean, self.std)
         if self.augment and self.trainer is not None and self.trainer.training:
-            x = random_crop_flip(x, self.cfg["AUGMENT_PADDING"])
+            if self.cfg["AUGMENT_KIND"] == "crop_flip":
+                x = random_crop_flip(x, self.cfg["AUGMENT_PADDING"])
+            elif self.cfg["AUGMENT_KIND"] == "rrc_flip":
+                x = random_resized_crop_flip(x, self.cfg["RRC_SCALE_MIN"], self.cfg["RRC_SCALE_MAX"])
+            else:
+                raise ValueError(f"unknown AUGMENT_KIND {self.cfg['AUGMENT_KIND']!r}: use 'crop_flip' or 'rrc_flip'")
         return x if labels is None else (x, labels)

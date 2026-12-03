@@ -1,0 +1,32 @@
+===== 2026-12-01 01:47:17 start: train.py --config configs/v2/r18/pretrain_alt/r18_alt_ae_batch.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name    | Type       | Params | Mode  | FLOPs
+-------------------------------------------------------
+0 | encoder | ResNet     | 11.2 M | train | 0    
+1 | decoder | Sequential | 2.5 M  | train | 0    
+2 | loss_fn | MSELoss    | 0      | train | 0    
+-------------------------------------------------------
+13.7 M    Trainable params
+0         Non-trainable params
+13.7 M    Total params
+54.702    Total estimated model params size (MB)
+90        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_alt_ae_batch] epoch 1/5 | train_loss 0.4088 | val_loss 0.3502 | val_clean_mse 0.3502 | val_knn_top1 7.37 | 00:02:11
+[r18_alt_ae_batch] epoch 2/5 | train_loss 0.3038 | val_loss 0.2928 | val_clean_mse 0.2928 | val_knn_top1 8.34 | 00:04:22
+[r18_alt_ae_batch] epoch 3/5 | train_loss 0.2710 | val_loss 0.2630 | val_clean_mse 0.2630 | val_knn_top1 8.75 | 00:06:32
+[r18_alt_ae_batch] epoch 4/5 | train_loss 0.2515 | val_loss 0.2414 | val_clean_mse 0.2414 | val_knn_top1 8.40 | 00:08:43
+[r18_alt_ae_batch] epoch 5/5 | train_loss 0.2406 | val_loss 0.2363 | val_clean_mse 0.2363 | val_knn_top1 8.13 | 00:11:11
+`Trainer.fit` stopped: `max_epochs=5` reached.
+Training is done.
+Results written to results/v2_pretrain_alt/r18_alt_ae_batch.json

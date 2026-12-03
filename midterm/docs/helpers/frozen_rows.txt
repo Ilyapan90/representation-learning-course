@@ -1,0 +1,38 @@
+helpers/frozen_rows.py
+
+PURPOSE
+frozen_rows(rows, recalibrate) gives the list of rows that the frozen
+evaluations of a set go through: the rows of V2_ROWS, with the extra row
+"random_raw" (the untrained encoder with its default batch-norm statistics)
+right after "random" when the set re-estimates batch-norm statistics.
+
+WHERE IT FITS
+make_configs_v2.py uses it in the probe stages and in stages frozen and
+test; decide_v2.py uses it for the probe models and in budget. With
+BN_RECALIBRATE true, row random_raw reads encoders/<S>_random_init_rawbn.pt
+(amendment 9 of the plan). It uses no other file.
+
+INPUTS
+rows:        a list of row names, for example ["random", "ae", "dae", "sup"].
+recalibrate: the set's BN_RECALIBRATE.
+
+OUTPUTS
+A new list. The list passed in is never changed.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 copies the rows one by one and, when recalibrate is true, adds
+"random_raw" directly after "random". Without "random", or with
+recalibrate false, the copy is unchanged.
+
+WHY IT IS DONE THIS WAY
+- The untrained encoder's number depends on which batch-norm statistics it
+  uses, so both are measured and shown; a set without batch-norm
+  re-estimation has only one.
+- One helper keeps every loop that goes over the frozen rows on the same list.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.frozen_rows import frozen_rows
+    print(frozen_rows(["random", "ae", "dae", "sup"], True))
+prints
+    ['random', 'random_raw', 'ae', 'dae', 'sup']

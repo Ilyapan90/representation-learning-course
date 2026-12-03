@@ -1,0 +1,7 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: bn_knn_small_bn_random
+GROUP: v2_pilot_untrained
+MODE: knn
+ENCODER: small_bn
+BN_RECALIBRATE: true
+ENCODER_PATH: encoders/bn_small_bn_random_init.pt

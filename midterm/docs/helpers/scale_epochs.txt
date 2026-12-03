@@ -1,0 +1,45 @@
+helpers/scale_epochs.py
+
+PURPOSE
+scale_epochs(entry, ratio) gives the epoch counts [tune, half, full,
+validate every] of an encoder whose epoch takes 1 / ratio times as long as
+variant A's.
+
+WHERE IT FITS
+Every stage of make_configs_v2.py that writes a training run takes the
+model's entry from V2_EPOCHS in config.py and passes it through this helper,
+and decide_v2.py budget does the same for the projections. The ratio is 1.0
+for the "sm" set, for linear probes, and whenever the final encoder is A or
+B at equal epochs; for B at equal time it is the measured ratio stored in
+pilots.json: variant (plan section 6.2). It uses no other file.
+
+INPUTS
+entry: a list [tune, half, full, every] of whole numbers, as in V2_EPOCHS.
+ratio: A's measured seconds per epoch divided by the encoder's own.
+
+OUTPUTS
+A new list [tune, half, full, every]. With ratio 1.0 a copy of the entry.
+
+HOW IT WORKS, STEP BY STEP
+Section 1, with Python's round:
+  every = max(1, round(every_A x ratio))
+  half  = max(every, round(half_A x ratio / every) x every)
+  full  = 2 x half
+  tune  = half when the entry tunes at half length (tune_A equals half_A),
+          otherwise max(2, round(tune_A x ratio))
+
+WHY IT IS DONE THIS WAY
+- At equal wall-clock time a slower encoder gets fewer epochs, so the hours
+  of the budget still hold on B.
+- The half run is a whole number of validation intervals, so its last epoch
+  is validated; the full run stays exactly twice the half run, which check
+  T3 needs; a model that tunes at half length still does; a proxy run keeps
+  at least two epochs.
+- One rule in one place: every stage and the budget compute the same counts.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.scale_epochs import scale_epochs
+    print(scale_epochs([4, 24, 48, 1], 0.36), scale_epochs([100, 100, 200, 10], 0.36))
+prints
+    [2, 9, 18, 1] [36, 36, 72, 4]

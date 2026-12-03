@@ -4,51 +4,92 @@ PURPOSE
 callbacks.py holds the Lightning callbacks the runs use: MyPrintingCallback
 (the course's, unchanged), EpochMetricsCallback (one point per epoch, a
 history and a progress line), KNNValidationCallback (validation k-NN, the
-selection metric of the search), and EarlyStopping (re-exported from
-Lightning, as in the course).
+selection metric of the search; in the second version optionally on a copy
+with re-estimated batch-norm statistics), InterruptCallback (testing only:
+ends a toy run once to test resuming), and EarlyStopping (re-exported from
+Lightning, as in the course). EpochMetricsCallback and KNNValidationCallback
+keep their state in a resume checkpoint, so an interrupted run continues
+with its history and its best epoch.
 
 WHERE IT FITS
 train.py's run builds them and hands them to the Trainer. Pretraining uses
 MyPrintingCallback, KNNValidationCallback and EpochMetricsCallback; classifier
 runs use MyPrintingCallback, a ModelCheckpoint, EarlyStopping and
-EpochMetricsCallback. train.py then reads EpochMetricsCallback.history and
-KNNValidationCallback.best_value / best_epoch for the results file.
-It depends on torch, pytorch_lightning, and the helpers extract_features and
-knn_evaluate; KNNValidationCallback reads the attributes of the run's
-ImageDataModule (bank_images, bank_labels, val_images, val_labels, mean, std,
-num_classes).
+EpochMetricsCallback. With RESUME a second ModelCheckpoint (the resume file)
+is added, and with INTERRUPT_AFTER_EPOCH (toy runs only) InterruptCallback.
+train.py then reads EpochMetricsCallback.history, .diverged and
+.resumed_from_epoch, and KNNValidationCallback.best_value / best_epoch for
+the results file.
+It depends on torch, pytorch_lightning, and the helpers extract_features,
+knn_evaluate and encoder_for_evaluation; KNNValidationCallback reads the
+attributes of the run's ImageDataModule (bank_images, bank_labels,
+val_images, val_labels, mean, std, num_classes, recal_images).
 
 INPUTS
 - EpochMetricsCallback(run_name, total_epochs): the name shown on the
   progress line and the number of epochs.
 - KNNValidationCallback(every_n_epochs, k, temperature, headline, chunk_size,
-  encoder_path=None): how often to run, the k-NN settings, which vote is the
-  headline ("cosine" or "exp"), and where to save the best encoder (or None).
+  encoder_path=None, recalibrate=False, feature_batch_size=1024): how often
+  to run, the k-NN settings, which vote is the headline ("cosine" or "exp"),
+  where to save the best encoder (or None), whether to measure a copy with
+  re-estimated batch-norm statistics (BN_RECALIBRATE), and the batch size of
+  the feature extraction (FEATURE_BATCH_SIZE).
+- InterruptCallback(after_epoch, resumed=False): the epoch after which the
+  process ends, and whether this run was resumed (then it never ends it).
 
 OUTPUTS
 - EpochMetricsCallback: "epoch/<name>" scalars in TensorBoard with the epoch
   on the x-axis; self.history, one row per validated epoch (epoch, the
-  metrics, epoch_seconds, elapsed_seconds); one printed line per epoch, e.g.
+  metrics the run logged, lr, epoch_seconds, elapsed_seconds); the flag
+  self.diverged; one printed line per epoch, e.g.
   [dev_pretrain] epoch 1/2 | train_loss 0.7569 | val_loss 0.6988 | val_clean_mse 0.7918 | val_knn_top1 19.80 | 00:00:02
 - KNNValidationCallback: logged val_knn_top1 and val_knn_top5 (headline vote)
   and val_knn_top1_cosine, _exp, val_knn_top5_cosine, _exp; the attributes
   best_value and best_epoch; the encoder file at encoder_path, rewritten each
-  time the headline top-1 improves.
+  time the headline top-1 improves. With recalibrate: the file holds the
+  re-estimated statistics, <name>_rawbn.pt beside it the ones as trained, and
+  at the last epoch val_knn_top1_rawbn (the k-NN of the encoder as trained)
+  is logged too.
+- State in a resume checkpoint: EpochMetricsCallback stores the history, the
+  divergence flag and the elapsed seconds so far; after a resume
+  elapsed_seconds goes on from there and resumed_from_epoch is the last
+  epoch of the restored history (None in a run that was not resumed).
+  KNNValidationCallback stores best_value and best_epoch.
+- InterruptCallback: the line "INTERRUPT after epoch <n> ..." and exit code
+  75.
 
 HOW IT WORKS, STEP BY STEP
  1. Imports, and the lists of metric names that are copied per epoch and
-    printed.
+    printed. The second version adds train_eval_top1, train_eval_loss,
+    train_eval_clean_mse (the clean training pass), val_knn_top1_rawbn and
+    lr. A row holds only the metrics the run logged, so a first-version run
+    gets no new metric column (only lr, which every run now records).
  2. MyPrintingCallback prints when training starts and ends.
  3. EpochMetricsCallback notes the time at the start of training and of each
-    epoch, and which epoch was validated. At the end of a validated epoch it
+    epoch, and which epoch was validated. At the end of every epoch it stops
+    the run (trainer.should_stop, and self.diverged) when the epoch's training
+    loss is not a finite number. At the end of a validated epoch it
     collects the values from trainer.callback_metrics (a value logged per
-    step and per epoch is found under "<name>_epoch"), adds the timings,
-    appends the row, logs the "epoch/" scalars, and prints the line.
+    step and per epoch is found under "<name>_epoch"), adds the optimiser's
+    current learning rate as lr and the timings,
+    appends the row, logs the "epoch/" scalars, and prints the line. A row
+    for an epoch the history already has is never added. state_dict and
+    load_state_dict hand the history, the flag and the elapsed time to and
+    from a resume checkpoint.
  4. KNNValidationCallback, at the end of every every_n_epochs-th validation:
-    extracts h for the pool and the hold-out with the model's encoder on the
-    model's device, runs knn_evaluate, logs the six values, and if the
-    headline top-1 is the best so far (strictly better: ties keep the earlier
-    epoch) remembers it and saves the encoder's weights on the CPU.
+    takes the encoder to measure from encoder_for_evaluation (the model's
+    encoder itself, or with recalibrate a re-estimated copy), extracts h for
+    the pool and the hold-out on the model's device, runs knn_evaluate, logs
+    the six values; at the last epoch with recalibrate it repeats the k-NN on
+    the encoder as trained and logs val_knn_top1_rawbn; and if the headline
+    top-1 is the best so far (strictly better: ties keep the earlier epoch)
+    it remembers it and saves the measured encoder's weights on the CPU
+    (with recalibrate also the as-trained weights as <name>_rawbn.pt).
+    state_dict and load_state_dict hand best_value and best_epoch to and
+    from a resume checkpoint.
+ 5. InterruptCallback, at the start of every epoch: when the epoch index
+    (counted from 0) equals after_epoch and the run was not resumed, it
+    prints its line, flushes and calls os._exit(75).
 
 WHY IT IS DONE THIS WAY
 - Lightning calls on_train_epoch_end after that epoch's validation, so one
@@ -60,6 +101,20 @@ WHY IT IS DONE THIS WAY
   labels are read only here, never by the autoencoder's training step.
 - Saving at the best epoch keeps the encoder the final runs' selection rule
   points to (plan section 4.5).
+- Second version: every frozen encoder is evaluated with statistics of clean
+  images (v2 plan section 5.7); measuring a copy leaves the model being
+  trained untouched, and the as-trained number shows what the re-estimation
+  changes. A diverged run is stopped because training on would only waste
+  time; the classifier modes then mark that learning rate as diverged.
+- Resume (v2 plan section 9.3): Lightning saves and restores the state of
+  every callback with the resume checkpoint. Lightning runs the callbacks
+  without a monitor before its checkpoint callbacks at the end of an epoch,
+  so the history row of an epoch is inside the checkpoint of that epoch.
+  Carrying the best k-NN value means a resumed run does not overwrite the
+  saved encoder with a worse epoch.
+- InterruptCallback stops the process the way a crash would (os._exit runs
+  no clean-up), after the checkpoint of the previous epoch was written, so
+  the toy run tests exactly what a real interruption leaves on disk.
 
 HOW TO RUN OR CALL IT
 The callbacks are used by train.py, for example:

@@ -265,3 +265,584 @@ by runs and are not shared.
   the same random numbers.
 - Smoke run: a tiny version of the pipeline that only checks that everything
   works; its numbers mean nothing.
+
+
+12. SECOND VERSION: PILOT-READY CORE
+
+The second version re-runs Part A on a ResNet-18 encoder, with a written
+standard for "not held back by training". This section describes it package
+by package: first the "pilot-ready core" of the heading, the code with which
+the pilot runs can start, then the later packages, the extended items and
+amendments 18 and 19. Where a later paragraph extends or replaces what an
+earlier one says (the chains, the assets, the report's text), the later one
+holds; the paragraph that begins "The state at the end" sums it up. The
+order in which the second version is run, chain by chain, is in README.md,
+sections 12 to 17. Every new setting defaults to the first version's
+behaviour, so the first version's configs still give the first version's
+numbers. The new files:
+
+- make_configs_v2.py: writes the second version's config files (stages
+  regression, pilots and variant, and the stages of a set from the search to
+  the test), under configs/v2/ and, for toy runs, configs/smoke/v2/.
+- decide_v2.py: applies a decision rule to results files and stores the
+  outcome in v2_decisions/ beside results/: pilots.json (bn, variant,
+  variant_final) and <set>.json (search, the learning-rate, recipe, T3 and
+  reported-model decisions, standard); "freeze" writes <set>_freeze.json,
+  "budget" only prints projected hours.
+- run_chain.py: runs a fixed list of make, queue and decide steps; chains
+  pilots, tuning, finals and test.
+- helpers/write_config_files.py: writes planned config files, never changing
+  the config of a finished real run.
+- helpers/build_decoder.py: the decoder that matches an encoder (the first
+  version's for the small encoders, a light upsampling one for ResNet-18).
+- helpers/build_optimizer.py: Adam or SGD, with optional warm-up and cosine
+  decay.
+- helpers/recalibrate_batchnorm.py: re-estimates the batch-norm statistics of
+  an encoder on clean images.
+- helpers/encoder_for_evaluation.py: the encoder to measure, or a
+  re-estimated copy, leaving the trained model untouched.
+- helpers/evenly_spaced_subset.py: a fixed, label-free sample of positions
+  (the re-estimation subset and the clean training subset).
+- helpers/random_resized_crop_flip.py: the strong augmentation, on the GPU.
+- helpers/next_learning_rate.py: the next learning rate when the best lies at
+  an edge of the grid.
+- helpers/update_decisions.py: stores a decision under its key, refusing to
+  change it.
+- helpers/select_alternative.py: chooses among a base setting and its
+  alternatives by the two rules of the plan.
+- helpers/best_history_row.py: the history row with the best value of a
+  metric.
+- helpers/seconds_per_epoch.py: the measured time of an epoch from a history.
+
+Changed files: config.py (sections 11 to 13), helpers/build_encoder.py (four
+encoders), model.py, datamodule.py, callbacks.py, train.py,
+helpers/build_model.py and helpers/run_knn_evaluation.py. The clean training
+pass, a measurement of the training images without augmentation at every
+validation, is part of this package; it is switched on only by configs that
+set TRAIN_EVAL_IMAGES.
+
+Second package (WP-V2): the full pipeline of a set. New helpers:
+- helpers/late_rise.py: how much a metric still rose over the last part of a
+  run (T2 of the standard).
+- helpers/scale_epochs.py: scales the epoch entries of V2_EPOCHS by an epoch
+  ratio.
+- helpers/doubles_within_ceiling.py: which failing models are doubled under
+  the hours ceiling of X1.
+- helpers/encoder_layer_output.py: the features of one layer of an encoder
+  (the layer check).
+- helpers/cache_probe_features.py: the frozen encoder's features, computed
+  once, for a linear probe.
+- helpers/run_test_classifier.py: a saved classifier measured once on the
+  test split.
+Changed: train.py (resume of interrupted runs, the freeze lock, cached probe
+features, the as-trained and re-estimated encoder files, mode
+test_classifier), datamodule.py, callbacks.py, helpers/build_model.py,
+extract_features.py, run_layer_check.py, run_retrieval.py, run_robustness.py
+and run_smoke.py ("-g"). The order of a set: run_chain.py pilots (Gate B),
+tuning --set S (Gate C), finals --set S (Gate D, then decide_v2.py freeze),
+test --set S.
+
+Third package (WP-V3): the tuning runs are compared at their best epoch,
+and the budget uses measured steady epochs. New helpers:
+- helpers/frozen_rows.py: the rows of the frozen evaluations; on a set
+  that re-estimates batch-norm (r18) it adds random_raw, the untrained
+  encoder with its stored statistics, after random.
+- helpers/steady_epoch_seconds.py: the median epoch time of a history
+  without its first and last epoch (the budget's pretraining epoch).
+Changed: config.py (V2_UNTRAINED_HEADLINE and the toy cells and rows),
+make_configs_v2.py (stage batch_check --variant a|b, one 3-epoch run of the
+DAE at the larger batch to measure memory; the batch alternative of
+pretraining always written; k-NN after every epoch in the search, bracket
+and alternatives; the random_raw row), decide_v2.py (best-epoch values in
+search, pretrain_lr and pretrain_recipe; a run whose last loss is not
+finite is incomplete; the steady epoch in the budget; the freeze needs the
+result of every k-NN, layer-check and severity-pilot config) and train.py
+(several-rate pretraining selects the rate by its best-epoch k-NN).
+
+Fourth package (WP-V4): the v2 smoke run. run_smoke.py --v2 runs the four
+chains (pilots, tuning --set r18, finals --set r18, test --set r18) on the
+toy problem, with the toy run r18_dae_full interrupted after epoch 1 and
+resumed by the finals chain, the refused test configs of the set sm, and
+the toy freeze; it ends with a table of expected and found results per v2
+group, the resume line, "TOY ENCODER <encoder> (<source>)" and "SMOKE OK".
+Without --v2 the script is the first version's smoke run, unchanged.
+
+Fifth package (WP-V5): tables, figures and the report skeleton of the second
+version. make_tables_v2.py writes 22 tables and numbers.tex, and
+make_figures_v2.py six figures, into report/assets_v2/ (always all 29 files;
+a missing result or decision is a dash or a "no results yet" panel). They
+read the results and the decision files in v2_decisions/ beside the results
+folder. Besides the first version's tables for the headline set they write
+the gaps between rows beside what doubling the training added (tab_gaps,
+tab_gaps_cifar), the training standard (tab_standard_short, tab_standard),
+over-fitting, the batch-norm experiment and its checks, the variant pilot
+with the batch measurement, every proxy-length pretraining run, every
+learning rate and alternative, and the second set. make_tables_v2.py ends
+with the test discipline: "TEST DISCIPLINE: OK" when the freeze file exists,
+the decision file is unchanged since the freeze and every test result of the
+set started after it; otherwise the problems and exit code 1.
+report/part_a_report_v2.tex is the second report: every table and figure in
+place, text still a placeholder (written after the test read), every number
+a macro of numbers.tex; report/references.bib gained the sources of the
+research notes that its text cites. run_smoke.py --v2 now also writes the
+toy assets into smoke_outputs/report_v2/assets_v2/, compiles a copy of the
+second report there (forced, with latexmk -g), and checks the 29 assets and
+"TEST DISCIPLINE: OK". The first version's make_tables.py, make_figures.py,
+report/part_a_report.tex and report/assets/ are unchanged.
+
+Extended items (WP-X5 and WP-X4, only X5a and X4a were built). Two settings
+of config.py switch them on; each takes only the values that were built, and
+any other value stops every script that acts on it ("Stopped: <name> is
+<value>; allowed values are <list>. Nothing was written.", exit code 1,
+through helpers/extended_lists_message.py). With both lists empty nothing
+changes.
+- X5a, V2_HALF_LENGTH_LR ["sup"]: the scratch 100% Tiny-ImageNet cell, whose
+  long run would otherwise rest on a rate chosen at proxy length, gets one
+  more half-length run with two rates (a quarter and four times the decided
+  rate; folder ft_half_lr_tiny; one run, so that a diverged rate is recorded
+  instead of stopping the chain). decide_v2.py ft_half_lr --dataset tiny picks the best of
+  those two and the cell's half run (ties to the smaller rate) and stores
+  ft_half_lr_tiny; the full run, its double, T3, the reported model and the
+  standard's T1 ("interior/edge, at half length") then use it, and tab_lr
+  shows the three rates. The finals chain runs the three steps between the
+  augmentation choice and the full runs of Tiny-ImageNet.
+- X4a, V2_SECOND_SEED ["ae_dae"]: the chain second_seed (after finals)
+  repeats the reported pretraining runs of the AE and the DAE with SEED 43
+  (copies of their configs, names ending in _s43; folder second_seed_a), and
+  evaluates the new encoders by hold-out k-NN on Tiny-ImageNet and by the
+  full-length linear probes at the decided probe recipe (folder
+  second_seed_b). make_tables_v2.py then writes tab_seeds.tex (seed 42
+  against seed 43, and the DAE - AE difference at each seed), and the report
+  shows it in its own subsection only when the file exists. No decision
+  reads these runs. run_smoke.py --v2 takes both toy paths, with a step 4b
+  for the second_seed chain.
+
+The second doubling of the DAE (amendment 18, 1/12). The DAE's double
+(60 epochs) still failed check T3: it gained 1.05 points of hold-out k-NN
+over the 30-epoch run, against a threshold of 0.5. After seeing hold-out
+numbers only, the user decided that the DAE is trained for 120 epochs. A
+setting names the model: V2_PRETRAIN_SECOND_DOUBLE = ["dae"] (allowed
+values [] and ["dae"]; any other value stops every script that acts on it,
+through helpers/extended_lists_message.py). It is outside X1's ceiling,
+which stays 6 hours, and pretrain_t3, the cells and the probes are
+unchanged.
+- make_configs_v2.py pretrain_double2 writes S_dae_double2 (120 epochs;
+  every other setting as the double), byte for byte the file the run was
+  started from by hand; the finals chain runs it after the doubles
+  (55 steps instead of 53; 59 since amendment 19, below).
+- decide_v2.py pretrain_models reports the 120-epoch run whatever its
+  value, reads T3 on the pair of the 60-epoch and the 120-epoch run,
+  stores the four lengths with the gain of each over the one before, and keeps the 60-epoch encoder as the shorter
+  run for pretrain_gain. If the 120-epoch run is missing or incomplete it
+  stops and stores nothing; it never falls back to the 60-epoch run. If
+  the last gain is still at or above the threshold, the DAE is reported
+  with "T3 not met: lower bound", and nothing is doubled again.
+- The budget prices the run until it has a result and prices the DAE's
+  second seed at 120 epochs; tab_standard marks the model "doubled twice"
+  (or "doubled twice: lower bound"); numbers.tex gains 21 macros for the
+  lengths and gains. The toy run doubles its DAE twice (16 epochs) and its
+  plain AE once, so the same path is tested before the real chain uses it.
+With V2_PRETRAIN_SECOND_DOUBLE [] the chains, the configs and the stored
+decisions are those from before the amendment.
+
+Amendment 19 (2/12, the user's "Yes, all three"): rule R3, one doubling of
+the CIFAR-100 few-label cells, and three evidence runs. Four settings of
+config.py, after ALTERNATIVE_MARGIN, hold it:
+- V2_FT_TRANSFER_EXTRA_DOUBLINGS = 1: under the reduced CIFAR-100 procedure
+  a few-label cell (1% or 10%) that fails T3 is doubled once, under X1's
+  ceiling (decide_v2.py ft_t3 --dataset cifar; make_configs_v2.py ft_double
+  writes the double). The 100% cells there have no half-length run, so T3
+  stays "not applied" for them.
+- SHORTER_RUN_MARGIN = ALTERNATIVE_MARGIN (0.3): rule R3. Until now the
+  reported model was always the longest run of its settings. Under R3 a
+  shorter run of the same settings that is higher on the hold-out by at
+  least the margin is reported instead ("higher by the margin" is always
+  A >= B + margin - 1e-9). It is decided in decide_v2.py ft_models and
+  probe_models; pretrain_models is not touched.
+  * A doubled model is reported at its full run when the full run is higher
+    than the double by the margin; T3 stays read on [full run, double].
+  * A model that was not doubled, whose half-length run was higher than its
+    full run by the margin, needs that run again: the half-length run was a
+    tuning run and kept no weights. helpers/shorter_run_candidate.py names
+    these runs from the stored _t3 entry, and make_configs_v2.py ft_short
+    writes the rerun <full run>_short (folder ft_short_<D>, the half-length
+    run's own settings at the cell's one rate, with its weights kept). The
+    rerun's own value decides: it is reported when it is itself higher by
+    the margin, with T3 then read on [rerun, full run]; otherwise the full
+    run stays. A probe that asks for a rerun stops probe_models: no stage
+    writes probe reruns.
+  * Each such model's entry gets the field R3 (the margin, the longest and
+    the shorter run with their epochs and values, the tuning run and its
+    value, rerun_failed, switched); the standard's rows carry it.
+  * The finals chain runs make ft_short and queue ft_short_<D> after the
+    doubles of each dataset and before ft_models: 59 steps on r18 with the
+    settings of 2/12. With no rerun the make step writes nothing and the
+    queue is skipped.
+  * make_tables_v2.py marks a model reported at a shorter run with a raised
+    s in both standard tables, prints the longer run's value beside T3's
+    threshold in the full table (with "doubled: lower bound" for a full run
+    and its double that fail T3, and "double failed" for a cell whose
+    double failed), and writes the macros StandardShorterNames,
+    StandardShorterValues, StandardRerunNames, StandardRerunValues and
+    ShorterRunMargin. The lists of names are now joined with "; ".
+- V2_EVIDENCE = ["sup_strong"] (allowed [] and ["sup_strong"], through
+  helpers/extended_lists_message.py): three hold-out-only runs, the
+  from-scratch 100% cell trained with the strong augmentation of the DAE
+  cell (rrc_flip), on Tiny-ImageNet at its length and at twice it, on
+  CIFAR-100 at its length (make_configs_v2.py evidence, folder evidence,
+  group v2_evidence; no encoder is saved). The chain evidence runs them
+  after the test chain: run_chain.py evidence --set S. Nothing decided or
+  reported reads them: make_tables_v2.py shows them beside the reported
+  from-scratch and DAE 100% cells in tab_evidence.tex, with six macros, and
+  the report includes that table only when it exists. The budget prices
+  them among the extended items until they have results.
+- V2_FAILED_RUNS = []: the reruns and cells' doubles whose every learning
+  rate diverged, set on the user's word only. A listed double leaves its
+  cell at its full run (T3 then carries "double_failed"); a listed rerun
+  leaves the full run reported (R3 rerun_failed); a listed run that has a
+  result stops the decision. The outcome is fixed now, so no code changes
+  after the freeze.
+The toy run overrides two values (V2_FT_EXTRA_DOUBLINGS 0 and
+SHORTER_RUN_MARGIN -1000.0), so every toy Tiny-ImageNet cell takes the path
+of a rerun, the toy CIFAR-100 cell the path of a double, and the toy doubles
+are reported at their full runs; run_smoke.py --v2 writes the toy evidence
+configs (step 4c) and runs the evidence chain after the toy test chain
+(step 6c), and expects 31 assets.
+
+The state at the end. run_chain.py has six chains: pilots, tuning, finals,
+test, second_seed and evidence. The reported run launched them in the order
+pilots, tuning, finals, test, evidence, second_seed, with the freeze between
+finals and test (README.md, section 14); the toy run takes second_seed
+before its freeze (step 4b) and evidence after its test chain (step 6c).
+With the settings of 2/12, make_tables_v2.py writes 25 files (24 tables and
+numbers.tex) and make_figures_v2.py six: 31 assets, which is what the toy
+run checks; with V2_SECOND_SEED and V2_EVIDENCE empty they are 23 and six,
+29 in all. report/part_a_report_v2.tex holds the report's full text; the
+fifth package had left a placeholder. In its text every number with a
+decimal point is a macro of numbers.tex, except the two values quoted from
+published work, which are typed inside \published{}; whole numbers, such as
+lengths in epochs, are typed. Where this section, the notes in the code or
+the text files in docs/ say "the user", they mean the person who runs the
+project and decides at its gates: in the reported run, the author of the
+report.
+
+
+13. THE SECOND VERSION FROM START TO END
+
+Section 12 describes the second version package by package, in the order in
+which its code was written. This section goes through it once more in the
+order in which things happen, from the first pilot run to the report, and
+names at each step the file that does the work and the files it writes. The
+commands are in README.md, section 14, and the results are in the report;
+neither is repeated here.
+
+The pieces. train.py still does one run from one config file. Four scripts
+stand around it:
+- make_configs_v2.py writes the config files of one stage, one file per run,
+  into a folder under configs/v2/.
+- run_queue.py runs the configs of a folder one after another. A run writes
+  its results file, results/<group>/<run>.json, in a group named after its
+  folder with v2_ in front (v2_pilot_ for a pilot), and, where its config
+  says so, an encoder in encoders/ or a classifier in classifiers/.
+- decide_v2.py reads results files, applies one rule, prints a table and
+  stores the outcome under its own key in v2_decisions/pilots.json (the
+  pilots) or v2_decisions/<set>.json.
+- run_chain.py runs a fixed list of such steps and stops at the first one
+  that fails. Its six chains are pilots, tuning, finals, test, second_seed
+  and evidence.
+
+A set is one encoder with everything that is trained and measured on it. Its
+name begins the name of each of its runs and names its config folder and its
+decision file. The reported set is r18, the ResNet-18. Below, S is the set's
+name, M an autoencoder (dae or ae) and D a dataset (tiny or cifar).
+
+Step 1, the pilots (chain pilots): short runs that belong to no set, with
+their configs in configs/v2/pilot/ and their decisions in pilots.json. They
+save the untrained encoders and measure by k-NN those that have
+batch-normalisation layers, time an epoch of each kind of run, and answer two
+questions. The batch-norm experiment trains the first version's small encoder
+as a supervised classifier with and without batch normalisation, and
+decide_v2.py bn stores how fast each run learned. The variant pilot trains
+two forms of the ResNet-18 for the same number of minutes: the stock network
+(resnet18_a) and one whose first convolution does not halve the image
+(resnet18_b). decide_v2.py variant keeps the stock network unless the other
+form is higher by a set amount on one of two hold-out measures, the accuracy
+of a supervised classifier and the k-NN accuracy of a DAE, and not lower by
+more than a set amount on the other.
+
+Step 2, the user gate, between the pilots chain and the tuning chain. A
+person reads the pilot decisions and sets the values in config.py that
+README.md, section 14, lists under the user gate: the encoder and the scaling
+of its epochs, whether autoencoders and cells that fail check T3 are doubled
+and within how many hours, the procedure on CIFAR-100, the second seed, one
+more learning-rate run, the statistics with which the untrained encoder is
+shown, and the margin of a tie. One run outside the chains belongs here, the
+batch measurement (make_configs_v2.py batch_check, folder
+configs/v2/pilot/batch/, group v2_pilot_batch): a short DAE run that shows
+whether the larger batch size fits in memory. The first step of the tuning
+chain, decide_v2.py variant_final, then stores the final encoder under the
+key "variant" in pilots.json: the encoder that V2_ENCODER_CHOICE names or,
+with the value "rule", the one the pilot rule chose (in the reported run the
+rule's choice, the stock network). From then on make_configs_v2.py writes
+that encoder into every config of the set, and stops if the key is missing.
+
+Step 3, the search, the bracket and the alternatives of the two autoencoders
+(chain tuning). Folder search: short trials, a few for the plain autoencoder
+and a few for each kind of damage, which differ in the learning rate and in
+the strength of the damage. decide_v2.py search gives the DAE the best
+damaging trial and the plain autoencoder the best trial without damage, by
+hold-out k-NN, so each has its own learning rate. Folder bracket: one run per
+autoencoder that tries a third of that rate, the rate itself and three times
+the rate; decide_v2.py pretrain_lr stores the best. Folder pretrain_alt: the
+augmentation or the batch size changed, one at a time;
+decide_v2.py pretrain_recipe keeps the base setting unless an alternative is
+higher by the margin of a tie (below).
+
+Step 4, pretraining (chain finals, which runs steps 4 to 8). Folder pretrain:
+each autoencoder at half length and at full length (S_M_half, S_M_full); each
+run saves the encoder of its best hold-out k-NN epoch as encoders/<run>.pt.
+Folder random_init: the run that saves the set's untrained encoder.
+decide_v2.py pretrain_t3 applies check T3 (below) and lists the autoencoders
+that are trained again at twice the full length (folder pretrain_double; a
+second doubling, for a model that a setting names, in folder
+pretrain_double2). decide_v2.py pretrain_models stores each autoencoder's
+reported run, its longest, with the encoder file that the later steps load.
+
+Step 5, the cells, for Tiny-ImageNet and then for CIFAR-100. A cell is a
+classifier whose encoder is trained together with its linear layer, from one
+of three starts (the reported DAE encoder, the reported AE encoder, or the
+untrained encoder: "scratch") and with 1%, 10% or 100% of the labels: nine
+cells per dataset. The autoencoders are trained on Tiny-ImageNet only, so on
+CIFAR-100 the cells measure transfer. The stages, each with its folder and
+the decision that follows it:
+- ft_tune (folder ft_tune_D): a tuning run over a grid of learning rates;
+  then the decision ft_lr.
+- ft_alt (ft_alt_D): one setting changed at a time, the weight decay, the
+  augmentation or the batch size; then ft_recipe.
+- ft_half (ft_half_D): the 100% cells at half length, with the light and with
+  the strong augmentation; then ft_aug.
+- ft_half_lr (ft_half_lr_tiny; Tiny-ImageNet only, and only when
+  V2_HALF_LENGTH_LR asks for it): the half-length run of the scratch 100%
+  cell once more with two further learning rates, a quarter of its rate and
+  four times its rate; then ft_half_lr, which takes the best of the three
+  rates for the full run, so T1 of this one cell is read at half length.
+- ft_full (ft_D): the full-length run with the chosen settings, which keeps
+  its classifier as classifiers/<run>.pt; then ft_t3, check T3.
+- ft_double (ft_double_D): the cells that ft_t3 lists for doubling, at twice
+  the length.
+- ft_short (ft_short_D): the reruns that rule R3 asks for (below); then
+  ft_models, which stores the reported run of every cell.
+The scratch cell with 100% of the labels is the supervised model, and its
+encoder is also saved alone in encoders/. On CIFAR-100 the reported run used
+the reduced procedure (V2_TRANSFER_PROCEDURE): a cell takes the settings that
+the same cell decided on Tiny-ImageNet and tunes only its learning rate, so
+ft_alt and ft_half are left out there.
+
+Step 6, the linear probes, both datasets together. A probe trains only a
+linear layer on a frozen encoder, with all the labels; the encoder's features
+are computed once and reused. The rows of a dataset are the untrained encoder
+(two rows, random and random_raw: see the batch-norm rule below), the AE, the
+DAE and the supervised encoder of that dataset. The stages mirror those of
+the cells: probe_tune, then the decision probe_lr; probe_alt, then
+probe_recipe; probe_full (folder probe), then probe_t3; probe_double; and
+probe_models.
+
+Step 7, the hold-out evaluations of the frozen encoders. Folder
+pretrain_gain: the encoder of each autoencoder's shorter run, measured like
+the reported one, to show what the longer training added; these numbers
+decide nothing. Folders knn, layer_check and severity_pilot
+(make_configs_v2.py frozen): the k-NN accuracy of every row on both datasets,
+the same at several depths of each encoder on Tiny-ImageNet, and the
+robustness test of section 8 on the hold-out, which checks the damage levels
+before any test image is read.
+
+Step 8, the standard. decide_v2.py standard, the last step of the finals
+chain, puts together what the earlier decisions stored: for every trained
+model its reported value, the checks T1 to T4 and the verdict, met or not
+met; for every classifier its accuracy on a clean sample of its training
+images beside its hold-out accuracy, to show over-fitting; the numbers of
+pretrain_gain; and whether the damage levels pass. It stores them in
+v2_decisions/S.json under the keys standard, pretrain_gain and
+severity_pilot.
+
+Step 9, the freeze: decide_v2.py freeze --set S, called by hand when the
+standard has been read. It checks that every decision of the set is stored,
+that every weight file the decisions name exists and that every evaluation in
+the folders knn, layer_check and severity_pilot has its result. Then it
+writes v2_decisions/S_freeze.json with the time and the SHA-256 sums of the
+decision file, of config.py and of those weight files. It refuses to run when
+that file exists or when a test result of the set exists, so a set is frozen
+once. The configs of step 11 are written just before it.
+
+Step 10, the test read (chain test). make_configs_v2.py test writes the test
+configs, the only configs of the second version that set USE_TEST_SPLIT;
+datamodule.py gives the test images to no other run. The stage stops without
+the freeze file, and each test config names that file (REQUIRE_FREEZE_FILE),
+so train.py refuses the run as well when the file is not there. The folders
+are test_classifier (every reported classifier, of a cell or of a probe,
+loaded from its file), test_knn, test_retrieval and test_robustness, and the
+results are the groups v2_test_*. That the split was read once is not
+something the code can show: it is the record of the run (README.md,
+section 15).
+
+Step 11, the evidence runs and the second seed: two chains of their own,
+which read the hold-out only and which no decision reads. Chain evidence
+(folder evidence): the scratch cell with 100% of the labels trained again
+with the strong augmentation, on each dataset, and on Tiny-ImageNet also at
+twice the length. Chain second_seed: the reported pretraining runs of the AE
+and the DAE repeated with seed 43 (folder second_seed_a), and the new
+encoders measured on the hold-out by k-NN and by the linear probes (folder
+second_seed_b). In the reported run both were started after the test read,
+the evidence chain first (README.md, sections 14 and 15); the toy run takes
+the second seed before its freeze.
+
+Step 12, tables, figures and the report. make_tables_v2.py reads the results
+and the decision files and writes the LaTeX tables and numbers.tex, a file of
+named numbers, into report/assets_v2/; make_figures_v2.py writes the figures
+there. make_tables_v2.py ends with a check and prints "TEST DISCIPLINE: OK"
+only when the freeze file exists, the decision file still has the checksum
+stored in it, a test result exists and every test result of the set was
+started after the freeze. report/part_a_report_v2.tex reads the tables, the
+numbers and the figures from that folder.
+
+The standard in words. The aim is that every trained model is close to its
+best hold-out accuracy before it is compared, so that differences come from
+the design of a model and not from a lack of training. The standard is the
+written test of that: four checks on every trained model, which are the two
+autoencoders, the cells and the probes. The hold-out value of an autoencoder
+is its hold-out k-NN accuracy, that of a classifier its hold-out accuracy.
+- T1, the learning rate: the chosen rate lies strictly inside the rates that
+  were tried. When the best rate is at an edge of the grid, the tuning run
+  adds the next rate beyond it, at most twice on each side. The rate is tuned
+  in a shorter run than the final one: at half length for the 1% and 10%
+  cells and the probes, and at a much shorter length, which the notes in the
+  code call the proxy length, for the autoencoders and the 100% cells.
+- T2, a flat end: over the last tenth of its epochs the hold-out value of the
+  reported run rose by less than 0.5 point.
+- T3, doubling: training twice as long adds less than the larger of 0.5 point
+  and 4% of the longer run's best hold-out value. It is first measured
+  between the half-length run and the full-length run.
+- T4, the batch size: one other batch size was tried among the alternatives.
+A model meets the standard when T1 and T2 hold, T3 holds or is not applied,
+and T4 was done or is not applied. In the reduced procedure on CIFAR-100, T4
+is not applied to the cells, which take their batch size from Tiny-ImageNet,
+and T3 is not applied to the 100% cells, which have no half-length run there.
+
+A model that fails T3 is trained once more at twice the length, and T3 is
+read again on the full run and the double. For the autoencoders and the cells
+this is done only while the doubles fit under a ceiling of hours
+(V2_X1_CEILING_HOURS); a model that does not fit stays at its full run and is
+marked "not doubled: ceiling". Only an autoencoder that
+V2_PRETRAIN_SECOND_DOUBLE names is doubled a second time. If the last
+doubling still added the threshold or more, T3 is not met and nothing more is
+trained: the standard table marks the model "lower bound". The words mean
+that longer training might still raise the model's numbers, so they are to be
+read as "at least this". In the main result tables a dagger marks every
+number whose model did not meet the standard.
+
+Rule R3. The reported run of a model is the longest run of its settings,
+taken at its best hold-out epoch. Rule R3 is the one exception, for cells and
+probes: a shorter run of the same settings is reported instead when it is
+higher on the hold-out by at least SHORTER_RUN_MARGIN (0.3 point). For a
+doubled model the shorter run is its full run. For a cell that was not
+doubled it is the half-length run; that run kept no weights, so it is trained
+again with its weights kept (ft_short, step 5), and the rerun's own value
+decides. A probe in that position stops its decision instead: no stage writes
+reruns of probes.
+
+What counts as a tie. ALTERNATIVE_MARGIN (0.3 point) is the difference below
+which two settings count as equal on the hold-out. For the autoencoders the
+base setting stays unless an alternative is higher by the margin. For cells
+and probes every setting within the margin of the best is a candidate, and
+the candidate with the smallest gap between its accuracy on clean training
+images and on the hold-out is taken, the one that over-fits least; equal gaps
+go to the base.
+
+The batch-norm rule for evaluation. A ResNet-18 has batch-normalisation
+layers, which keep running averages of what passed through them in training.
+A DAE collects them on damaged images and an untrained encoder has collected
+none, so without a correction both would be measured with statistics that do
+not fit clean images. So in the set r18 (setting BN_RECALIBRATE) a frozen
+encoder is measured and saved with statistics re-estimated on clean images:
+10,000 images taken at even steps through the pool are passed once through
+the encoder, and no weight changes (helpers/recalibrate_batchnorm.py). During
+pretraining the k-NN monitor measures a re-estimated copy and leaves the
+model in training as it is; at the best epoch it saves that copy as
+encoders/<run>.pt and the encoder as trained beside it, as <run>_rawbn.pt.
+The untrained encoder and the supervised encoder of the scratch 100% cell are
+saved as the same pair of files. The evaluations of steps 6, 7 and 10 load
+the saved file as it is and re-estimate nothing, so the statistics are those
+of the pool of the run that saved it: Tiny-ImageNet's for the autoencoders
+and the untrained encoder, also where CIFAR-100 is measured. The untrained
+encoder is measured with both kinds of statistics (rows random and
+random_raw), and the k-NN of each trained encoder on Tiny-ImageNet is
+measured once more with its statistics as trained, as a check (the runs whose
+names end in _rawbn). A fine-tuned classifier is not frozen and keeps the
+statistics of its own training.
+
+How an interrupted run continues. The line that was running is started again,
+and every kind of step is safe to repeat. make_configs_v2.py rewrites no file
+that is unchanged, and stops before it would change the config of a real run
+that has finished (helpers/write_config_files.py). run_queue.py skips every
+run whose results file exists. decide_v2.py accepts a decision that comes out
+as it is stored and stops on one that comes out differently
+(helpers/update_decisions.py). A run that was cut short has no results file
+and starts again from its first epoch, unless its config sets RESUME: true,
+as the configs of the long runs do. Such a run writes a checkpoint at the end
+of every epoch, checkpoints/<run>/resume/resume.ckpt, with its settings
+beside it in settings.json. Started again, it goes on from the last epoch it
+saved, and it refuses to go on if its settings differ from the saved ones.
+Once its results file is written, the checkpoint is renamed resume_done.ckpt,
+so a finished run is never taken for an interrupted one. One case needs care:
+a test run that was cut short is made again and so reads the test split a
+second time, which belongs in the record of the run (README.md, section 14).
+
+Two sets, two versions. config.py describes two sets (V2_SETS): r18, the
+ResNet-18 with a representation of 512 numbers, and sm, the first version's
+small encoder with its 64. The stages and the chains of a set take --set, so
+the same scripts are written to take sm through the same steps. Only r18 was
+run. There is no folder configs/v2/sm/, no result of sm and no
+v2_decisions/sm.json; the pilots only fixed which optimiser the classifiers
+of sm would use, and the toy run uses sm once, to show that the test stage
+refuses a set without a freeze file. This matters for one phrase of the
+report, "the second set". make_tables_v2.py takes sm as the second set only
+when sm has a freeze file and test results, or when --second-set says so;
+otherwise it puts the first version's results in that place, and numbers.tex
+names the choice in the macro SecondSet. In the reported run it is the first
+version: the tables of the second set show the earlier frozen run of the
+first version, tuned before the standard existed, for reference.
+
+The first version itself is not changed by any of this. Its scripts
+(make_configs.py, make_tables.py, make_figures.py), its results (the groups
+of results/ whose names do not start with v2_) and its report
+(report/part_a_report.tex) stand beside the second version's. Both versions
+share train.py and the helpers: every run setting that the second version
+added has a default that keeps the first version's behaviour (config.py,
+section 11), and configs/v2/regression/ holds copies of first-version configs
+that check the changed code.
+
+Names from the working plan. The notes in the code, section 12 and the texts
+in docs/ use some names of the plan the project was worked from, a document
+that is not in the repository:
+- Gates. Gate B is the user gate of step 2, Gate C the pause after the tuning
+  chain and Gate D the pause after the finals chain, where the standard is
+  read and the freeze is made. By design C and D are checks and not choices;
+  README.md, section 14, names the decisions that the reported run added. The
+  first version's make_configs.py uses the same letters for that version's
+  own pauses.
+- Extended items, X1 to X5: the optional parts that the user gate decides. X1
+  is the doubling of autoencoders and cells that fail T3, under its ceiling
+  of hours; X4a the second seed of the two autoencoders; X5a the stage
+  ft_half_lr of step 5. These three were switched on. X2 (running the set sm)
+  and X3 (the full procedure on CIFAR-100) were not, and X4b and X5b were
+  never built.
+- Amendment 18 and amendment 19: two of the later decisions that README.md,
+  section 14, describes, the DAE's second doubling and, together, rule R3,
+  the doubling of the CIFAR-100 few-label cells and the evidence runs. Lower
+  numbers are earlier changes of the same plan.
+- "The user": see the last paragraph of section 12. A few notes in the code
+  and docs/run_chain.txt also name "the orchestrator": whoever starts the
+  chains and the single runs and checks their output at the gates, where the
+  user decides.
+- "plan" followed by a number, and labels such as U8, D8 or T0, point to
+  places in that plan.

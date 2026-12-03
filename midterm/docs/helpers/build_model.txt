@@ -12,7 +12,10 @@ It depends on model.py (DenoisingAutoEncoder, EncoderClassifier),
 helpers/extract_features.py, and a set-up ImageDataModule from datamodule.py.
 
 INPUTS
-- cfg: the run's settings from load_config. It reads MODE and LATENT_DIM;
+- cfg: the run's settings from load_config. It reads MODE and LATENT_DIM,
+  and of the second version ENCODER, OPTIMIZER, WEIGHT_DECAY, MOMENTUM,
+  LR_SCHEDULE, WARMUP_FRACTION (for both kinds of model) and
+  FEATURE_BATCH_SIZE (the probe's feature extraction);
   for "pretrain" also CORRUPTION, CORRUPTION_STRENGTH, MASK_PATCH_SIZE,
   VAL_CORRUPTION_SEED and IMAGE_LOG_EVERY_N_EPOCHS; for the classifier modes
   OUTPUT_ROOT, ENCODER_PATH and EVAL_DEVICE.
@@ -38,9 +41,12 @@ Section 1 imports os, extract_features and the model classes. Section 2:
  2. "linear_probe" or "finetune": build the EncoderClassifier with the
     encoder file and the datamodule's class count, frozen for the probe.
     For the probe, extract h of all training images on EVAL_DEVICE (in
-    batches) and set their per-dimension mean and standard deviation; a
+    batches of FEATURE_BATCH_SIZE) and set their per-dimension mean and
+    standard deviation; a
     standard deviation below 1e-6 is raised to 1e-6 so nothing divides by 0.
  3. Any other mode: ValueError.
+ Both kinds of model get the run's encoder name and optimiser settings; with
+ their defaults the models are exactly the first version's.
 
 WHY IT IS DONE THIS WAY
 - One mapping from mode to model, as in the course, so train.py and the

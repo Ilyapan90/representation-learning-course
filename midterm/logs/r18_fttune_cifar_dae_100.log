@@ -1,0 +1,133 @@
+===== 2026-12-02 09:25:04 start: train.py --config configs/v2/r18/ft_tune_cifar/r18_fttune_cifar_dae_100.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 51.3 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.2 M    Trainable params
+0         Non-trainable params
+11.2 M    Total params
+44.911    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_fttune_cifar_dae_100] epoch 1/4 | train_loss 4.1069 | val_loss 3.6193 | train_top1 8.73 | val_top1 14.62 | val_top5 39.54 | 00:00:29
+[r18_fttune_cifar_dae_100] epoch 2/4 | train_loss 3.5123 | val_loss 3.2888 | train_top1 17.58 | val_top1 21.04 | val_top5 48.44 | 00:00:59
+[r18_fttune_cifar_dae_100] epoch 3/4 | train_loss 3.2907 | val_loss 3.1156 | train_top1 21.58 | val_top1 24.40 | val_top5 53.52 | 00:01:28
+[r18_fttune_cifar_dae_100] epoch 4/4 | train_loss 3.2036 | val_loss 3.0783 | train_top1 23.23 | val_top1 25.32 | val_top5 54.62 | 00:01:58
+`Trainer.fit` stopped: `max_epochs=4` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 51.3 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.2 M    Trainable params
+0         Non-trainable params
+11.2 M    Total params
+44.911    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[r18_fttune_cifar_dae_100] epoch 1/4 | train_loss 3.8238 | val_loss 3.1157 | train_top1 12.60 | val_top1 23.66 | val_top5 52.76 | 00:00:29
+[r18_fttune_cifar_dae_100] epoch 2/4 | train_loss 3.1045 | val_loss 2.7890 | train_top1 24.04 | val_top1 29.82 | val_top5 60.62 | 00:00:58
+[r18_fttune_cifar_dae_100] epoch 3/4 | train_loss 2.8192 | val_loss 2.5667 | train_top1 29.55 | val_top1 33.94 | val_top5 65.86 | 00:01:28
+[r18_fttune_cifar_dae_100] epoch 4/4 | train_loss 2.6738 | val_loss 2.4809 | train_top1 32.61 | val_top1 36.30 | val_top5 67.78 | 00:01:57
+`Trainer.fit` stopped: `max_epochs=4` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 51.3 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.2 M    Trainable params
+0         Non-trainable params
+11.2 M    Total params
+44.911    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[r18_fttune_cifar_dae_100] epoch 1/4 | train_loss 3.6786 | val_loss 3.0845 | train_top1 15.22 | val_top1 24.02 | val_top5 53.08 | 00:00:29
+[r18_fttune_cifar_dae_100] epoch 2/4 | train_loss 2.9399 | val_loss 2.6887 | train_top1 26.88 | val_top1 31.28 | val_top5 63.36 | 00:00:58
+[r18_fttune_cifar_dae_100] epoch 3/4 | train_loss 2.5691 | val_loss 2.2833 | train_top1 34.15 | val_top1 39.68 | val_top5 71.92 | 00:01:28
+[r18_fttune_cifar_dae_100] epoch 4/4 | train_loss 2.2854 | val_loss 2.0830 | train_top1 40.49 | val_top1 44.26 | val_top5 75.80 | 00:01:57
+`Trainer.fit` stopped: `max_epochs=4` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 51.3 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.2 M    Trainable params
+0         Non-trainable params
+11.2 M    Total params
+44.911    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[r18_fttune_cifar_dae_100] epoch 1/4 | train_loss 3.8443 | val_loss 3.5717 | train_top1 12.50 | val_top1 14.88 | val_top5 40.10 | 00:00:29
+[r18_fttune_cifar_dae_100] epoch 2/4 | train_loss 3.4036 | val_loss 3.2230 | train_top1 18.09 | val_top1 22.00 | val_top5 50.40 | 00:00:58
+[r18_fttune_cifar_dae_100] epoch 3/4 | train_loss 2.9813 | val_loss 2.6508 | train_top1 26.04 | val_top1 31.68 | val_top5 64.30 | 00:01:28
+[r18_fttune_cifar_dae_100] epoch 4/4 | train_loss 2.4391 | val_loss 2.1655 | train_top1 36.80 | val_top1 42.66 | val_top5 73.60 | 00:01:57
+`Trainer.fit` stopped: `max_epochs=4` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Training is done.
+Results written to results/v2_ft_tune_cifar/r18_fttune_cifar_dae_100.json

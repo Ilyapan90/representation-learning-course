@@ -1,0 +1,56 @@
+===== 2026-12-02 04:02:44 start: train.py --config configs/v2/r18/ft_tiny/r18_ft_tiny_dae_10.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 102 K  | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.3 M    Trainable params
+0         Non-trainable params
+11.3 M    Total params
+45.116    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_ft_tiny_dae_10] epoch 3/60 | train_loss 4.6624 | val_loss 4.7512 | train_top1 6.09 | val_top1 5.71 | val_top5 17.85 | 00:00:22
+[r18_ft_tiny_dae_10] epoch 6/60 | train_loss 4.1741 | val_loss 4.6190 | train_top1 10.84 | val_top1 5.93 | val_top5 19.62 | 00:00:43
+[r18_ft_tiny_dae_10] epoch 9/60 | train_loss 4.1124 | val_loss 4.6490 | train_top1 11.57 | val_top1 6.63 | val_top5 20.22 | 00:01:05
+[r18_ft_tiny_dae_10] epoch 12/60 | train_loss 4.0783 | val_loss 4.4996 | train_top1 11.51 | val_top1 7.67 | val_top5 22.90 | 00:01:26
+[r18_ft_tiny_dae_10] epoch 15/60 | train_loss 3.9939 | val_loss 4.2904 | train_top1 13.01 | val_top1 9.45 | val_top5 28.38 | 00:01:48
+[r18_ft_tiny_dae_10] epoch 18/60 | train_loss 3.9131 | val_loss 4.2585 | train_top1 14.01 | val_top1 10.14 | val_top5 28.78 | 00:02:09
+[r18_ft_tiny_dae_10] epoch 21/60 | train_loss 3.8227 | val_loss 4.2988 | train_top1 15.28 | val_top1 10.05 | val_top5 27.60 | 00:02:31
+[r18_ft_tiny_dae_10] epoch 24/60 | train_loss 3.7219 | val_loss 4.3174 | train_top1 17.17 | val_top1 9.90 | val_top5 28.19 | 00:02:52
+[r18_ft_tiny_dae_10] epoch 27/60 | train_loss 3.5770 | val_loss 4.2871 | train_top1 19.08 | val_top1 10.58 | val_top5 29.66 | 00:03:14
+[r18_ft_tiny_dae_10] epoch 30/60 | train_loss 3.4816 | val_loss 4.1850 | train_top1 20.76 | val_top1 11.75 | val_top5 32.38 | 00:03:36
+[r18_ft_tiny_dae_10] epoch 33/60 | train_loss 3.2799 | val_loss 4.2984 | train_top1 24.37 | val_top1 11.68 | val_top5 30.62 | 00:03:57
+[r18_ft_tiny_dae_10] epoch 36/60 | train_loss 3.0678 | val_loss 4.0135 | train_top1 27.49 | val_top1 14.79 | val_top5 37.23 | 00:04:19
+[r18_ft_tiny_dae_10] epoch 39/60 | train_loss 2.7838 | val_loss 3.8477 | train_top1 33.40 | val_top1 17.80 | val_top5 40.23 | 00:04:40
+[r18_ft_tiny_dae_10] epoch 42/60 | train_loss 2.3392 | val_loss 4.0439 | train_top1 42.48 | val_top1 16.92 | val_top5 38.64 | 00:05:02
+[r18_ft_tiny_dae_10] epoch 45/60 | train_loss 1.8520 | val_loss 3.9841 | train_top1 54.64 | val_top1 18.20 | val_top5 41.10 | 00:05:23
+[r18_ft_tiny_dae_10] epoch 48/60 | train_loss 1.2151 | val_loss 3.9467 | train_top1 72.21 | val_top1 19.07 | val_top5 42.35 | 00:05:45
+[r18_ft_tiny_dae_10] epoch 51/60 | train_loss 0.6164 | val_loss 3.9422 | train_top1 89.88 | val_top1 20.06 | val_top5 43.14 | 00:06:07
+[r18_ft_tiny_dae_10] epoch 54/60 | train_loss 0.3100 | val_loss 3.8679 | train_top1 97.62 | val_top1 20.48 | val_top5 43.22 | 00:06:28
+[r18_ft_tiny_dae_10] epoch 57/60 | train_loss 0.2242 | val_loss 3.8418 | train_top1 98.99 | val_top1 20.55 | val_top5 43.95 | 00:06:50
+[r18_ft_tiny_dae_10] epoch 60/60 | train_loss 0.2039 | val_loss 3.8266 | train_top1 99.26 | val_top1 20.85 | val_top5 43.71 | 00:07:11
+`Trainer.fit` stopped: `max_epochs=60` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Training is done.
+Results written to results/v2_ft_tiny/r18_ft_tiny_dae_10.json

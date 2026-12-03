@@ -8,36 +8,55 @@ batch, and returns them as one CPU tensor.
 WHERE IT FITS
 The k-NN monitor in callbacks.py calls it after every validation of a
 pretraining run, for the pool (the bank) and the hold-out (the queries).
-Later packages use it for the final k-NN evaluation, the linear probe's
-feature scaling, the layer check and the retrieval grid.
-It depends on torch and on helpers/preprocess_images.py.
+It is also used for the final k-NN evaluation (helpers/run_knn_evaluation.py),
+the linear probe's feature scaling (helpers/build_model.py) and feature cache
+(helpers/cache_probe_features.py), the layer check
+(helpers/run_layer_check.py) and the retrieval grid
+(helpers/run_retrieval.py), in both versions.
+It depends on torch, on helpers/preprocess_images.py and on
+helpers/encoder_layer_output.py, which decides what each layer name means.
 
 INPUTS
-- encoder: an encoder made by build_encoder (an nn.Sequential), on any device
-  and in any mode.
+- encoder: an encoder made by build_encoder, on any device and in any mode:
+  one of the two small encoders ("small", the first version's, or
+  "small_bn", the same with batch norm) or a ResNet-18 ("resnet18_a" or
+  "resnet18_b").
 - images_uint8: uint8 images [N, 3, 64, 64] on the CPU (for example the
   datamodule's bank_images).
 - mean, std: the channel statistics.
 - device: where to run the encoder ("mps", "cuda" or "cpu").
-- layer: which features to return:
-  "latent"      the encoder's output h, 64 numbers;
+- layer: which features to return. "latent" is the encoder's output h for
+  every encoder (64 numbers for the small encoders, 512 for ResNet-18). The
+  other names depend on the encoder:
+  for the small encoders
   "conv1_pool4" the first conv block, average-pooled to 4x4, 512 numbers;
   "conv2_pool4" the second conv block, average-pooled to 4x4, 1,024 numbers;
-  "conv2_gap"   the second conv block, global-average-pooled, 64 numbers.
-- batch_size: images per batch (1,024).
+  "conv2_gap"   the second conv block, global-average-pooled, 64 numbers;
+  for ResNet-18
+  "stage1_gap"   layer1, global-average-pooled, 64 numbers;
+  "stage2_gap"   layer2, global-average-pooled, 128 numbers;
+  "stage3_gap"   layer3, global-average-pooled, 256 numbers;
+  "stage4_pool2" layer4, average-pooled to 2x2, 2,048 numbers.
+- batch_size: images per batch (default 1,024). The callers pass
+  FEATURE_BATCH_SIZE from the run's settings (1,024 in config.py; 512 for
+  the ResNet-18 set).
 
 OUTPUTS
 A float32 CPU tensor [N, D] of raw (not normalised) features. The encoder is
-left in the mode and on the device it had before. It raises ValueError for an
-unknown layer. It writes nothing.
+left in the mode and on the device it had before. A layer name that the
+encoder does not have raises ValueError (from encoder_layer_output). It
+writes nothing.
 
 HOW IT WORKS, STEP BY STEP
-Section 1 imports torch and preprocess_images. Section 2 is the function:
+Section 1 imports torch, preprocess_images and encoder_layer_output.
+Section 2 is the function:
  1. Remember the encoder's mode and device; switch it to eval mode on device.
  2. For each batch, without gradients: move the uint8 images to the device,
-    preprocess them, run the encoder (or its first two or four layers, which
-    are slices of the nn.Sequential), pool and flatten if needed, and move the
-    result to the CPU.
+    preprocess them, take the named layer's flattened output with
+    encoder_layer_output, and move the result to the CPU as float32.
+    encoder_layer_output runs a slice of the nn.Sequential for the small
+    encoders, and the ResNet-18 stage by stage up to the stage the name asks
+    for; it pools the earlier layers.
  3. Put the encoder back as it was and join the batches.
 
 WHY IT IS DONE THIS WAY
@@ -46,9 +65,11 @@ WHY IT IS DONE THIS WAY
 - Eval mode and no gradients are right for measuring a representation; the
   encoder is restored because the k-NN monitor calls this in the middle of
   training.
-- The earlier layers are the encoder's own slices, so the layer check needs
-  no second model; pooling keeps their k-NN bank small (90,000 x 1,024
-  floats is 369 MB).
+- What a layer name means is decided in one place, encoder_layer_output, so
+  every caller gets the same layer for the same name. For "small" the layers
+  are the first version's slices of the encoder, so its numbers are
+  unchanged. The earlier layers need no second model, and pooling keeps
+  their k-NN bank small (90,000 x 1,024 floats is 369 MB).
 - The features are returned raw because the users differ: k-NN normalises
   them, the probe standardises them.
 
@@ -60,5 +81,8 @@ From inside midterm/:
     stats = json.load(open("splits/channel_stats.json"))
     images = torch.zeros(10, 3, 64, 64, dtype=torch.uint8)
     print(extract_features(build_encoder(64), images, stats["mean"], stats["std"], "cpu").shape)
+    resnet = build_encoder(512, "resnet18_a")
+    print(extract_features(resnet, images, stats["mean"], stats["std"], "cpu", layer="stage4_pool2").shape)
 prints
     torch.Size([10, 64])
+    torch.Size([10, 2048])

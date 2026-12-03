@@ -1,0 +1,2 @@
+===== 2026-12-02 11:58:51 start: train.py --config configs/v2/r18/pretrain_gain/r18_gain_knn_cifar_ae.yaml
+Results written to results/v2_pretrain_gain/r18_gain_knn_cifar_ae.json

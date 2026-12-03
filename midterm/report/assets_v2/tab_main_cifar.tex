@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{k-NN} & \multicolumn{2}{c}{Linear probe} & \multicolumn{2}{c}{Fine-tune 1\%} & \multicolumn{2}{c}{Fine-tune 10\%} & \multicolumn{2}{c}{Fine-tune 100\%} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+Encoder & top-1 & top-5 & top-1 & top-5 & top-1 & top-5 & top-1 & top-5 & top-1 & top-5 \\
+\midrule
+Untrained, re-estimated statistics & 13.16 & 30.87 & 14.65 & 34.58 & -- & -- & -- & -- & -- & -- \\
+Untrained, default statistics & 16.21 & 36.68 & 20.52 & 43.92 &  &  &  &  &  &  \\
+Plain AE & 24.16 & 47.80 & 26.60 & 52.65 & 10.30 & 29.38 & 35.26 & 61.76 & 62.28$^{\dagger}$ & 87.25$^{\dagger}$ \\
+DAE (ours) & 26.62$^{\dagger}$ & 50.35$^{\dagger}$ & 31.02 & 58.56 & 13.08 & 32.44 & 38.68 & 66.29 & 65.60$^{\dagger}$ & 88.86$^{\dagger}$ \\
+Supervised & 65.23$^{\dagger}$ & 84.25$^{\dagger}$ & 65.38 & 87.60 & 10.59 & 27.50 & 34.74$^{\dagger}$ & 61.58$^{\dagger}$ & 65.39$^{\dagger}$ & 88.25$^{\dagger}$ \\
+\bottomrule
+\end{tabular}

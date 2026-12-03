@@ -1,0 +1,76 @@
+===== 2026-12-03 02:29:03 start: train.py --config configs/v2/r18/ft_double_cifar/r18_ft_cifar_ae_10_double.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 51.3 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.2 M    Trainable params
+0         Non-trainable params
+11.2 M    Total params
+44.911    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_ft_cifar_ae_10_double] epoch 3/120 | train_loss 4.0902 | val_loss 3.9830 | train_top1 9.33 | val_top1 11.48 | val_top5 30.36 | 00:00:13
+[r18_ft_cifar_ae_10_double] epoch 6/120 | train_loss 3.5711 | val_loss 3.7021 | train_top1 17.40 | val_top1 15.00 | val_top5 38.08 | 00:00:26
+[r18_ft_cifar_ae_10_double] epoch 9/120 | train_loss 3.3487 | val_loss 3.5313 | train_top1 20.96 | val_top1 16.62 | val_top5 43.00 | 00:00:38
+[r18_ft_cifar_ae_10_double] epoch 12/120 | train_loss 3.2095 | val_loss 3.4844 | train_top1 22.18 | val_top1 17.18 | val_top5 44.58 | 00:00:51
+[r18_ft_cifar_ae_10_double] epoch 15/120 | train_loss 3.1385 | val_loss 3.4890 | train_top1 22.89 | val_top1 16.58 | val_top5 43.00 | 00:01:04
+[r18_ft_cifar_ae_10_double] epoch 18/120 | train_loss 3.1126 | val_loss 3.5654 | train_top1 22.62 | val_top1 14.80 | val_top5 41.30 | 00:01:17
+[r18_ft_cifar_ae_10_double] epoch 21/120 | train_loss 3.0410 | val_loss 3.5426 | train_top1 24.53 | val_top1 15.96 | val_top5 42.86 | 00:01:29
+[r18_ft_cifar_ae_10_double] epoch 24/120 | train_loss 2.9220 | val_loss 3.3562 | train_top1 25.56 | val_top1 18.76 | val_top5 47.76 | 00:01:42
+[r18_ft_cifar_ae_10_double] epoch 27/120 | train_loss 2.7951 | val_loss 3.4107 | train_top1 28.87 | val_top1 19.10 | val_top5 46.70 | 00:01:55
+[r18_ft_cifar_ae_10_double] epoch 30/120 | train_loss 2.6902 | val_loss 3.3792 | train_top1 31.18 | val_top1 20.20 | val_top5 48.60 | 00:02:08
+[r18_ft_cifar_ae_10_double] epoch 33/120 | train_loss 2.5890 | val_loss 3.3000 | train_top1 33.29 | val_top1 21.56 | val_top5 48.98 | 00:02:21
+[r18_ft_cifar_ae_10_double] epoch 36/120 | train_loss 2.4808 | val_loss 3.4082 | train_top1 35.04 | val_top1 19.66 | val_top5 47.48 | 00:02:33
+[r18_ft_cifar_ae_10_double] epoch 39/120 | train_loss 2.3219 | val_loss 3.3656 | train_top1 39.58 | val_top1 21.02 | val_top5 49.28 | 00:02:46
+[r18_ft_cifar_ae_10_double] epoch 42/120 | train_loss 2.2333 | val_loss 3.3053 | train_top1 41.53 | val_top1 23.34 | val_top5 51.26 | 00:02:59
+[r18_ft_cifar_ae_10_double] epoch 45/120 | train_loss 2.1732 | val_loss 3.3028 | train_top1 42.93 | val_top1 23.32 | val_top5 50.84 | 00:03:12
+[r18_ft_cifar_ae_10_double] epoch 48/120 | train_loss 2.0180 | val_loss 3.3653 | train_top1 46.13 | val_top1 23.16 | val_top5 50.76 | 00:03:25
+[r18_ft_cifar_ae_10_double] epoch 51/120 | train_loss 1.8377 | val_loss 3.3171 | train_top1 50.93 | val_top1 24.32 | val_top5 52.68 | 00:03:38
+[r18_ft_cifar_ae_10_double] epoch 54/120 | train_loss 1.7071 | val_loss 3.2759 | train_top1 54.27 | val_top1 25.04 | val_top5 53.82 | 00:03:50
+[r18_ft_cifar_ae_10_double] epoch 57/120 | train_loss 1.6098 | val_loss 3.3163 | train_top1 56.04 | val_top1 24.24 | val_top5 53.14 | 00:04:03
+[r18_ft_cifar_ae_10_double] epoch 60/120 | train_loss 1.4347 | val_loss 3.5333 | train_top1 61.24 | val_top1 23.30 | val_top5 51.34 | 00:04:16
+[r18_ft_cifar_ae_10_double] epoch 63/120 | train_loss 1.3080 | val_loss 3.4182 | train_top1 64.11 | val_top1 24.66 | val_top5 53.16 | 00:04:29
+[r18_ft_cifar_ae_10_double] epoch 66/120 | train_loss 1.1587 | val_loss 3.5150 | train_top1 68.78 | val_top1 24.24 | val_top5 51.60 | 00:04:42
+[r18_ft_cifar_ae_10_double] epoch 69/120 | train_loss 0.9087 | val_loss 3.5107 | train_top1 75.56 | val_top1 25.74 | val_top5 53.62 | 00:04:55
+[r18_ft_cifar_ae_10_double] epoch 72/120 | train_loss 0.8398 | val_loss 3.3953 | train_top1 78.62 | val_top1 26.46 | val_top5 53.64 | 00:05:08
+[r18_ft_cifar_ae_10_double] epoch 75/120 | train_loss 0.7090 | val_loss 3.4334 | train_top1 81.69 | val_top1 26.56 | val_top5 54.28 | 00:05:21
+[r18_ft_cifar_ae_10_double] epoch 78/120 | train_loss 0.5598 | val_loss 3.4050 | train_top1 86.76 | val_top1 25.92 | val_top5 54.52 | 00:05:34
+[r18_ft_cifar_ae_10_double] epoch 81/120 | train_loss 0.4166 | val_loss 3.4167 | train_top1 90.56 | val_top1 27.42 | val_top5 53.44 | 00:05:46
+[r18_ft_cifar_ae_10_double] epoch 84/120 | train_loss 0.3156 | val_loss 3.3118 | train_top1 93.91 | val_top1 28.52 | val_top5 55.28 | 00:05:59
+[r18_ft_cifar_ae_10_double] epoch 87/120 | train_loss 0.2290 | val_loss 3.2057 | train_top1 95.69 | val_top1 29.84 | val_top5 56.42 | 00:06:12
+[r18_ft_cifar_ae_10_double] epoch 90/120 | train_loss 0.1644 | val_loss 3.0948 | train_top1 97.78 | val_top1 30.64 | val_top5 57.78 | 00:06:25
+[r18_ft_cifar_ae_10_double] epoch 93/120 | train_loss 0.1095 | val_loss 3.0477 | train_top1 99.22 | val_top1 31.04 | val_top5 58.24 | 00:06:38
+[r18_ft_cifar_ae_10_double] epoch 96/120 | train_loss 0.0872 | val_loss 2.9440 | train_top1 99.62 | val_top1 32.88 | val_top5 59.82 | 00:06:51
+[r18_ft_cifar_ae_10_double] epoch 99/120 | train_loss 0.0777 | val_loss 2.9011 | train_top1 99.84 | val_top1 32.96 | val_top5 60.18 | 00:07:04
+[r18_ft_cifar_ae_10_double] epoch 102/120 | train_loss 0.0668 | val_loss 2.8798 | train_top1 99.91 | val_top1 33.72 | val_top5 60.22 | 00:07:17
+[r18_ft_cifar_ae_10_double] epoch 105/120 | train_loss 0.0664 | val_loss 2.8482 | train_top1 99.87 | val_top1 34.02 | val_top5 60.90 | 00:07:30
+[r18_ft_cifar_ae_10_double] epoch 108/120 | train_loss 0.0624 | val_loss 2.8564 | train_top1 100.00 | val_top1 33.86 | val_top5 60.86 | 00:07:42
+[r18_ft_cifar_ae_10_double] epoch 111/120 | train_loss 0.0612 | val_loss 2.8329 | train_top1 99.98 | val_top1 33.82 | val_top5 61.62 | 00:07:55
+[r18_ft_cifar_ae_10_double] epoch 114/120 | train_loss 0.0604 | val_loss 2.8379 | train_top1 99.98 | val_top1 33.82 | val_top5 61.54 | 00:08:08
+[r18_ft_cifar_ae_10_double] epoch 117/120 | train_loss 0.0614 | val_loss 2.8367 | train_top1 100.00 | val_top1 33.88 | val_top5 61.38 | 00:08:21
+[r18_ft_cifar_ae_10_double] epoch 120/120 | train_loss 0.0592 | val_loss 2.8282 | train_top1 99.98 | val_top1 34.14 | val_top5 61.10 | 00:08:34
+`Trainer.fit` stopped: `max_epochs=120` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Training is done.
+Results written to results/v2_ft_double_cifar/r18_ft_cifar_ae_10_double.json

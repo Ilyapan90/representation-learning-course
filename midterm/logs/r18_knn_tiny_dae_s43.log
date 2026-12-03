@@ -1,0 +1,2 @@
+===== 2026-12-03 11:46:39 start: train.py --config configs/v2/r18/second_seed_b/r18_knn_tiny_dae_s43.yaml
+Results written to results/v2_second_seed_b/r18_knn_tiny_dae_s43.json

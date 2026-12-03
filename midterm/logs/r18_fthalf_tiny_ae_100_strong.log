@@ -1,0 +1,60 @@
+===== 2026-12-02 00:20:59 start: train.py --config configs/v2/r18/ft_half_tiny/r18_fthalf_tiny_ae_100_strong.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 102 K  | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.3 M    Trainable params
+0         Non-trainable params
+11.3 M    Total params
+45.116    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_fthalf_tiny_ae_100_strong] epoch 1/24 | train_loss 4.7589 | val_loss 4.8875 | train_top1 6.01 | val_top1 4.52 | val_top5 15.80 | 00:00:57
+[r18_fthalf_tiny_ae_100_strong] epoch 2/24 | train_loss 4.5455 | val_loss 4.6347 | train_top1 6.98 | val_top1 6.23 | val_top5 21.31 | 00:01:54
+[r18_fthalf_tiny_ae_100_strong] epoch 3/24 | train_loss 4.5083 | val_loss 4.7152 | train_top1 7.35 | val_top1 5.34 | val_top5 18.26 | 00:02:51
+[r18_fthalf_tiny_ae_100_strong] epoch 4/24 | train_loss 4.4870 | val_loss 4.7252 | train_top1 7.50 | val_top1 5.91 | val_top5 18.92 | 00:03:48
+[r18_fthalf_tiny_ae_100_strong] epoch 5/24 | train_loss 4.4813 | val_loss 5.0324 | train_top1 7.51 | val_top1 5.09 | val_top5 16.05 | 00:04:44
+[r18_fthalf_tiny_ae_100_strong] epoch 6/24 | train_loss 4.4603 | val_loss 4.8797 | train_top1 7.92 | val_top1 5.13 | val_top5 16.65 | 00:05:42
+[r18_fthalf_tiny_ae_100_strong] epoch 7/24 | train_loss 4.4376 | val_loss 5.9295 | train_top1 8.10 | val_top1 3.38 | val_top5 12.70 | 00:06:39
+[r18_fthalf_tiny_ae_100_strong] epoch 8/24 | train_loss 4.4246 | val_loss 4.9585 | train_top1 8.21 | val_top1 5.12 | val_top5 17.80 | 00:07:35
+[r18_fthalf_tiny_ae_100_strong] epoch 9/24 | train_loss 4.3707 | val_loss 4.6850 | train_top1 8.82 | val_top1 6.75 | val_top5 21.08 | 00:08:32
+[r18_fthalf_tiny_ae_100_strong] epoch 10/24 | train_loss 4.3270 | val_loss 4.5903 | train_top1 9.42 | val_top1 7.88 | val_top5 23.23 | 00:09:29
+[r18_fthalf_tiny_ae_100_strong] epoch 11/24 | train_loss 4.2816 | val_loss 4.6278 | train_top1 9.96 | val_top1 7.41 | val_top5 22.52 | 00:10:26
+[r18_fthalf_tiny_ae_100_strong] epoch 12/24 | train_loss 4.2174 | val_loss 4.3542 | train_top1 10.64 | val_top1 9.09 | val_top5 26.69 | 00:11:23
+[r18_fthalf_tiny_ae_100_strong] epoch 13/24 | train_loss 4.1536 | val_loss 4.3163 | train_top1 11.60 | val_top1 9.40 | val_top5 28.21 | 00:12:20
+[r18_fthalf_tiny_ae_100_strong] epoch 14/24 | train_loss 4.0813 | val_loss 4.9008 | train_top1 12.59 | val_top1 6.91 | val_top5 20.58 | 00:13:17
+[r18_fthalf_tiny_ae_100_strong] epoch 15/24 | train_loss 4.0049 | val_loss 4.1360 | train_top1 13.69 | val_top1 12.70 | val_top5 32.22 | 00:14:14
+[r18_fthalf_tiny_ae_100_strong] epoch 16/24 | train_loss 3.9171 | val_loss 4.0964 | train_top1 15.01 | val_top1 12.29 | val_top5 32.87 | 00:15:11
+[r18_fthalf_tiny_ae_100_strong] epoch 17/24 | train_loss 3.8033 | val_loss 3.8065 | train_top1 16.62 | val_top1 17.13 | val_top5 39.13 | 00:16:07
+[r18_fthalf_tiny_ae_100_strong] epoch 18/24 | train_loss 3.6923 | val_loss 3.9056 | train_top1 18.45 | val_top1 16.20 | val_top5 37.84 | 00:17:04
+[r18_fthalf_tiny_ae_100_strong] epoch 19/24 | train_loss 3.5551 | val_loss 3.6761 | train_top1 20.66 | val_top1 19.08 | val_top5 43.91 | 00:18:01
+[r18_fthalf_tiny_ae_100_strong] epoch 20/24 | train_loss 3.4039 | val_loss 3.3459 | train_top1 23.35 | val_top1 24.26 | val_top5 50.46 | 00:18:58
+[r18_fthalf_tiny_ae_100_strong] epoch 21/24 | train_loss 3.2250 | val_loss 3.2129 | train_top1 26.57 | val_top1 27.21 | val_top5 53.51 | 00:19:55
+[r18_fthalf_tiny_ae_100_strong] epoch 22/24 | train_loss 3.0370 | val_loss 2.9976 | train_top1 29.91 | val_top1 31.37 | val_top5 57.62 | 00:20:52
+[r18_fthalf_tiny_ae_100_strong] epoch 23/24 | train_loss 2.8508 | val_loss 2.8387 | train_top1 33.45 | val_top1 34.16 | val_top5 61.21 | 00:21:49
+[r18_fthalf_tiny_ae_100_strong] epoch 24/24 | train_loss 2.7174 | val_loss 2.7978 | train_top1 36.20 | val_top1 34.99 | val_top5 61.66 | 00:22:46
+`Trainer.fit` stopped: `max_epochs=24` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Training is done.
+Results written to results/v2_ft_half_tiny/r18_fthalf_tiny_ae_100_strong.json

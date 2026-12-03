@@ -6,10 +6,17 @@ images chosen with a fixed seed, it finds the most similar pool images under
 each of several encoders, for the retrieval grid of the report.
 
 WHERE IT FITS
-train.py calls it for configs/retrieval/retrieval_tiny.yaml (one run, three
-encoders: DAE, plain AE, supervised) and saves the summary in
-results/retrieval/retrieval_tiny.json. make_figures.py draws
-fig_retrieval.pdf from it, reading the images straight from the caches.
+train.py calls it for every config with MODE: retrieval and saves the
+summary in results/<GROUP>/<RUN_NAME>.json.
+- First version: configs/retrieval/retrieval_tiny.yaml (one run, three
+  encoders: DAE, plain AE, supervised), saved in
+  results/retrieval/retrieval_tiny.json; make_figures.py draws
+  fig_retrieval.pdf from it.
+- Second version: configs/v2/r18/test_retrieval/r18_test_retrieval.yaml (one
+  run, the same three encoders as ResNet-18s), written by make_configs_v2.py
+  in its test stage, saved in results/v2_test_retrieval/r18_test_retrieval.json;
+  make_figures_v2.py draws its fig_retrieval.pdf from it.
+Both figure scripts read the images straight from the caches.
 It depends on datamodule.py, helpers/build_encoder.py,
 helpers/extract_features.py, helpers/knn_evaluate.py, torch and numpy.
 
@@ -17,9 +24,12 @@ INPUTS
 - cfg: the run's settings. Read: DATASET, DATA_DIR, SPLITS_DIR, CLASS_LIMIT
   (and the other data settings the datamodule reads), OUTPUT_ROOT,
   ENCODER_PATHS (display name -> encoder file, relative to OUTPUT_ROOT),
-  LATENT_DIM, BATCH_SIZE, RETRIEVAL_NUM_QUERIES, RETRIEVAL_NUM_NEIGHBORS,
-  RETRIEVAL_SEED, KNN_TEMPERATURE, KNN_CHUNK_SIZE. USE_TEST_SPLIT must be
-  true (the queries are test images); otherwise it raises ValueError.
+  ENCODER (the encoder every file of ENCODER_PATHS is loaded into: "small"
+  in the first version, "resnet18_a" in the second), LATENT_DIM, BATCH_SIZE,
+  FEATURE_BATCH_SIZE (images per batch of the feature extraction),
+  RETRIEVAL_NUM_QUERIES, RETRIEVAL_NUM_NEIGHBORS, RETRIEVAL_SEED,
+  KNN_TEMPERATURE, KNN_CHUNK_SIZE. USE_TEST_SPLIT must be true (the queries
+  are test images); otherwise it raises ValueError.
 - device: where features and similarities are computed (EVAL_DEVICE).
 Files read: the encoder files, the dataset caches, the label arrays and the
 split file.
@@ -41,9 +51,10 @@ Section 1 imports. Section 2 is the function:
     check that the labels agree; a mismatch raises RuntimeError.
  2. Draw RETRIEVAL_NUM_QUERIES distinct test positions with
     numpy.random.default_rng(RETRIEVAL_SEED), sorted.
- 3. For each encoder: load it, extract h for the pool and the queries, run
-    knn_evaluate with k = RETRIEVAL_NUM_NEIGHBORS, and store the neighbours'
-    cache rows, labels and cosine similarities.
+ 3. For each encoder: build the encoder named by ENCODER, load its file,
+    extract h for the pool and the queries in batches of FEATURE_BATCH_SIZE,
+    run knn_evaluate with k = RETRIEVAL_NUM_NEIGHBORS, and store the
+    neighbours' cache rows, labels and cosine similarities.
 
 WHY IT IS DONE THIS WAY
 - The neighbour search is the k-NN search itself, so the grid shows exactly
@@ -59,3 +70,6 @@ Through train.py, from inside midterm/:
 (needs the toy DAE, plain-AE and supervised encoders in smoke_outputs/encoders/).
 The last line printed is
 "Results written to smoke_outputs/results/retrieval/retrieval_tiny.json".
+The second version's toy config is
+configs/smoke/v2/r18/test_retrieval/r18_test_retrieval.yaml; it writes
+smoke_outputs/results/v2_test_retrieval/r18_test_retrieval.json.

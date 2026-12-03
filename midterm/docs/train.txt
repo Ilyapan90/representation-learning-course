@@ -4,7 +4,12 @@ PURPOSE
 train.py is the only launcher of Part A. One call runs one config file:
     python train.py --config configs/<group>/<run>.yaml
 and writes one results file, <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>.json.
-The last line it prints is "Results written to <path>".
+The last line it prints is "Results written to <path>". The second version's
+settings (ENCODER, the optimiser and schedule, BN_RECALIBRATE, the clean
+training pass TRAIN_EVAL_IMAGES, KEEP_WEIGHTS, LR_AUTO_EXTEND,
+EARLY_STOPPING_PATIENCE None, several learning rates in pretraining,
+CACHE_FEATURES, RESUME, INTERRUPT_AFTER_EPOCH, REQUIRE_FREEZE_FILE and the
+mode test_classifier) all default to the first version's behaviour.
 
 WHERE IT FITS
 Every experiment starts here, by hand or through run_queue.py, which starts
@@ -13,60 +18,151 @@ on the course's lec6/train.py: the same order of seed, logger, datamodule,
 model, callbacks and Trainer.
 It depends on config.py (through helpers/load_config.py), datamodule.py,
 callbacks.py, model.py (through helpers/build_model.py), the helpers
-build_encoder and save_results, torch, numpy and pytorch_lightning. The modes
-knn, layer_check, retrieval and robustness import their helper
-(helpers/run_knn_evaluation.py, run_layer_check.py, run_retrieval.py and
-run_robustness.py) inside their branch.
+build_encoder, save_results, next_learning_rate, recalibrate_batchnorm,
+cache_probe_features and encoder_for_evaluation, torch, numpy and
+pytorch_lightning. The modes knn, layer_check, retrieval, robustness and
+test_classifier import their helper (helpers/run_knn_evaluation.py,
+run_layer_check.py, run_retrieval.py, run_robustness.py and
+run_test_classifier.py) inside their branch.
 
 INPUTS
 --config: the path of the run's YAML file. Through it: the image caches in
-dataset/, the split files in splits/, and the encoder or classifier files the
-config names (relative to OUTPUT_ROOT).
+dataset/, the split files in splits/, the encoder or classifier files the
+config names (relative to OUTPUT_ROOT), and, when REQUIRE_FREEZE_FILE is set,
+that freeze file (relative to midterm/, for example
+v2_decisions/r18_freeze.json). With RESUME it also reads
+<OUTPUT_ROOT>/checkpoints/<RUN_NAME>/resume/resume.ckpt and settings.json
+when they exist.
 
 OUTPUTS
 Always: the results file. By mode:
-- pretrain: TensorBoard logs in <OUTPUT_ROOT>/tb_logs/<GROUP>/<RUN_NAME>/, and
-  with SAVE_ENCODER the best-validation-k-NN encoder as
-  <OUTPUT_ROOT>/encoders/<RUN_NAME>.pt;
-- random_init: <OUTPUT_ROOT>/encoders/random_init.pt;
+- pretrain: TensorBoard logs in <OUTPUT_ROOT>/tb_logs/<GROUP>/<RUN_NAME>/
+  (with several learning rates one version per rate, <RUN_NAME>/lr_<value>),
+  and with SAVE_ENCODER the best-validation-k-NN encoder as
+  <OUTPUT_ROOT>/encoders/<RUN_NAME>.pt (with BN_RECALIBRATE: re-estimated
+  statistics, and the statistics as trained in <RUN_NAME>_rawbn.pt);
+- random_init: <OUTPUT_ROOT>/<SAVE_ENCODER_AS> when set, otherwise
+  <OUTPUT_ROOT>/encoders/random_init.pt (with BN_RECALIBRATE and an encoder
+  with batch-norm: re-estimated statistics, and the untrained ones in the
+  _rawbn file beside it);
 - linear_probe, finetune: TensorBoard logs per learning rate, checkpoints in
   <OUTPUT_ROOT>/checkpoints/<RUN_NAME>/lr_<value>/best.ckpt, the classifier in
   <OUTPUT_ROOT>/classifiers/<RUN_NAME>.pt, the encoder alone under
-  SAVE_ENCODER_AS if set, and with the test split
-  <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>_test_top5.npy;
-- knn, layer_check, retrieval, robustness: whatever their helper writes.
+  SAVE_ENCODER_AS if set (with BN_RECALIBRATE: statistics re-estimated on the
+  re-estimation subset of the run's dataset under that name, and the ones as
+  trained in the _rawbn file beside it), and with the test split
+  <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>_test_top5.npy; with KEEP_WEIGHTS
+  false the checkpoints live in a temporary folder that the run removes, and
+  no classifier or encoder file is written;
+- knn, layer_check, retrieval, robustness, test_classifier: whatever their
+  helper writes.
+- With RESUME (pretrain, linear_probe, finetune): the folder
+  <OUTPUT_ROOT>/checkpoints/<RUN_NAME>/resume/ with settings.json and
+  resume.ckpt, rewritten after every epoch; once the results file is written,
+  resume.ckpt is renamed to resume_done.ckpt.
+- With INTERRUPT_AFTER_EPOCH (toy runs only): the run ends after that epoch
+  with exit code 75 and the line "INTERRUPT after epoch <n> ...", unless it
+  was resumed.
 Every path stored in the results file is relative to midterm/ and includes
 the output root, so it can be opened as written.
+Every summary also holds mps_driver_memory_mib: the memory Apple's GPU driver
+holds at the end of the run, in MiB (None off that GPU).
+Further summary fields of the second version:
+- pretrain with several rates: per_learning_rate (per rate: learning_rate;
+  val_knn_top1 (None if the rate diverged), val_loss, val_clean_mse,
+  val_knn_top1_rawbn and train_eval_clean_mse of the final epoch;
+  best_val_knn_top1 (the best validation k-NN over the epochs, None if the
+  rate diverged), best_epoch, and best_val_clean_mse and
+  best_train_eval_clean_mse from the history row of best_epoch;
+  epochs_run, seconds, diverged),
+  selected_learning_rate, tried_learning_rates, lr_interior; the history rows
+  get a learning_rate column.
+- finetune with SAVE_ENCODER_AS and BN_RECALIBRATE: encoder_rawbn_path.
+- any run with RESUME: resumed_from_epoch (the last epoch of the restored
+  history, or None when the run started fresh).
 
 HOW IT WORKS, STEP BY STEP
  1. Imports, and the course's torch.set_float32_matmul_precision("medium").
- 2. run(cfg, learning_rate), one training run:
+ 2. run(cfg, learning_rate, checkpoint_root=None, feature_cache=None), one
+    training run:
     seed (pl.seed_everything) -> TensorBoardLogger -> ImageDataModule
-    (prepare_data, setup) -> build_model -> the config as a TensorBoard text
-    entry -> callbacks -> pl.Trainer -> trainer.fit. It returns a dictionary
+    (prepare_data, setup, and use_feature_cache when a cache is given) ->
+    build_model -> the config as a TensorBoard text entry -> callbacks ->
+    the resume step -> pl.Trainer -> trainer.fit. It returns a dictionary
     with the learning rate, the per-epoch history, the best validation value
     and its epoch, the number of epochs run, the best weights' path, the
-    TensorBoard folder and the training time.
- 3. Read --config with load_config and resolve EVAL_DEVICE ("auto" -> cuda,
-    else mps, else cpu).
- 4. pretrain: exactly one learning rate; one run; the summary holds the
-    values of the final epoch, the best validation-k-NN epoch with its
-    values, the encoder's path and the seconds per epoch.
- 5. linear_probe, finetune: one run per learning rate, each reseeded, so
-    every learning rate starts from the same head and the same data order.
-    In each run a ModelCheckpoint keeps the weights of the best hold-out
-    top-1 (it saves only on a strict improvement, so ties keep the earliest
-    epoch); the best epoch is the first history row with the highest val_top1,
-    the same epoch. Early stopping ends a run after EARLY_STOPPING_PATIENCE
-    validations without improvement. Then keep the learning rate with the best
-    hold-out top-1 (tie: the smaller learning rate); load its best checkpoint
-    into a fresh model; validate; test once if USE_TEST_SPLIT; save the
-    classifier, the encoder alone if SAVE_ENCODER_AS, and the top-5 test
-    predictions. The history in the results file holds the rows of every
-    learning rate, each with a learning_rate column.
- 6. random_init: seed, build_encoder, save it untrained.
- 7. knn, layer_check, retrieval, robustness: call the helper of that name.
- 8. save_results, then print where the file went.
+    TensorBoard folder, the training time, whether the run diverged (a loss
+    that is not a finite number), the number of clean training images and
+    resumed_from_epoch.
+    The resume step (RESUME): if resume.ckpt exists, the run's settings
+    (all but INTERRUPT_AFTER_EPOCH, after a trip through JSON) are compared
+    with settings.json; equal -> fit continues from resume.ckpt
+    (ckpt_path, weights_only=False); different -> ValueError naming both
+    files, nothing changed. Without resume.ckpt, settings.json is written
+    (under a temporary name, then renamed). A second ModelCheckpoint
+    (monitor None, every epoch, at the end of the training epoch, full state,
+    filename "resume", no version counter) rewrites resume.ckpt. Lightning
+    puts checkpoint callbacks last, so the epoch's history row is inside the
+    checkpoint of that epoch. INTERRUPT_AFTER_EPOCH adds InterruptCallback.
+    Checkpointing is on for classifiers, and for pretraining only with
+    RESUME.
+ 3. Read --config with load_config. If REQUIRE_FREEZE_FILE is set and the
+    file does not exist: stop with "Stopped: this run needs the freeze file
+    <path>, which does not exist. Nothing was run." (exit status 1), before
+    anything is loaded or written; this holds in every mode. Resolve
+    EVAL_DEVICE ("auto" -> cuda, else mps, else cpu). A pretrain,
+    linear_probe or finetune run with RESUME must have exactly one learning
+    rate, LR_AUTO_EXTEND off and, for a classifier, KEEP_WEIGHTS on;
+    otherwise ValueError.
+ 4. pretrain:
+    a. With one rate and no LR_AUTO_EXTEND: one run, exactly as in the first
+       version.
+    b. With several rates or LR_AUTO_EXTEND: SAVE_ENCODER and RESUME must be
+       off and KNN_EVERY_N_EPOCHS must divide NUM_EPOCHS. Every rate is run
+       from the same seed; with LR_AUTO_EXTEND, next_learning_rate adds rates
+       beyond an edge until it returns None. Each rate is scored by its
+       best validation k-NN over all its epochs (best_value, None if it
+       diverged); next_learning_rate and the selection both read these
+       scores. The highest wins, ties go to the smaller rate.
+    c. The summary holds the selected run's values of the final epoch, the
+       best validation-k-NN epoch with its values, the encoder's path, the
+       seconds per epoch (for a resumed run: seconds divided by the epochs
+       trained in this process, epochs_run - resumed_from_epoch), the clean
+       pass numbers, with BN_RECALIBRATE val_knn_top1_rawbn and
+       encoder_rawbn_path, and the new fields listed under OUTPUTS.
+ 5. linear_probe, finetune:
+    a. CACHE_FEATURES (linear probe only, ValueError otherwise): a datamodule
+       is set up once, cache_probe_features computes h of the training and
+       hold-out images with the frozen encoder, and the cache is handed to
+       every run and to the final validation.
+    b. One run per learning rate, each reseeded, so every learning rate
+       starts from the same head and the same data order. In each run a
+       ModelCheckpoint keeps the weights of the best hold-out top-1 (strict
+       improvement only, so ties keep the earliest epoch). Early stopping
+       ends a run after EARLY_STOPPING_PATIENCE validations without
+       improvement (unless the patience is None). With LR_AUTO_EXTEND,
+       next_learning_rate adds rates until it returns None. A rate that
+       diverged cannot be kept. Keep the learning rate with the best hold-out
+       top-1 (tie: the smaller learning rate).
+    c. Load its best checkpoint into a fresh model; validate (one dictionary
+       per loader with the clean pass, merged); test once if USE_TEST_SPLIT.
+    d. With KEEP_WEIGHTS save the classifier and, if SAVE_ENCODER_AS, the
+       encoder alone: with BN_RECALIBRATE the as-trained state goes to
+       <name>_rawbn.pt and the main file holds a copy re-estimated by
+       encoder_for_evaluation on the re-estimation subset. Without
+       KEEP_WEIGHTS remove the temporary checkpoints. Save the top-5 test
+       predictions.
+    e. The history holds the rows of every learning rate, each with a
+       learning_rate column; the summary has the first version's fields plus
+       encoder_rawbn_path and resumed_from_epoch when they apply.
+ 6. random_init: seed, build_encoder(LATENT_DIM, ENCODER), save it
+    untrained; with BN_RECALIBRATE load the dataset, keep the untrained
+    statistics in the _rawbn file and save the re-estimated encoder under the
+    main name (an encoder without batch-norm gets one file only).
+ 7. knn, layer_check, retrieval, robustness, test_classifier: call the helper
+    of that name.
+ 8. Add mps_driver_memory_mib to the summary, save_results, print where the
+    file went; then, with RESUME, rename resume.ckpt to resume_done.ckpt.
 
 WHY IT IS DONE THIS WAY
 - One config file per run, one results file per run: "every run launched by
@@ -77,8 +173,8 @@ WHY IT IS DONE THIS WAY
   starting point.
 - Two deliberate differences from the course's train.py:
   1. No early stopping during pretraining. The course stops on val_loss; here
-     every tuning trial must train equally long (10 epochs), or trials would
-     be compared after different amounts of training.
+     every tuning trial must train equally long, or trials would be compared
+     after different amounts of training.
   2. No test stage in pretrain mode. The course runs trainer.test after every
      run; here the test split is for final numbers only, and the datamodule
      keeps it locked unless a config sets USE_TEST_SPLIT.
@@ -90,6 +186,28 @@ WHY IT IS DONE THIS WAY
   nothing).
 - The helpers of later modes are imported inside their branch, so a
   missing or unfinished later file cannot break pretraining.
+- Second version: tuning runs keep no weights (KEEP_WEIGHTS false), which
+  saves disk space; a grid that extends itself at an edge makes the chosen
+  learning rate interior when possible (check T1 of the training standard);
+  under a cosine schedule a run cut short never reaches its low learning
+  rates, so the second version keeps the best epoch of a complete schedule
+  (EARLY_STOPPING_PATIENCE None) instead of stopping early.
+- The pretraining bracket (check T1) needs a learning-rate grid in
+  pretraining. Those runs keep no encoder, so no choice between saved files
+  is needed. Tuning runs measure k-NN every epoch and compare rates at
+  their best epoch, the same way final runs keep their best epoch
+  (amendment 12); the final epoch's values stay in per_learning_rate.
+- The freeze lock is checked before anything else, so a test config can
+  never read the test split before every choice is frozen (plan 5.10).
+- Resume (plan 9.3): a long run loses at most one epoch when it is
+  interrupted. The settings check makes sure a resume file is never
+  continued under other settings. The rename after the results file means a
+  finished run is never taken for an interrupted one; a crash between the
+  two steps still leaves a results file, so the queue skips the run.
+- A probe's frozen encoder gives the same h in every epoch, so the cached
+  features change nothing but the time.
+- Every saved frozen encoder holds statistics of clean images (plan 5.7);
+  the classifier file keeps the statistics as trained.
 
 HOW TO RUN OR CALL IT
 From inside midterm/:

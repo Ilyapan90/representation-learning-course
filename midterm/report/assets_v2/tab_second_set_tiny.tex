@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{k-NN} & \multicolumn{2}{c}{Linear probe} & \multicolumn{2}{c}{Fine-tune 1\%} & \multicolumn{2}{c}{Fine-tune 10\%} & \multicolumn{2}{c}{Fine-tune 100\%} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+Encoder & top-1 & top-5 & top-1 & top-5 & top-1 & top-5 & top-1 & top-5 & top-1 & top-5 \\
+\midrule
+Untrained & 3.61 & 10.09 & 5.33 & 15.38 & -- & -- & -- & -- & -- & -- \\
+Plain AE & 6.92 & 17.80 & 6.69 & 19.34 & 2.88 & 10.52 & 12.07 & 30.62 & 26.54 & 52.21 \\
+DAE (ours) & 7.54 & 18.81 & 7.19 & 19.58 & 2.80 & 10.05 & 12.70 & 31.43 & 24.29 & 49.59 \\
+Supervised & 26.75 & 49.41 & 29.71 & 54.53 & 3.46 & 11.39 & 12.82 & 32.17 & 28.71 & 54.32 \\
+\bottomrule
+\end{tabular}

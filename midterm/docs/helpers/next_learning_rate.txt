@@ -1,0 +1,49 @@
+helpers/next_learning_rate.py
+
+PURPOSE
+next_learning_rate(original_rates, tried_rates, tried_values, max_extensions)
+returns the next learning rate to try when the best one so far lies at an
+edge of the grid, or None when no rate should be added.
+
+WHERE IT FITS
+train.py calls it in the classifier modes when LR_AUTO_EXTEND is on, after the
+listed learning rates have run, and again after every added rate. It uses no
+other file.
+
+INPUTS
+original_rates: the grid of the config (LEARNING_RATES).
+tried_rates:    every rate run so far, in order.
+tried_values:   the best hold-out value of each tried rate; None for a rate
+                that diverged.
+max_extensions: how many rates may be added on each side (LR_MAX_EXTENSIONS).
+
+OUTPUTS
+A float rounded to 6 significant digits, or None.
+
+HOW IT WORKS, STEP BY STEP
+Section 1:
+1. A grid of one rate has no ratio: None.
+2. The ratio is the second smallest original rate divided by the smallest.
+3. The best tried rate has the highest value; None counts as worst; ties go
+   to the smaller rate.
+4. If it is the largest rate tried and fewer than max_extensions rates above
+   the grid were tried, it returns best x ratio; if it is the smallest rate
+   tried and fewer than max_extensions below the grid were tried, best /
+   ratio; otherwise None.
+
+WHY IT IS DONE THIS WAY
+- Check T1 of the training standard (plan section 5.4): the chosen rate must
+  lie strictly inside the rates tried. When it is at an edge, a better rate
+  may lie beyond.
+- The grid's own ratio keeps the extended grid evenly spaced on a log scale;
+  the limit per side keeps the cost bounded.
+- A diverged rate can never be the best.
+- Rounding keeps the rates readable in file and folder names.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.next_learning_rate import next_learning_rate
+    g = [0.0125, 0.05, 0.2]
+    print(next_learning_rate(g, g, [10.0, 20.0, 30.0], 2), next_learning_rate(g, g, [10.0, 30.0, 20.0], 2))
+prints
+    0.8 None

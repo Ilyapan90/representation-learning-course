@@ -2,12 +2,13 @@
 
 # =============================================================================
 # SECTION 1: Imports
-# What: torch, its functional module (for pooling) and the preprocessing helper.
-# Why:  features are computed from images prepared exactly as in training.
+# What: torch, the preprocessing helper and the layer helper.
+# Why:  features are computed from images prepared exactly as in training;
+#       what a layer name means is decided in one place, encoder_layer_output.
 # =============================================================================
 import torch
-import torch.nn.functional as F
 
+from helpers.encoder_layer_output import encoder_layer_output
 from helpers.preprocess_images import preprocess_images
 
 
@@ -15,16 +16,15 @@ from helpers.preprocess_images import preprocess_images
 # SECTION 2: Features of one layer, for all images
 # What: runs the images through the encoder in batches, with no gradients and
 #       the encoder in eval mode, and returns the chosen layer's features as
-#       one CPU tensor [N, D]. Layers:
-#       "conv1_pool4"  first conv block, average-pooled to 4x4   (512 numbers)
-#       "conv2_pool4"  second conv block, average-pooled to 4x4  (1,024 numbers)
-#       "conv2_gap"    second conv block, global average pool    (64 numbers)
-#       "latent"       the encoder's output h                    (64 numbers)
-# Why:  k-NN, the linear probe's scaling and the layer check all need features
-#       of thousands of images. Batches keep memory small: only one batch is
-#       ever held as floats. The earlier layers are slices of the encoder's
-#       nn.Sequential (encoder[:2] and encoder[:4]), so they need no new code.
-#       The features are returned raw; whoever uses them normalises them.
+#       one CPU tensor [N, D]. The layer names are those of
+#       encoder_layer_output: for the small encoders "conv1_pool4",
+#       "conv2_pool4", "conv2_gap" and "latent"; for ResNet-18 "stage1_gap",
+#       "stage2_gap", "stage3_gap", "stage4_pool2" and "latent".
+# Why:  k-NN, the linear probe's scaling and cache, and the layer check all
+#       need features of thousands of images. Batches keep memory small: only
+#       one batch is ever held as floats. For "small" the layers are the first
+#       version's slices of the encoder, so its numbers are unchanged. The
+#       features are returned raw; whoever uses them normalises them.
 # =============================================================================
 def extract_features(encoder, images_uint8, mean, std, device, layer="latent", batch_size=1024) -> torch.Tensor:
     # --- Step 1: remember the encoder's state, then prepare it ----------------
@@ -37,25 +37,15 @@ def extract_features(encoder, images_uint8, mean, std, device, layer="latent", b
     encoder.to(device)
 
     # --- Step 2: one batch at a time --------------------------------------------
-    # What: preprocess a batch on the device, run the needed part of the
-    #       encoder, pool if asked, flatten, and move the result to the CPU.
-    # Why:  pooling keeps the earlier layers' features small enough for a
-    #       k-NN bank of 90,000 images.
+    # What: preprocess a batch on the device, take the named layer's
+    #       flattened output (encoder_layer_output), and move it to the CPU.
+    # Why:  the layer helper pools the earlier layers, which keeps their
+    #       features small enough for a k-NN bank of 90,000 images.
     features = []
     with torch.no_grad():
         for start in range(0, len(images_uint8), batch_size):
             x = preprocess_images(images_uint8[start : start + batch_size].to(device), mean, std)
-            if layer == "latent":
-                out = encoder(x)
-            elif layer == "conv1_pool4":
-                out = F.adaptive_avg_pool2d(encoder[:2](x), 4).flatten(1)
-            elif layer == "conv2_pool4":
-                out = F.adaptive_avg_pool2d(encoder[:4](x), 4).flatten(1)
-            elif layer == "conv2_gap":
-                out = F.adaptive_avg_pool2d(encoder[:4](x), 1).flatten(1)
-            else:
-                raise ValueError(f"unknown layer {layer!r}")
-            features.append(out.float().cpu())
+            features.append(encoder_layer_output(encoder, x, layer).float().cpu())
 
     # --- Step 3: restore the encoder and join the batches -----------------------
     # What: back to its original device and mode; one tensor for all images.

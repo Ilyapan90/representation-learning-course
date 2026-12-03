@@ -1,0 +1,2 @@
+===== 2026-12-03 03:06:36 start: train.py --config configs/v2/r18/test_robustness/r18_test_robust_random.yaml
+Results written to results/v2_test_robustness/r18_test_robust_random.json

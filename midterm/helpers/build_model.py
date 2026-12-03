@@ -18,15 +18,30 @@ from model import DenoisingAutoEncoder, EncoderClassifier
 #       "linear_probe" and "finetune": an EncoderClassifier that loads
 #       ENCODER_PATH (relative to OUTPUT_ROOT); frozen for the probe. For the
 #       probe, the fixed mean and standard deviation of h over the training
-#       images are computed once here (on EVAL_DEVICE) and set on the model.
+#       images are set on the model: taken from the datamodule's feature
+#       cache when it has one (CACHE_FEATURES), otherwise computed here (on
+#       EVAL_DEVICE, in batches of FEATURE_BATCH_SIZE). Both kinds of model get the
+#       run's ENCODER and its optimiser settings (OPTIMIZER, WEIGHT_DECAY,
+#       MOMENTUM, LR_SCHEDULE, WARMUP_FRACTION), whose defaults are the first
+#       version's.
 # Why:  train.py and the checks build models the same way. Each model builds
 #       its encoder first and nothing here draws random numbers before that,
 #       so under the run's seed the starting weights are always the same. The
 #       statistics are handed over as plain lists so they can be stored with
-#       the model's hyperparameters.
+#       the model's hyperparameters. The cache holds the same statistics,
+#       computed by cache_probe_features from the same features, so a cached
+#       probe is scaled exactly as an uncached one.
 # =============================================================================
 def build_model(cfg, learning_rate, datamodule):
     mode = cfg["MODE"]
+    v2_settings = {
+        "encoder_name": cfg["ENCODER"],
+        "optimizer": cfg["OPTIMIZER"],
+        "weight_decay": cfg["WEIGHT_DECAY"],
+        "momentum": cfg["MOMENTUM"],
+        "lr_schedule": cfg["LR_SCHEDULE"],
+        "warmup_fraction": cfg["WARMUP_FRACTION"],
+    }
     if mode == "pretrain":
         return DenoisingAutoEncoder(
             learning_rate=learning_rate,
@@ -38,6 +53,7 @@ def build_model(cfg, learning_rate, datamodule):
             channel_std=datamodule.std.tolist(),
             val_corruption_seed=cfg["VAL_CORRUPTION_SEED"],
             image_log_every_n_epochs=cfg["IMAGE_LOG_EVERY_N_EPOCHS"],
+            **v2_settings,
         )
 
     if mode in ("linear_probe", "finetune"):
@@ -48,10 +64,13 @@ def build_model(cfg, learning_rate, datamodule):
             latent_dim=cfg["LATENT_DIM"],
             encoder_path=encoder_path,
             freeze_encoder=(mode == "linear_probe"),
+            **v2_settings,
         )
-        if mode == "linear_probe":
+        if mode == "linear_probe" and datamodule.feature_cache is not None:
+            model.set_feature_scaling(datamodule.feature_cache["mean"], datamodule.feature_cache["std"])
+        elif mode == "linear_probe":
             features = extract_features(model.encoder, datamodule.train_images, datamodule.mean,
-                                        datamodule.std, cfg["EVAL_DEVICE"])
+                                        datamodule.std, cfg["EVAL_DEVICE"], batch_size=cfg["FEATURE_BATCH_SIZE"])
             # A dimension that never changes would divide by zero; 1e-6 keeps it finite.
             model.set_feature_scaling(features.mean(dim=0), features.std(dim=0).clamp_min(1e-6))
         return model

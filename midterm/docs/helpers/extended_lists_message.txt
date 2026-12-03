@@ -1,0 +1,65 @@
+helpers/extended_lists_message.py
+
+PURPOSE
+extended_lists_message(recipe) checks the four settings that switch on
+built parts beyond the core run (the extended items X4 and X5, the DAE's
+second doubling of amendment 18, and the evidence runs of amendment 19),
+and returns the message to stop with when one of them holds a value whose
+code was not built.
+
+WHERE IT FITS
+The user chose X4a (a second seed of the AE and the DAE) and X5a (the
+learning rate of the scratch 100% Tiny-ImageNet cell at half length) at
+Gate B; X4b and X5b were not chosen and were not built. On 1/12 the user
+decided that the DAE is trained once more at twice the double's length
+(V2_PRETRAIN_SECOND_DOUBLE ["dae"]); that was approved for the DAE alone.
+On 2/12 the user approved three hold-out-only runs from scratch with the
+strong augmentation (V2_EVIDENCE ["sup_strong"], amendment 19).
+Every script that acts on the four settings calls this function before it
+writes anything: make_configs_v2.py (stages ft_half_lr, ft_full, ft_double,
+second_seed, pretrain_double2, evidence), decide_v2.py (decisions
+ft_half_lr, ft_t3, ft_models, standard, freeze, budget, pretrain_models),
+run_chain.py (chains finals, second_seed and evidence) and
+make_tables_v2.py.
+A message is printed and the script ends with exit code 1. It uses no other
+file.
+
+INPUTS
+recipe: a dictionary of settings that holds V2_SECOND_SEED,
+        V2_HALF_LENGTH_LR, V2_PRETRAIN_SECOND_DOUBLE and V2_EVIDENCE (the
+        recipe of a script: every upper-case name of config.py, with the
+        toy overrides for --smoke).
+
+OUTPUTS
+None when all four values are allowed:
+    V2_SECOND_SEED             [] or ["ae_dae"]
+    V2_HALF_LENGTH_LR          [] or ["sup"]
+    V2_PRETRAIN_SECOND_DOUBLE  [] or ["dae"]
+    V2_EVIDENCE                [] or ["sup_strong"]
+otherwise the text
+    Stopped: <name> is <value>; allowed values are <list>. Nothing was written.
+for the first setting (in the order above) whose value is not allowed.
+
+HOW IT WORKS, STEP BY STEP
+Section 1: the allowed values are kept in one dictionary, ALLOWED_VALUES;
+the function compares each setting with its list of allowed values and
+builds the message for the first one that is not among them.
+
+WHY IT IS DONE THIS WAY
+- A value such as ["sup"] in V2_SECOND_SEED would otherwise be read by no
+  code at all: the run would silently not happen. Stopping says so at once.
+- For V2_PRETRAIN_SECOND_DOUBLE the check also keeps the code's membership
+  tests safe: in the string "dae", "ae" in ... would be true, so a plain
+  string would double the AE as well; it is stopped here.
+- The evidence runs were built for "sup_strong" alone (the from-scratch
+  model with the strong augmentation); any other value stops.
+- One place holds the allowed values, so the four scripts can never disagree
+  on them, and building X4b or X5b later means changing this one list.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.extended_lists_message import extended_lists_message
+    print(extended_lists_message({"V2_SECOND_SEED": ["sup"], "V2_HALF_LENGTH_LR": [],
+                                  "V2_PRETRAIN_SECOND_DOUBLE": [], "V2_EVIDENCE": []}))
+prints
+    Stopped: V2_SECOND_SEED is ['sup']; allowed values are [[], ['ae_dae']]. Nothing was written.

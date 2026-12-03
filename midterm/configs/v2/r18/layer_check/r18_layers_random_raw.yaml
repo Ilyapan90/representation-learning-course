@@ -1,0 +1,12 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: r18_layers_random_raw
+GROUP: v2_layer_check
+MODE: layer_check
+ENCODER: resnet18_a
+LATENT_DIM: 512
+FEATURE_BATCH_SIZE: 512
+EVAL_BATCH_SIZE: 512
+BN_RECALIBRATE: true
+DATASET: tiny_imagenet
+ENCODER_PATH: encoders/r18_random_init_rawbn.pt
+LAYER_CANDIDATES: [stage1_gap, stage2_gap, stage3_gap, stage4_pool2, latent]

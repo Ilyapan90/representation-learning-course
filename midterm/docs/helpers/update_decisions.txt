@@ -1,0 +1,45 @@
+helpers/update_decisions.py
+
+PURPOSE
+update_decisions(path, key, value, replace=False) stores one decision under
+its key in a JSON decision file, and refuses to change a key that already
+holds a different value.
+
+WHERE IT FITS
+decide_v2.py stores every decision with it: the pilot decisions in
+v2_decisions/pilots.json and a set's decisions in v2_decisions/<set>.json,
+beside results/ (in smoke_outputs/v2_decisions/ for toy runs). The freeze
+file is not written through it.
+make_configs_v2.py reads those files. It uses only the standard library.
+
+INPUTS
+path:    the decision file (created when missing).
+key:     the decision's name, for example "variant_rule".
+value:   anything JSON can hold.
+replace: True only for toy decisions, which may be redone.
+
+OUTPUTS
+The file, rewritten with the key stored. A ValueError when the key holds a
+different value and replace is False; the file is then left as it was.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports json and os. Section 2:
+1. Reads the file, or starts from an empty dictionary.
+2. Puts the value through JSON once, so it is compared in its stored form.
+3. Refuses a different value under an existing key unless replace.
+4. Writes the whole file to <path>.tmp and renames it over the old file.
+
+WHY IT IS DONE THIS WAY
+- Later stages build on a stored decision; changing it behind their back
+  would make their configs disagree with it.
+- Storing the same value again is accepted, so a chain that stopped can be
+  started again with the same command.
+- The rename means a crash never leaves half a file.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.update_decisions import update_decisions
+    update_decisions("/tmp/d.json", "a", {"x": 1})
+    update_decisions("/tmp/d.json", "a", {"x": 2})
+The second call raises
+    ValueError: /tmp/d.json: the key 'a' already holds a different value; it is not replaced

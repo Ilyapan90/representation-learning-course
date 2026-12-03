@@ -1,0 +1,54 @@
+helpers/cache_probe_features.py
+
+PURPOSE
+cache_probe_features(cfg, datamodule, device) computes h once for every
+training image and every hold-out image of a linear-probe run, so that the
+probe trains on these cached features instead of running the frozen
+encoder in every epoch.
+
+WHERE IT FITS
+train.py (second version, linear_probe mode with CACHE_FEATURES: true) calls
+it once, before the first learning rate. The same cache then serves every
+learning rate and the final validation: each run switches its datamodule to
+the cache with use_feature_cache, and helpers/build_model.py takes the
+probe's feature scaling from it. It depends on helpers/build_encoder.py and
+helpers/extract_features.py.
+
+INPUTS
+cfg:        the run's settings; it reads ENCODER, LATENT_DIM, ENCODER_PATH
+            (relative to OUTPUT_ROOT) and FEATURE_BATCH_SIZE.
+datamodule: an ImageDataModule that is already set up (classify task); its
+            train_images, val_images, mean and std are read, not changed.
+device:     where the features are computed ("mps", "cuda" or "cpu").
+
+OUTPUTS
+A dictionary of CPU tensors:
+  "train": [N_train, D] features of the training images, in their order;
+  "val":   [N_val, D] features of the hold-out images, in their order;
+  "mean":  [D] mean of the training features;
+  "std":   [D] standard deviation of the training features, at least 1e-6.
+
+HOW IT WORKS, STEP BY STEP
+Section 1: the imports.
+Section 2: builds the encoder of ENCODER, loads its weight file, then calls
+extract_features on the training images and on the hold-out images in
+batches of FEATURE_BATCH_SIZE (encoder in evaluation mode, no gradients),
+and computes the mean and the floored standard deviation of the training
+features.
+
+WHY IT IS DONE THIS WAY
+- A probe trains only its head, so h of an image never changes; computing it
+  once turns an epoch of about 14 seconds into under a second (plan section
+  5.9).
+- The features are made with the same helper and the same weights as the
+  probe's own forward pass would use, so a cached probe and an uncached one
+  agree (check V3.5); the mean and std are the first version's scaling,
+  computed on the same features.
+
+HOW TO RUN OR CALL IT
+From inside midterm/, with a set-up datamodule dm and its settings cfg:
+    from helpers.cache_probe_features import cache_probe_features
+    cache = cache_probe_features(cfg, dm, "cpu")
+    print(cache["train"].shape, cache["val"].shape)
+prints, for example for a 10-class toy probe on ResNet-18,
+    torch.Size([4500, 512]) torch.Size([500, 512])

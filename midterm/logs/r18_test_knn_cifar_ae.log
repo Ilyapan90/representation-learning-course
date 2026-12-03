@@ -1,0 +1,2 @@
+===== 2026-12-03 02:59:50 start: train.py --config configs/v2/r18/test_knn/r18_test_knn_cifar_ae.yaml
+Results written to results/v2_test_knn/r18_test_knn_cifar_ae.json

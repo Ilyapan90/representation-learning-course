@@ -20,9 +20,13 @@ from helpers.knn_evaluate import knn_evaluate
 
 # =============================================================================
 # SECTION 2: Hold-out and test k-NN for one encoder
-# What: loads the dataset (bank = the whole pool), loads the encoder named by
-#       ENCODER_PATH (relative to OUTPUT_ROOT), extracts h for the pool and
-#       the hold-out and runs k-NN with both votes. If USE_TEST_SPLIT is set,
+# What: loads the dataset (bank = the whole pool), builds the encoder of
+#       ENCODER and loads the file named by ENCODER_PATH (relative to
+#       OUTPUT_ROOT), extracts h for the pool and the hold-out (in batches of
+#       FEATURE_BATCH_SIZE) and runs k-NN with both votes. The file is used as
+#       it is: an encoder with batch-norm is measured with the statistics the
+#       file holds (re-estimated ones in <name>.pt, the ones as trained in
+#       <name>_rawbn.pt). If USE_TEST_SPLIT is set,
 #       it does the same for the test split and saves the five best classes
 #       of the headline vote for every test image as
 #       <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>_test_top5.npy.
@@ -40,16 +44,17 @@ def run_knn_evaluation(cfg, device) -> dict:
     dm = ImageDataModule(cfg, task="classify", batch_size=cfg["BATCH_SIZE"])
     dm.prepare_data()
     dm.setup("fit")
-    encoder = build_encoder(cfg["LATENT_DIM"])
+    encoder = build_encoder(cfg["LATENT_DIM"], cfg["ENCODER"])
     encoder_path = os.path.normpath(os.path.join(cfg["OUTPUT_ROOT"], cfg["ENCODER_PATH"]))
     encoder.load_state_dict(torch.load(encoder_path, map_location="cpu", weights_only=True))
 
     # --- Step 2: hold-out k-NN --------------------------------------------------
     # What: h of the pool (the bank) and of the hold-out, then both votes.
-    bank = extract_features(encoder, dm.bank_images, dm.mean, dm.std, device)
+    batch_size = cfg["FEATURE_BATCH_SIZE"]
+    bank = extract_features(encoder, dm.bank_images, dm.mean, dm.std, device, batch_size=batch_size)
     knn_settings = {"num_classes": dm.num_classes, "k": cfg["KNN_K"], "temperature": cfg["KNN_TEMPERATURE"],
                     "device": device, "chunk_size": cfg["KNN_CHUNK_SIZE"]}
-    queries = extract_features(encoder, dm.val_images, dm.mean, dm.std, device)
+    queries = extract_features(encoder, dm.val_images, dm.mean, dm.std, device, batch_size=batch_size)
     val = knn_evaluate(bank, dm.bank_labels, queries, dm.val_labels, **knn_settings)
     summary = {}
     for vote in ("cosine", "exp"):
@@ -66,7 +71,7 @@ def run_knn_evaluation(cfg, device) -> dict:
         summary[f"test_{vote}_top1"] = None
         summary[f"test_{vote}_top5"] = None
     if cfg["USE_TEST_SPLIT"]:
-        test_queries = extract_features(encoder, dm.test_images, dm.mean, dm.std, device)
+        test_queries = extract_features(encoder, dm.test_images, dm.mean, dm.std, device, batch_size=batch_size)
         test = knn_evaluate(bank, dm.bank_labels, test_queries, dm.test_labels, **knn_settings)
         for vote in ("cosine", "exp"):
             summary[f"test_{vote}_top1"] = float(test[f"{vote}_top1"])

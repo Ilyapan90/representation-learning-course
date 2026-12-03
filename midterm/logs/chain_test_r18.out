@@ -1,0 +1,55 @@
+[02:55:19] step 1/5: make_configs_v2.py test --set r18
+make_configs_v2.py test --set r18: 0 written, 44 unchanged
+[02:55:19] step 2/5: run_queue.py configs/v2/r18/test_classifier
+DONE r18_test_ft_cifar_ae_1 in 00:09
+DONE r18_test_ft_cifar_ae_10 in 00:09
+DONE r18_test_ft_cifar_ae_100 in 00:09
+DONE r18_test_ft_cifar_dae_1 in 00:08
+DONE r18_test_ft_cifar_dae_10 in 00:08
+DONE r18_test_ft_cifar_dae_100 in 00:09
+DONE r18_test_ft_cifar_scratch_1 in 00:08
+DONE r18_test_ft_cifar_scratch_10 in 00:08
+DONE r18_test_ft_cifar_scratch_100 in 00:08
+DONE r18_test_ft_tiny_ae_1 in 00:12
+DONE r18_test_ft_tiny_ae_10 in 00:10
+DONE r18_test_ft_tiny_ae_100 in 00:10
+DONE r18_test_ft_tiny_dae_1 in 00:10
+DONE r18_test_ft_tiny_dae_10 in 00:10
+DONE r18_test_ft_tiny_dae_100 in 00:10
+DONE r18_test_ft_tiny_scratch_1 in 00:10
+DONE r18_test_ft_tiny_scratch_10 in 00:10
+DONE r18_test_ft_tiny_scratch_100 in 00:10
+DONE r18_test_lp_cifar_ae in 00:09
+DONE r18_test_lp_cifar_dae in 00:08
+DONE r18_test_lp_cifar_random in 00:08
+DONE r18_test_lp_cifar_random_raw in 00:08
+DONE r18_test_lp_cifar_sup in 00:08
+DONE r18_test_lp_tiny_ae in 00:10
+DONE r18_test_lp_tiny_dae in 00:10
+DONE r18_test_lp_tiny_random in 00:10
+DONE r18_test_lp_tiny_random_raw in 00:10
+DONE r18_test_lp_tiny_sup in 00:09
+28 done, 0 skipped, 0 failed
+[02:59:50] step 3/5: run_queue.py configs/v2/r18/test_knn
+DONE r18_test_knn_cifar_ae in 00:18
+DONE r18_test_knn_cifar_dae in 00:17
+DONE r18_test_knn_cifar_random in 00:17
+DONE r18_test_knn_cifar_random_raw in 00:17
+DONE r18_test_knn_cifar_sup in 00:17
+DONE r18_test_knn_tiny_ae in 00:29
+DONE r18_test_knn_tiny_dae in 00:30
+DONE r18_test_knn_tiny_random in 00:30
+DONE r18_test_knn_tiny_random_raw in 00:30
+DONE r18_test_knn_tiny_sup in 00:30
+10 done, 0 skipped, 0 failed
+[03:03:51] step 4/5: run_queue.py configs/v2/r18/test_retrieval
+DONE r18_test_retrieval in 00:53
+1 done, 0 skipped, 0 failed
+[03:04:45] step 5/5: run_queue.py configs/v2/r18/test_robustness
+DONE r18_test_robust_ae in 00:55
+DONE r18_test_robust_dae in 00:55
+DONE r18_test_robust_random in 00:59
+DONE r18_test_robust_random_raw in 00:55
+DONE r18_test_robust_sup in 00:56
+5 done, 0 skipped, 0 failed
+CHAIN test OK

@@ -1,0 +1,114 @@
+run_chain.py
+
+PURPOSE
+Runs a fixed list of steps from one gate to the next, so that a long stretch
+of work (configs, queues, decisions) runs unattended and in the planned order.
+
+WHERE IT FITS
+It is the top of the second version's pipeline: each step calls
+make_configs_v2.py, run_queue.py or decide_v2.py with the same Python
+interpreter. Between two chains stands a gate where the orchestrator or the
+user reads the decisions (and, at Gate D, calls decide_v2.py freeze by hand).
+It reads config.py (V2_TRANSFER_PROCEDURE, V2_HALF_LENGTH_LR,
+V2_SECOND_SEED, V2_PRETRAIN_SECOND_DOUBLE, V2_EVIDENCE) and
+helpers/extended_lists_message.py.
+
+INPUTS
+    python run_chain.py <chain> [--set S] [--smoke]
+chain:   pilots, tuning, finals, test, second_seed or evidence.
+--set:   r18 or sm; needed by tuning, finals, test, second_seed and
+         evidence.
+--smoke: the toy chain: toy configs under configs/smoke/v2/, --smoke on every
+         make and decide step, --force on every queue.
+
+OUTPUTS
+One line per step, "[HH:MM:SS] step k/n: <command>", the steps' own output,
+and at the end "CHAIN <name> OK" (exit code 0), or
+"CHAIN <name> STOPPED at step <k>: <command>" (exit code 1) at the first step
+that fails. A queue step whose folder is missing or empty prints
+"skipped, no config file in <folder>". The chains finals, second_seed and
+evidence stop before their first step, with exit code 1, when
+V2_HALF_LENGTH_LR, V2_SECOND_SEED, V2_PRETRAIN_SECOND_DOUBLE or V2_EVIDENCE
+holds a value whose code was not built:
+"Stopped: <name> is <value>; allowed values are <list>. Nothing was written."
+
+THE STEPS OF EVERY CHAIN
+(make = make_configs_v2.py, queue = run_queue.py configs/v2/<folder>,
+decide = decide_v2.py; set steps carry --set S, cell steps --dataset D.)
+pilots: make pilots; queue pilot/init, pilot/untrained, pilot/timing,
+  pilot/bn; decide bn; make variant; queue pilot/variant; decide variant.
+tuning: decide variant_final; make search; queue S/search; decide search;
+  make bracket; queue S/bracket; decide pretrain_lr; make pretrain_alt;
+  queue S/pretrain_alt; decide pretrain_recipe; make pretrain.
+finals: make pretrain; queue S/random_init, S/pretrain; decide pretrain_t3;
+  make pretrain_double; queue S/pretrain_double; [make pretrain_double2;
+  queue S/pretrain_double2 - only when V2_PRETRAIN_SECOND_DOUBLE lists a
+  model (amendment 18)]; decide pretrain_models;
+  then for D = tiny, then cifar: make ft_tune; queue S/ft_tune_D; decide
+  ft_lr; [make ft_alt; queue S/ft_alt_D; decide ft_recipe; make ft_half;
+  queue S/ft_half_D; decide ft_aug - for tiny always, for cifar only when
+  V2_TRANSFER_PROCEDURE is "full"]; [make ft_half_lr; queue
+  S/ft_half_lr_tiny; decide ft_half_lr - for tiny only, and only when
+  V2_HALF_LENGTH_LR is ["sup"] (X5a)]; make ft_full; queue S/ft_D; decide
+  ft_t3; make ft_double; queue S/ft_double_D; make ft_short; queue
+  S/ft_short_D (the reruns of rule R3, amendment 19); decide ft_models;
+  then make probe_tune; queue S/probe_tune; decide probe_lr; make
+  probe_alt; queue S/probe_alt; decide probe_recipe; make probe_full; queue
+  S/probe; decide probe_t3; make probe_double; queue S/probe_double; decide
+  probe_models; make pretrain_gain; queue S/pretrain_gain; make frozen;
+  queue S/knn, S/layer_check, S/severity_pilot; decide standard.
+  With the settings of 2/12 (the second doubling listed, X5a on, the
+  reduced CIFAR-100 procedure) the finals chain has 59 steps on r18: 55
+  before amendment 19, plus the two ft_short steps of each dataset. With
+  V2_PRETRAIN_SECOND_DOUBLE [] it has two steps fewer.
+test: make test; queue S/test_classifier, S/test_knn, S/test_retrieval,
+  S/test_robustness.
+second_seed (X4a; launched after the finals chain, it feeds no decision):
+  make second_seed; queue S/second_seed_a; queue S/second_seed_b. With
+  V2_SECOND_SEED empty the make step writes nothing and both queues are
+  skipped.
+evidence (amendment 19; launched after the test chain, it feeds no
+  decision): make evidence; queue S/evidence. With V2_EVIDENCE empty the
+  make step writes nothing and the queue is skipped.
+
+HOW IT WORKS, STEP BY STEP
+1. Section 1 reads the arguments, stops when a set chain has no --set, reads
+   V2_TRANSFER_PROCEDURE and V2_HALF_LENGTH_LR (with the toy overrides for
+   --smoke), stops the chains finals, second_seed and evidence on a value
+   of V2_HALF_LENGTH_LR, V2_SECOND_SEED, V2_PRETRAIN_SECOND_DOUBLE or
+   V2_EVIDENCE that was not built
+   (extended_lists_message), and names the config root.
+2. Section 2 builds the chain's list of (kind, argument, extra arguments).
+3. Section 3 runs the steps one by one, skipping an empty queue folder, and
+   stops at the first non-zero exit code.
+4. Section 4 prints "CHAIN <name> OK".
+
+WHY IT IS DONE THIS WAY
+- The order is fixed in plan section 9.1 and cannot be changed by hand at
+  run time; one list in one place is what this file describes.
+- A later step needs the files of the earlier ones, so the chain stops at the
+  first failure instead of adding follow-up errors.
+- A stopped chain is started again with the same command: config stages
+  rewrite nothing unchanged, the queue skips finished runs, and a decision
+  stored with the same value is accepted.
+- "make pretrain" is both the last step of tuning (so Gate C can read the
+  final configs) and the first of finals (a no-op when nothing changed).
+- --force goes only to toy queues; a real queue never reruns a finished run.
+- An empty doubles folder (nothing doubled) is skipped, not an error.
+- With V2_HALF_LENGTH_LR and V2_SECOND_SEED empty the chains are exactly the
+  core chains: the three X5a steps are added only when "sup" is listed, and
+  the chain second_seed is a separate chain that nobody has to launch.
+  With V2_PRETRAIN_SECOND_DOUBLE empty the two steps of the second
+  doubling are left out too.
+- The two ft_short steps are always in the finals chain: with no rerun to
+  run, the make step writes nothing and the queue is skipped. They come
+  after the doubles, because rule R3 compares a cell that was not doubled
+  with its half-length run, and before ft_models, which reads the reruns.
+- The evidence runs are a separate chain that runs after the test read:
+  they are hold-out-only evidence and nothing decided reads them.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    python run_chain.py tuning --set r18
+prints the steps and ends with
+    CHAIN tuning OK

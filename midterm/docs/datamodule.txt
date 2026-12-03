@@ -5,25 +5,32 @@ datamodule.py holds ImageDataModule, the one PyTorch Lightning data module of
 the project. It serves Tiny-ImageNet or CIFAR-100 at 64x64 for every mode:
 images only for pretraining, (images, labels) for classifiers. It prepares
 the data on first use and keeps the test split locked unless a run's config
-unlocks it.
+unlocks it. The second version adds a validation batch size of its own, the
+strong augmentation, the re-estimation subset of the pool, the clean
+training pass (a second validation loader), and the feature cache of a
+linear probe (use_feature_cache).
 
 WHERE IT FITS
 train.py builds one ImageDataModule per run, calls prepare_data and setup,
 and hands it to the Lightning Trainer, as the course's train.py does with its
 MnistDataModule. The k-NN callback and the evaluation helpers read its
 attributes (bank_images, val_images, mean, std, ...) directly.
-It depends on the helpers prepare_dataset, make_splits, preprocess_images and
-random_crop_flip (all in helpers/), on numpy, torch and pytorch_lightning,
+It depends on the helpers prepare_dataset, make_splits, preprocess_images,
+random_crop_flip, random_resized_crop_flip and evenly_spaced_subset (all in
+helpers/), on numpy, torch and pytorch_lightning,
 and on the settings produced by helpers/load_config.py.
 
 INPUTS
 - cfg: the run's settings from load_config. It reads DATASET, DATA_DIR,
   SPLITS_DIR, LABEL_FRACTION, USE_TEST_SPLIT, CLASS_LIMIT, HOLDOUT_PER_CLASS,
   LABELED_PER_CLASS, SPLIT_SEED, IMAGE_SIZE, TINY_IMAGENET_REVISION,
-  NUM_WORKERS and AUGMENT_PADDING.
+  NUM_WORKERS and AUGMENT_PADDING; and of the second version EVAL_BATCH_SIZE,
+  AUGMENT_KIND, RRC_SCALE_MIN, RRC_SCALE_MAX, BN_RECALIBRATE,
+  BN_RECAL_IMAGES, TRAIN_EVAL_IMAGES and SEED.
 - task: "pretrain" (batches are bare image tensors) or "classify" (batches
   are images and labels).
-- batch_size: the batch size of every loader.
+- batch_size: the batch size of every loader (validation and test use
+  EVAL_BATCH_SIZE instead when it is set).
 - augment: True to apply the random crop and flip to training batches.
 Files read: dataset/<name>/*.npy and class_names.json, splits/<name>.npz,
 splits/channel_stats.json.
@@ -38,9 +45,16 @@ Attributes after setup: train_images and train_labels (the pool for
 pretraining; the subset of LABEL_FRACTION for classifiers), bank_images and
 bank_labels (always the whole pool, for k-NN), val_images and val_labels (the
 hold-out), test_images and test_labels (None unless USE_TEST_SPLIT is true),
-mean and std (float32 tensors of length 3), num_classes, class_names.
+mean and std (float32 tensors of length 3), num_classes, class_names;
+recal_images (the re-estimation subset of the pool, when BN_RECALIBRATE is on;
+otherwise None); train_eval_images and train_eval_labels (the clean training
+subset, when TRAIN_EVAL_IMAGES is above 0; otherwise None); feature_cache
+(None, or the cache given to use_feature_cache).
 Images are uint8 tensors [N, 3, 64, 64]; labels are int64 tensors.
-Batches leave on_after_batch_transfer as normalised float32 images.
+Batches leave on_after_batch_transfer as normalised float32 images. After
+use_feature_cache(cache), train_images, val_images and train_eval_images are
+float32 feature tensors [N, D] instead, and their batches leave
+on_after_batch_transfer unchanged.
 
 HOW IT WORKS, STEP BY STEP
  1. Imports, and the table from LABEL_FRACTION (1, 10, 100) to the split-file
@@ -55,13 +69,30 @@ HOW IT WORKS, STEP BY STEP
     once): it picks the indices of bank, hold-out and training part from the
     split file, keeps only labels below CLASS_LIMIT if set, copies those
     images into uint8 tensors in channel-first order, loads the test split
-    only if it is unlocked, and reads the statistics and class names.
- 5. The loaders: training is shuffled, validation and test are not. The test
-    loader raises RuntimeError("the test split is locked: USE_TEST_SPLIT is
-    false") while the flag is off.
- 6. on_after_batch_transfer runs on the device after each batch is moved
-    there: preprocess_images, then random_crop_flip if augment is on and the
-    trainer is training. With no trainer attached it only preprocesses.
+    only if it is unlocked, and reads the statistics and class names. It then
+    makes the two fixed subsets of the second version by position
+    (evenly_spaced_subset): recal_images from the pool, and the clean
+    training subset from the run's own training part, each only when used.
+ 5. use_feature_cache(cache) (Section 5), called by train.py right after
+    setup for a linear probe with CACHE_FEATURES: keeps the cache that
+    helpers/cache_probe_features.py made and replaces the training and
+    hold-out images by their cached features; the clean training subset
+    becomes the cached features at the same positions. Labels, the k-NN bank
+    and the test split are not changed.
+ 6. The loaders (Section 6): training is shuffled, validation and test are not, and
+    these two use EVAL_BATCH_SIZE when it is set. With the clean training
+    pass on, val_dataloader returns [hold-out loader, clean training loader];
+    the second has a random generator of its own, seeded with SEED; without
+    the pass it returns the hold-out loader alone. The test loader raises
+    RuntimeError("the test split is locked: USE_TEST_SPLIT is false") while
+    the flag is off.
+ 7. on_after_batch_transfer (Section 7) runs on the device after each batch
+    is moved there. A 2-D batch (cached features) is returned unchanged.
+    Otherwise: preprocess_images, then the augmentation of AUGMENT_KIND
+    (random_crop_flip for "crop_flip", random_resized_crop_flip for
+    "rrc_flip") if augment is on and the trainer is training. With no
+    trainer attached it only preprocesses, so the clean training subset is
+    never augmented.
 
 WHY IT IS DONE THIS WAY
 - The whole pool fits in memory as bytes (1.1 GB), so the loaders read
@@ -77,6 +108,18 @@ WHY IT IS DONE THIS WAY
   read it by accident.
 - Converting to float, normalising and augmenting happen on the device,
   where they are cheap; augmentation never touches validation or test batches.
+- The clean training loader has its own generator because every DataLoader
+  draws one number each time it is iterated, from its own generator if it
+  has one and otherwise from the global stream that also sets the order of
+  the training batches. With its own generator the pass leaves that stream,
+  and so the training, exactly as without it (check V1.10).
+- The two subsets are chosen by position, without labels and without random
+  numbers (v2 plan section 5.1), and only made when used, so a first-version
+  run holds nothing extra in memory.
+- The feature cache keeps one row per image in the same order, so the
+  shuffled training order and the clean training subset are the same as
+  without it; a cached probe therefore trains like an uncached one (check
+  V3.5), only faster.
 
 HOW TO RUN OR CALL IT
 From inside midterm/:

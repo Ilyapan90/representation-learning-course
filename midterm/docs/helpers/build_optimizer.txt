@@ -1,0 +1,57 @@
+helpers/build_optimizer.py
+
+PURPOSE
+build_optimizer(...) returns the optimiser of a run and, when the run asks
+for one, a learning-rate schedule with linear warm-up and cosine decay.
+
+WHERE IT FITS
+configure_optimizers of both model classes in model.py calls it with the
+run's OPTIMIZER, WEIGHT_DECAY, MOMENTUM, LR_SCHEDULE and WARMUP_FRACTION.
+Lightning then uses what it returns. It depends on torch and math.
+
+INPUTS
+parameters:      the parameters to optimise (the trainable ones).
+optimizer:       "adam" or "sgd".
+learning_rate:   the peak learning rate.
+weight_decay:    weight decay on every parameter passed in.
+momentum:        SGD's momentum (ignored by Adam).
+schedule:        "constant" or "cosine".
+warmup_fraction: share of all optimisation steps spent on warm-up.
+total_steps:     the number of optimisation steps of the whole run.
+
+OUTPUTS
+With schedule "constant" and warmup_fraction 0: the optimiser alone, exactly
+as the first version built it. Otherwise the dictionary Lightning expects:
+{"optimizer": the optimiser, "lr_scheduler": {"scheduler": a LambdaLR,
+"interval": "step"}}. Unknown names raise a ValueError.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports math and torch.optim. Section 2:
+1. Builds optim.Adam(lr, weight_decay) or optim.SGD(lr, momentum,
+   weight_decay).
+2. Returns it alone for the first version's settings.
+3. Otherwise warmup_steps = round(warmup_fraction x total_steps), and the
+   factor for optimisation step s (from 0) is (s + 1) / warmup_steps during
+   the warm-up, then 1 (constant) or 0.5 x (1 + cos(pi x progress)) (cosine),
+   with progress = (s - warmup_steps) / max(1, total_steps - warmup_steps).
+4. Wraps the factor in a LambdaLR that Lightning steps after every
+   optimisation step.
+
+WHY IT IS DONE THIS WAY
+- Returning the bare optimiser for v1's settings keeps a v1 run exactly as it
+  was: no scheduler is attached at all.
+- Stepping every optimisation step makes the warm-up and the decay smooth
+  even in runs of two epochs.
+- Cosine decay ends close to zero, which the training standard's flat-end
+  check (T2) relies on.
+- Example: rate 0.2, 1,000 steps, 5% warm-up gives 0.004 at step 0, 0.2 at
+  steps 49 and 50, 0.1 at step 525 and 5.47e-07 at step 999 (check V1.5).
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    import torch
+    from helpers.build_optimizer import build_optimizer
+    out = build_optimizer(torch.nn.Linear(2, 2).parameters(), "sgd", 0.2, 0.0005, 0.9, "cosine", 0.05, 1000)
+    print(type(out["optimizer"]).__name__, out["lr_scheduler"]["interval"])
+prints
+    SGD step

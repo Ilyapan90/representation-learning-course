@@ -1,0 +1,13 @@
+\begin{tabular}{llllrrrr}
+\toprule
+Dataset & Start & Augmentation & Epochs & Hold-out top-1 & Clean-training top-1 & Gap (clean training $-$ hold-out) & Best epoch \\
+\midrule
+Tiny-ImageNet & from scratch & crop\_flip & 48 & 49.81 & 99.01 & 49.20 & 48 \\
+Tiny-ImageNet & from scratch & rrc\_flip & 48 & 51.40 & 78.36 & 26.96 & 48 \\
+Tiny-ImageNet & from scratch & rrc\_flip & 96 & 52.59 & 90.02 & 37.43 & 93 \\
+Tiny-ImageNet & DAE & rrc\_flip & 96 & 52.36 & 90.03 & 37.67 & 96 \\
+CIFAR-100 & from scratch & crop\_flip & 30 & 65.26 & 99.72 & 34.46 & 30 \\
+CIFAR-100 & from scratch & rrc\_flip & 30 & 65.78 & 88.62 & 22.84 & 30 \\
+CIFAR-100 & DAE & rrc\_flip & 30 & 66.52 & 87.56 & 21.04 & 28 \\
+\bottomrule
+\end{tabular}

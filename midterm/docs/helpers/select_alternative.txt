@@ -1,0 +1,52 @@
+helpers/select_alternative.py
+
+PURPOSE
+select_alternative(base_value, alternatives, margin, base_gap=None,
+gaps=None) chooses one setting among a base and its alternatives, by one of
+the two rules of plan section 5.5, and returns "base" or the alternative's
+name.
+
+WHERE IT FITS
+decide_v2.py bn uses the first rule for the classifier optimiser of the
+small-encoder set (Adam against SGD). Later decisions use it for the
+autoencoders' recipe (first rule) and for the cells, the probes and the
+augmentation of the 100% cells (second rule). It uses no other file.
+
+INPUTS
+base_value:   the base setting's value (a hold-out accuracy), or None.
+alternatives: {name: value}; None for a run without a value or that diverged.
+margin:       ALTERNATIVE_MARGIN (0.3 point).
+base_gap, gaps: only for the second rule: the clean-training value minus the
+              hold-out value at each run's best hold-out epoch.
+
+OUTPUTS
+"base" or one key of alternatives.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 defines a tolerance of 1e-9 for comparing decimals.
+Section 2:
+1. Without gaps: the alternative with the highest value (ties: the first
+   name) wins if its value is at least base_value + margin; otherwise
+   "base". A None value never wins. When the base has no value, any
+   alternative with a value wins.
+2. With gaps: the usable settings are those with a value and a gap (the base
+   included). The candidates are those at most margin below the highest
+   usable value. The candidate with the smallest gap wins; equal gaps go to
+   "base", then to the first name; "base" when nothing is usable.
+
+WHY IT IS DONE THIS WAY
+- The first rule keeps the base unless an alternative is clearly better:
+  used where the choice is not one of regularisation.
+- The second rule treats values within the margin as a tie and then takes
+  the setting that over-fits less, because the user asked that the models do
+  not over-fit.
+- The tolerance makes a value exactly at the margin count as at the margin
+  (30.1 + 0.3 is not exactly 30.4 in binary).
+- Check V1.6 lists seven cases with their expected answers.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.select_alternative import select_alternative
+    print(select_alternative(50.0, {"wdlow": 50.2, "wdhigh": 49.95}, 0.3, 30.0, {"wdlow": 32.0, "wdhigh": 25.0}))
+prints
+    wdhigh

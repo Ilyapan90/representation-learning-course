@@ -1,0 +1,12 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: r18_knn_tiny_dae_s43
+GROUP: v2_second_seed_b
+MODE: knn
+ENCODER: resnet18_a
+LATENT_DIM: 512
+FEATURE_BATCH_SIZE: 512
+EVAL_BATCH_SIZE: 512
+BN_RECALIBRATE: true
+DATASET: tiny_imagenet
+ENCODER_PATH: encoders/r18_dae_double2_s43.pt
+SEED: 43

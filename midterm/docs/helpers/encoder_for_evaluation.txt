@@ -1,0 +1,46 @@
+helpers/encoder_for_evaluation.py
+
+PURPOSE
+encoder_for_evaluation(encoder, recal_images_uint8, mean, std, device,
+recalibrate) returns the encoder that an evaluation should measure: the
+encoder itself, or a copy with re-estimated batch-norm statistics.
+
+WHERE IT FITS
+The k-NN monitor of pretraining (KNNValidationCallback in callbacks.py) calls
+it at every k-NN epoch with recalibrate = BN_RECALIBRATE. It depends on
+torch, the standard copy module and helpers/recalibrate_batchnorm.py.
+
+INPUTS
+encoder:            the encoder being trained.
+recal_images_uint8: the re-estimation subset (datamodule.recal_images).
+mean, std:          the channel statistics.
+device:             where the re-estimation runs.
+recalibrate:        False or True.
+
+OUTPUTS
+recalibrate False: the very same object that was passed in.
+recalibrate True: a deep copy whose statistics were re-estimated; the
+encoder passed in is not changed in any way (check V1.8).
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports copy, torch and the re-estimation helper. Section 2
+returns the encoder when recalibrate is False; otherwise it copies it,
+re-estimates the copy's statistics and returns the copy.
+
+WHY IT IS DONE THIS WAY
+- Re-estimating the statistics of the model being trained would change it,
+  and so the rest of its training. A copy keeps training exactly as it would
+  be without the measurement.
+- Without re-estimation (every first-version run) nothing is copied, so
+  nothing changes and no memory is used.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    import torch
+    from helpers.build_encoder import build_encoder
+    from helpers.encoder_for_evaluation import encoder_for_evaluation
+    enc = build_encoder(64, "small_bn")
+    images = torch.randint(0, 256, (500, 3, 64, 64), dtype=torch.uint8)
+    print(encoder_for_evaluation(enc, images, [0.5] * 3, [0.25] * 3, "cpu", True) is enc)
+prints
+    False

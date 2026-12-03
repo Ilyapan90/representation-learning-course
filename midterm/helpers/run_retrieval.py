@@ -25,6 +25,8 @@ from helpers.knn_evaluate import knn_evaluate
 #       by cosine similarity of h. Returns
 #       {"query_index", "query_label",
 #        "encoders": {name: {"neighbor_index", "neighbor_label", "neighbor_similarity"}}}.
+#       Every encoder is built as the run's ENCODER, and features are
+#       extracted in batches of FEATURE_BATCH_SIZE.
 #       query_index counts rows of the dataset's test_images.npy cache and
 #       neighbor_index rows of its train_images.npy cache, so the figure can
 #       look the images up directly, with or without CLASS_LIMIT.
@@ -74,12 +76,14 @@ def run_retrieval(cfg, device) -> dict:
     # --- Step 3: neighbours under each encoder --------------------------------------
     # What: h of the pool and of the queries, the nearest pool images, their
     #       cache rows, labels and similarities (most similar first).
+    # Why:  every encoder of the list is of the run's ENCODER; features are
+    #       extracted in batches of FEATURE_BATCH_SIZE.
     for name, path in cfg["ENCODER_PATHS"].items():
-        encoder = build_encoder(cfg["LATENT_DIM"])
+        encoder = build_encoder(cfg["LATENT_DIM"], cfg["ENCODER"])
         encoder_path = os.path.normpath(os.path.join(cfg["OUTPUT_ROOT"], path))
         encoder.load_state_dict(torch.load(encoder_path, map_location="cpu", weights_only=True))
-        bank = extract_features(encoder, dm.bank_images, dm.mean, dm.std, device)
-        queries = extract_features(encoder, query_images, dm.mean, dm.std, device)
+        bank = extract_features(encoder, dm.bank_images, dm.mean, dm.std, device, batch_size=cfg["FEATURE_BATCH_SIZE"])
+        queries = extract_features(encoder, query_images, dm.mean, dm.std, device, batch_size=cfg["FEATURE_BATCH_SIZE"])
         result = knn_evaluate(bank, dm.bank_labels, queries, query_labels, dm.num_classes,
                               k=cfg["RETRIEVAL_NUM_NEIGHBORS"], temperature=cfg["KNN_TEMPERATURE"],
                               device=device, chunk_size=cfg["KNN_CHUNK_SIZE"])

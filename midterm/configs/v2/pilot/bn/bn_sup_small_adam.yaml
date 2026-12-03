@@ -1,0 +1,21 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: bn_sup_small_adam
+GROUP: v2_pilot_bn
+MODE: finetune
+ENCODER: small
+OPTIMIZER: adam
+MOMENTUM: 0.9
+LR_SCHEDULE: cosine
+WARMUP_FRACTION: 0.05
+AUGMENT: true
+EARLY_STOPPING_PATIENCE: null
+KEEP_WEIGHTS: false
+VAL_EVERY_N_EPOCHS: 1
+ENCODER_PATH: encoders/bn_small_random_init.pt
+LABEL_FRACTION: 100
+BATCH_SIZE: 128
+WEIGHT_DECAY: 0.0
+NUM_EPOCHS: 15
+LEARNING_RATES: [0.0001, 0.0004, 0.0016, 0.0064]
+LR_AUTO_EXTEND: true
+TRAIN_EVAL_IMAGES: 10000

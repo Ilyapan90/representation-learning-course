@@ -1,0 +1,11 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Encoder & stage1\_gap (64) & stage2\_gap (128) & stage3\_gap (256) & stage4\_pool2 (2048) & output $h$ (512) \\
+\midrule
+Untrained & 7.47 & 6.98 & 4.42 & 3.57 & 2.96 \\
+Untrained, default statistics & 6.78 & 6.27 & 5.35 & 5.40 & 4.66 \\
+Plain AE & 6.58 & 6.37 & 6.70 & 9.16 & 9.64 \\
+DAE (ours) & 11.51 & 11.97 & 11.01 & 12.38 & 12.71 \\
+Supervised & 15.76 & 28.26 & 43.10 & 49.96 & 49.95 \\
+\bottomrule
+\end{tabular}

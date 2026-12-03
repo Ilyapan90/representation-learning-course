@@ -1,0 +1,37 @@
+helpers/best_history_row.py
+
+PURPOSE
+best_history_row(history, metric, learning_rate=None) returns the history row
+of a results file with the highest value of one metric.
+
+WHERE IT FITS
+decide_v2.py bn reads the clean-training top-1 at an arm's best hold-out
+epoch with it; later decisions read the reported epoch of a run the same
+way. It uses no other file.
+
+INPUTS
+history:       the "history" list of a results file (one row per validated
+               epoch; classifier runs carry "learning_rate" in every row).
+metric:        for example "val_top1".
+learning_rate: only rows of this rate; None means all rows.
+
+OUTPUTS
+The row (a dictionary), or None when no row has a value for the metric.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 keeps the rows of the learning rate that have a value, and returns
+the one with the highest value; ties go to the earliest epoch.
+
+WHY IT IS DONE THIS WAY
+- The reported epoch of a run is its best hold-out epoch, and the values that
+  go with it are read from that same row, so they always belong together.
+- Ties to the earliest epoch match the best-checkpoint callback, which saves
+  only on a strict improvement.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.best_history_row import best_history_row
+    h = [{"epoch": 10, "val_top1": 3.0}, {"epoch": 20, "val_top1": 5.0}, {"epoch": 30, "val_top1": 5.0}]
+    print(best_history_row(h, "val_top1")["epoch"])
+prints
+    20

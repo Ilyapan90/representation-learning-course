@@ -1,0 +1,36 @@
+===== 2026-11-30 04:40:54 start: train.py --config configs/v2/pilot/bn/bn_dae_small_bn_gaussian.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+
+  | Name    | Type       | Params | Mode  | FLOPs
+-------------------------------------------------------
+0 | encoder | Sequential | 1.1 M  | train | 0    
+1 | decoder | Sequential | 1.1 M  | train | 0    
+2 | loss_fn | MSELoss    | 0      | train | 0    
+-------------------------------------------------------
+2.2 M     Trainable params
+0         Non-trainable params
+2.2 M     Total params
+8.610     Total estimated model params size (MB)
+17        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[bn_dae_small_bn_gaussian] epoch 1/10 | train_loss 0.5446 | val_loss 0.3550 | val_clean_mse 0.3476 | val_knn_top1 4.53 | 00:00:23
+[bn_dae_small_bn_gaussian] epoch 2/10 | train_loss 0.3257 | val_loss 0.2994 | val_clean_mse 0.2921 | val_knn_top1 4.78 | 00:00:46
+[bn_dae_small_bn_gaussian] epoch 3/10 | train_loss 0.2951 | val_loss 0.2873 | val_clean_mse 0.2801 | val_knn_top1 5.68 | 00:01:09
+[bn_dae_small_bn_gaussian] epoch 4/10 | train_loss 0.2844 | val_loss 0.2796 | val_clean_mse 0.2726 | val_knn_top1 5.73 | 00:01:31
+[bn_dae_small_bn_gaussian] epoch 5/10 | train_loss 0.2813 | val_loss 0.2792 | val_clean_mse 0.2715 | val_knn_top1 5.75 | 00:01:54
+[bn_dae_small_bn_gaussian] epoch 6/10 | train_loss 0.2779 | val_loss 0.2754 | val_clean_mse 0.2698 | val_knn_top1 5.78 | 00:02:16
+[bn_dae_small_bn_gaussian] epoch 7/10 | train_loss 0.2771 | val_loss 0.2785 | val_clean_mse 0.2733 | val_knn_top1 5.81 | 00:02:39
+[bn_dae_small_bn_gaussian] epoch 8/10 | train_loss 0.2757 | val_loss 0.2770 | val_clean_mse 0.2718 | val_knn_top1 5.76 | 00:03:01
+[bn_dae_small_bn_gaussian] epoch 9/10 | train_loss 0.2746 | val_loss 0.2811 | val_clean_mse 0.2732 | val_knn_top1 5.70 | 00:03:24
+[bn_dae_small_bn_gaussian] epoch 10/10 | train_loss 0.2737 | val_loss 0.2741 | val_clean_mse 0.2691 | val_knn_top1 5.68 | 00:03:50
+`Trainer.fit` stopped: `max_epochs=10` reached.
+Training is done.
+Results written to results/v2_pilot_bn/bn_dae_small_bn_gaussian.json

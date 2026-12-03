@@ -1,0 +1,55 @@
+helpers/write_config_files.py
+
+PURPOSE
+write_config_files(planned, label) writes the config files that one stage of
+make_configs_v2.py has planned, with the second version's header line and the
+first version's safety rules.
+
+WHERE IT FITS
+make_configs_v2.py builds a list of (path, settings) pairs for its stage and
+hands it to this function as its last step. The files it writes are read by
+run_queue.py and train.py. It depends on PyYAML and the standard library.
+It is v1's check-then-write step of make_configs.py (its Section 6), moved
+into a helper so every v2 stage uses the same rules.
+
+INPUTS
+planned: a list of (path, settings) pairs; settings is a dictionary of
+         config names and values, with RUN_NAME and GROUP among them.
+label:   the text printed before the counts, for example
+         "make_configs_v2.py pilots --smoke".
+
+OUTPUTS
+The new or changed YAML files, each starting with the line
+    # Written by make_configs_v2.py; regenerate instead of editing by hand.
+and one printed line "<label>: N written, M unchanged". It returns nothing.
+It stops with SystemExit, before writing anything, when a real run's config
+would change while that run's results file exists.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports os and yaml and defines the header line.
+Section 2:
+1. Turns every planned settings dictionary into YAML text, one setting per
+   line (lists such as LEARNING_RATES on one line in brackets).
+2. For every file whose text differs from the file on disk: if the run is a
+   real run (OUTPUT_ROOT ".") and its results file
+   <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>.json exists, it stops.
+3. Writes the new and changed files (creating folders as needed), skips the
+   unchanged ones, and prints the counts.
+
+WHY IT IS DONE THIS WAY
+- A results file must always describe the config that is on disk, so a
+  finished real run's config is never silently rewritten. Toy and pilot
+  configs (smoke_outputs/, pilot_outputs/) may be rewritten: their results
+  are never reported.
+- Checking every file before writing any means a stopped call leaves the
+  folder exactly as it was.
+- No file is ever removed.
+- PyYAML writes a config that holds no list or map as one line in braces; such
+  a config is written again in block style, as v1 does.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.write_config_files import write_config_files
+    write_config_files([("configs/v2/example/x.yaml", {"RUN_NAME": "x", "GROUP": "v2_example", "MODE": "knn"})], "example")
+prints
+    example: 1 written, 0 unchanged

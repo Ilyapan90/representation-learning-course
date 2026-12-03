@@ -1,0 +1,43 @@
+===== 2026-12-01 09:07:14 start: train.py --config configs/v2/r18/pretrain/r18_ae_half.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/callbacks/model_checkpoint.py:881: Checkpoint directory ~/Projects/representation-learning-midterm/representation-learning-course/midterm/checkpoints/r18_ae_half/resume exists and is not empty.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name    | Type       | Params | Mode  | FLOPs
+-------------------------------------------------------
+0 | encoder | ResNet     | 11.2 M | train | 0    
+1 | decoder | Sequential | 2.5 M  | train | 0    
+2 | loss_fn | MSELoss    | 0      | train | 0    
+-------------------------------------------------------
+13.7 M    Trainable params
+0         Non-trainable params
+13.7 M    Total params
+54.702    Total estimated model params size (MB)
+90        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_ae_half] epoch 1/15 | train_loss 0.3864 | val_loss 0.3339 | val_clean_mse 0.3339 | val_knn_top1 7.17 | 00:02:17
+[r18_ae_half] epoch 2/15 | train_loss 0.2883 | val_loss 0.2948 | val_clean_mse 0.2948 | val_knn_top1 8.95 | 00:04:34
+[r18_ae_half] epoch 3/15 | train_loss 0.2586 | val_loss 0.2987 | val_clean_mse 0.2987 | val_knn_top1 9.02 | 00:06:50
+[r18_ae_half] epoch 4/15 | train_loss 0.2379 | val_loss 0.2508 | val_clean_mse 0.2508 | val_knn_top1 9.08 | 00:09:06
+[r18_ae_half] epoch 5/15 | train_loss 0.2219 | val_loss 0.2180 | val_clean_mse 0.2180 | val_knn_top1 9.18 | 00:11:24
+[r18_ae_half] epoch 6/15 | train_loss 0.2110 | val_loss 0.2143 | val_clean_mse 0.2143 | val_knn_top1 9.09 | 00:13:39
+[r18_ae_half] epoch 7/15 | train_loss 0.2028 | val_loss 0.2143 | val_clean_mse 0.2143 | val_knn_top1 9.27 | 00:15:55
+[r18_ae_half] epoch 8/15 | train_loss 0.1948 | val_loss 0.2031 | val_clean_mse 0.2031 | val_knn_top1 8.38 | 00:18:11
+[r18_ae_half] epoch 9/15 | train_loss 0.1881 | val_loss 0.1913 | val_clean_mse 0.1913 | val_knn_top1 8.14 | 00:20:28
+[r18_ae_half] epoch 10/15 | train_loss 0.1820 | val_loss 0.1809 | val_clean_mse 0.1809 | val_knn_top1 7.30 | 00:22:44
+[r18_ae_half] epoch 11/15 | train_loss 0.1770 | val_loss 0.1742 | val_clean_mse 0.1742 | val_knn_top1 7.02 | 00:25:00
+[r18_ae_half] epoch 12/15 | train_loss 0.1725 | val_loss 0.1685 | val_clean_mse 0.1685 | val_knn_top1 6.47 | 00:27:17
+[r18_ae_half] epoch 13/15 | train_loss 0.1689 | val_loss 0.1650 | val_clean_mse 0.1650 | val_knn_top1 6.12 | 00:29:35
+[r18_ae_half] epoch 14/15 | train_loss 0.1668 | val_loss 0.1623 | val_clean_mse 0.1623 | val_knn_top1 5.92 | 00:31:53
+[r18_ae_half] epoch 15/15 | train_loss 0.1654 | val_loss 0.1618 | val_clean_mse 0.1618 | val_knn_top1 5.96 | 00:34:29
+`Trainer.fit` stopped: `max_epochs=15` reached.
+Training is done.
+Results written to results/v2_pretrain/r18_ae_half.json

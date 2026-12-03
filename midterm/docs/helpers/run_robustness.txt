@@ -10,7 +10,11 @@ general or only to its own training noise.
 WHERE IT FITS
 train.py calls it for each of configs/robustness/robust_<random|ae|dae|sup>.yaml
 (written by "make_configs.py bonus") and saves the summary in
-results/robustness/robust_<model>.json. make_tables.py turns the four
+results/robustness/robust_<model>.json. In the second version it also runs
+the configs that make_configs_v2.py writes in stages frozen and
+severity_pilot (the severity pilots) and test (S_test_robust_<row>); the
+error raised when SEEN_CORRUPTION or SEEN_STRENGTH is missing names both
+callers. make_tables.py turns the four
 summaries into tab_robustness.tex and the \Robust... macros, and
 make_figures.py into fig_robustness.pdf. The classifier files it loads were
 saved by the linear-probe runs (classifiers/lp_tiny_<model>.pt).

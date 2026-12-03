@@ -1,0 +1,433 @@
+[21:47:27] step 1/55: make_configs_v2.py pretrain --set r18
+make_configs_v2.py pretrain --set r18: 0 written, 5 unchanged
+[21:47:27] step 2/55: run_queue.py configs/v2/r18/random_init
+SKIP r18_random_init (done)
+0 done, 1 skipped, 0 failed
+[21:47:27] step 3/55: run_queue.py configs/v2/r18/pretrain
+SKIP r18_ae_full (done)
+SKIP r18_ae_half (done)
+SKIP r18_dae_full (done)
+SKIP r18_dae_half (done)
+0 done, 4 skipped, 0 failed
+[21:47:27] step 4/55: decide_v2.py pretrain_t3 --set r18
+pretrain_t3 dae            half 10.339999943971634 full 11.089999973773956 g 0.7500000298023224 threshold 0.5 met False
+pretrain_t3 ae             half 9.269999712705612 full 9.640000015497208 g 0.37000030279159546 threshold 0.5 met True
+pretrain_t3: to_double ['dae'], left_out [], x1_hours 2.48 (spent before 0.00)
+Stored pretrain_t3 in ./v2_decisions/r18.json
+[21:47:27] step 5/55: make_configs_v2.py pretrain_double --set r18
+make_configs_v2.py pretrain_double --set r18: 0 written, 1 unchanged
+[21:47:27] step 6/55: run_queue.py configs/v2/r18/pretrain_double
+SKIP r18_dae_double (done)
+0 done, 1 skipped, 0 failed
+[21:47:28] step 7/55: make_configs_v2.py pretrain_double2 --set r18
+make_configs_v2.py pretrain_double2 --set r18: 0 written, 1 unchanged
+[21:47:28] step 8/55: run_queue.py configs/v2/r18/pretrain_double2
+SKIP r18_dae_double2 (done)
+0 done, 1 skipped, 0 failed
+[21:47:28] step 9/55: decide_v2.py pretrain_models --set r18
+pretrain_models dae            r18_dae_double2                    value 12.710000574588776 T1 True T2 True T3 False
+pretrain_models dae              r18_dae_half             15 epochs  best 10.339999943971634  g None  threshold None
+pretrain_models dae              r18_dae_full             30 epochs  best 11.089999973773956  g 0.7500000298023224  threshold 0.5
+pretrain_models dae              r18_dae_double           60 epochs  best 12.139999866485596  g 1.0499998927116394  threshold 0.5
+pretrain_models dae              r18_dae_double2         120 epochs  best 12.710000574588776  g 0.5700007081031799  threshold 0.508400022983551
+pretrain_models dae: T3 not met: lower bound (doubled twice; nothing is doubled again without the user's word)
+pretrain_models ae             r18_ae_full                        value 9.640000015497208 T1 True T2 True T3 True
+Stored pretrain_models in ./v2_decisions/r18.json
+[21:47:28] step 10/55: make_configs_v2.py ft_tune --set r18 --dataset tiny
+make_configs_v2.py ft_tune --set r18 --dataset tiny: 3 written, 6 unchanged
+[21:47:28] step 11/55: run_queue.py configs/v2/r18/ft_tune_tiny
+SKIP r18_fttune_tiny_ae_1 (done)
+SKIP r18_fttune_tiny_ae_10 (done)
+SKIP r18_fttune_tiny_ae_100 (done)
+DONE r18_fttune_tiny_dae_1 in 06:26
+DONE r18_fttune_tiny_dae_10 in 11:25
+DONE r18_fttune_tiny_dae_100 in 15:51
+SKIP r18_fttune_tiny_scratch_1 (done)
+SKIP r18_fttune_tiny_scratch_10 (done)
+SKIP r18_fttune_tiny_scratch_100 (done)
+3 done, 6 skipped, 0 failed
+[22:21:10] step 12/55: decide_v2.py ft_lr --set r18 --dataset tiny
+ft_lr_tiny dae_1          rate 0.0125     interior True  0.0125: 7.429999828338623, 0.05: 7.039999961853027, 0.2: 6.170000076293945, 0.003125: 4.450000286102295
+ft_lr_tiny dae_10         rate 0.05       interior True  0.0125: 19.400001525878906, 0.05: 22.600000381469727, 0.2: 12.319999694824219
+ft_lr_tiny dae_100        rate 0.2        interior True  0.0125: 20.139999389648438, 0.05: 29.149999618530273, 0.2: 38.71000289916992, 0.8: 32.650001525878906
+ft_lr_tiny ae_1           rate 0.05       interior True  0.0125: 4.579999923706055, 0.05: 5.269999980926514, 0.2: 5.160000324249268
+ft_lr_tiny ae_10          rate 0.05       interior True  0.0125: 12.770000457763672, 0.05: 20.71000099182129, 0.2: 11.619999885559082
+ft_lr_tiny ae_100         rate 0.8        interior True  0.0125: 12.610000610351562, 0.05: 21.349998474121094, 0.2: 32.01000213623047, 0.8: 32.26000213623047, 3.2: 2.869999885559082
+ft_lr_tiny scratch_1      rate 0.05       interior True  0.0125: 4.25, 0.05: 4.480000019073486, 0.2: 4.380000114440918
+ft_lr_tiny scratch_10     rate 0.05       interior True  0.0125: 19.579999923706055, 0.05: 20.5, 0.2: 11.110000610351562
+ft_lr_tiny scratch_100    rate 0.2        interior True  0.0125: 28.90999984741211, 0.05: 32.939998626708984, 0.2: 34.61000061035156, 0.8: 29.600000381469727
+Stored ft_lr_tiny in ./v2_decisions/r18.json
+[22:21:10] step 13/55: make_configs_v2.py ft_alt --set r18 --dataset tiny
+make_configs_v2.py ft_alt --set r18 --dataset tiny: 11 written, 22 unchanged
+[22:21:11] step 14/55: run_queue.py configs/v2/r18/ft_alt_tiny
+SKIP r18_ftalt_tiny_ae_100_batch (done)
+SKIP r18_ftalt_tiny_ae_100_wdhigh (done)
+DONE r18_ftalt_tiny_ae_100_wdlow in 04:05
+DONE r18_ftalt_tiny_ae_10_aug in 04:01
+DONE r18_ftalt_tiny_ae_10_batch in 04:42
+DONE r18_ftalt_tiny_ae_10_wdhigh in 03:52
+DONE r18_ftalt_tiny_ae_10_wdlow in 03:55
+DONE r18_ftalt_tiny_ae_1_aug in 01:41
+DONE r18_ftalt_tiny_ae_1_batch in 02:00
+DONE r18_ftalt_tiny_ae_1_wdhigh in 01:39
+DONE r18_ftalt_tiny_ae_1_wdlow in 01:38
+DONE r18_ftalt_tiny_dae_100_batch in 03:42
+DONE r18_ftalt_tiny_dae_100_wdhigh in 04:02
+DONE r18_ftalt_tiny_dae_100_wdlow in 04:01
+DONE r18_ftalt_tiny_dae_10_aug in 03:52
+DONE r18_ftalt_tiny_dae_10_batch in 04:34
+DONE r18_ftalt_tiny_dae_10_wdhigh in 03:47
+DONE r18_ftalt_tiny_dae_10_wdlow in 03:48
+DONE r18_ftalt_tiny_dae_1_aug in 01:39
+DONE r18_ftalt_tiny_dae_1_batch in 01:54
+DONE r18_ftalt_tiny_dae_1_wdhigh in 01:37
+DONE r18_ftalt_tiny_dae_1_wdlow in 01:38
+DONE r18_ftalt_tiny_scratch_100_batch in 03:41
+DONE r18_ftalt_tiny_scratch_100_wdhigh in 03:59
+DONE r18_ftalt_tiny_scratch_100_wdlow in 03:59
+DONE r18_ftalt_tiny_scratch_10_aug in 03:50
+DONE r18_ftalt_tiny_scratch_10_batch in 04:33
+DONE r18_ftalt_tiny_scratch_10_wdhigh in 03:48
+DONE r18_ftalt_tiny_scratch_10_wdlow in 03:48
+DONE r18_ftalt_tiny_scratch_1_aug in 01:39
+DONE r18_ftalt_tiny_scratch_1_batch in 01:57
+DONE r18_ftalt_tiny_scratch_1_wdhigh in 01:38
+DONE r18_ftalt_tiny_scratch_1_wdlow in 01:38
+31 done, 2 skipped, 0 failed
+[23:58:02] step 15/55: decide_v2.py ft_recipe --set r18 --dataset tiny
+ft_recipe_tiny dae_1          choice batch   base 7.429999828338623 (gap 76.66999864578247, candidate) | wdlow 6.570000171661377 (gap 88.23000288009644) | wdhigh 2.3399999141693115 (gap 8.760000467300415) | aug 6.800000190734863 (gap 53.499999046325684) | batch 7.199999809265137 (gap 76.50000476837158, candidate)
+ft_recipe_tiny dae_10         choice base    base 22.600000381469727 (gap 61.977773666381836, candidate) | wdlow 21.439998626708984 (gap 66.30444717407227) | wdhigh 0.5 (gap 0.0) | aug 20.5 (gap 19.155555725097656) | batch 22.670000076293945 (gap 63.107778549194336, candidate)
+ft_recipe_tiny dae_100        choice base    base 38.71000289916992 (gap 5.9199981689453125, candidate) | wdlow 35.08000183105469 (gap 6.079998016357422) | wdhigh 21.399999618530273 (gap 1.4799995422363281) | batch 37.90999984741211 (gap 6.340000152587891)
+ft_recipe_tiny ae_1           choice aug     base 5.269999980926514 (gap 94.73000001907349) | wdlow 4.230000019073486 (gap 91.76999998092651) | wdhigh 0.8500000238418579 (gap -0.25) | aug 6.03000020980835 (gap 93.96999979019165, candidate) | batch 5.190000057220459 (gap 94.80999994277954)
+ft_recipe_tiny ae_10          choice batch   base 20.71000099182129 (gap 63.04555320739746, candidate) | wdlow 16.40999984741211 (gap 34.434444427490234) | wdhigh 0.5 (gap 0.0) | aug 19.329999923706055 (gap 16.358888626098633) | batch 20.829999923706055 (gap 56.51444435119629, candidate)
+ft_recipe_tiny ae_100         choice base    base 32.26000213623047 (gap 4.579998016357422, candidate) | wdlow 32.12000274658203 (gap 6.839996337890625, candidate) | wdhigh 1.7699999809265137 (gap 0.009999990463256836) | batch 30.81999969482422 (gap 4.370002746582031)
+ft_recipe_tiny scratch_1      choice aug     base 4.480000019073486 (gap 95.51999998092651) | wdlow 3.819999933242798 (gap 96.1800000667572) | wdhigh 1.3199999332427979 (gap 0.38000011444091797) | aug 5.240000247955322 (gap 94.75999975204468, candidate) | batch 4.599999904632568 (gap 95.40000009536743)
+ft_recipe_tiny scratch_10     choice batch   base 20.5 (gap 62.900001525878906, candidate) | wdlow 19.600000381469727 (gap 80.35555076599121) | wdhigh 0.9800000190734863 (gap -0.013333380222320557) | aug 18.5 (gap 15.766666412353516) | batch 20.610000610351562 (gap 58.045555114746094, candidate)
+ft_recipe_tiny scratch_100    choice base    base 34.61000061035156 (gap 5.590000152587891, candidate) | wdlow 32.88999938964844 (gap 5.540000915527344) | wdhigh 20.18000030517578 (gap 1.269998550415039) | batch 33.5099983215332 (gap 5.380001068115234)
+Stored ft_recipe_tiny in ./v2_decisions/r18.json
+[23:58:03] step 16/55: make_configs_v2.py ft_half --set r18 --dataset tiny
+make_configs_v2.py ft_half --set r18 --dataset tiny: 6 written, 0 unchanged
+[23:58:03] step 17/55: run_queue.py configs/v2/r18/ft_half_tiny
+DONE r18_fthalf_tiny_ae_100_light in 22:55
+DONE r18_fthalf_tiny_ae_100_strong in 23:01
+DONE r18_fthalf_tiny_dae_100_light in 22:52
+DONE r18_fthalf_tiny_dae_100_strong in 23:03
+DONE r18_fthalf_tiny_scratch_100_light in 22:55
+DONE r18_fthalf_tiny_scratch_100_strong in 23:03
+6 done, 0 skipped, 0 failed
+[02:15:56] step 18/55: decide_v2.py ft_aug --set r18 --dataset tiny
+ft_aug_tiny dae_100        choice strong  base 49.61000061035156 (gap 40.81999969482422, candidate) | strong 49.5099983215332 (gap 16.520000457763672, candidate)
+ft_aug_tiny ae_100         choice base    base 41.97999954223633 (gap 14.369998931884766, candidate) | strong 34.9900016784668 (gap 5.729999542236328)
+ft_aug_tiny scratch_100    choice base    base 49.61000061035156 (gap 40.160003662109375, candidate) | strong 48.54999923706055 (gap 17.270000457763672)
+Stored ft_aug_tiny in ./v2_decisions/r18.json
+[02:15:56] step 19/55: make_configs_v2.py ft_half_lr --set r18 --dataset tiny
+make_configs_v2.py ft_half_lr --set r18 --dataset tiny: 1 written, 0 unchanged
+[02:15:56] step 20/55: run_queue.py configs/v2/r18/ft_half_lr_tiny
+DONE r18_fthalflr_tiny_scratch_100 in 45:34
+1 done, 0 skipped, 0 failed
+[03:01:30] step 21/55: decide_v2.py ft_half_lr --set r18 --dataset tiny
+ft_half_lr_tiny scratch_100    choice mid rate 0.2 (interior, at half length)  0.05: 46.790000915527344, 0.2: 49.61000061035156, 0.8: 43.07999801635742
+Stored ft_half_lr_tiny in ./v2_decisions/r18.json
+[03:01:31] step 22/55: make_configs_v2.py ft_full --set r18 --dataset tiny
+make_configs_v2.py ft_full --set r18 --dataset tiny: 9 written, 0 unchanged
+[03:01:31] step 23/55: run_queue.py configs/v2/r18/ft_tiny
+DONE r18_ft_tiny_ae_1 in 03:09
+DONE r18_ft_tiny_ae_10 in 08:49
+DONE r18_ft_tiny_ae_100 in 45:37
+DONE r18_ft_tiny_dae_1 in 03:36
+DONE r18_ft_tiny_dae_10 in 07:24
+DONE r18_ft_tiny_dae_100 in 45:57
+DONE r18_ft_tiny_scratch_1 in 03:07
+DONE r18_ft_tiny_scratch_10 in 08:54
+DONE r18_ft_tiny_scratch_100 in 45:40
+9 done, 0 skipped, 0 failed
+[05:53:48] step 24/55: decide_v2.py ft_t3 --set r18 --dataset tiny
+ft_t3_tiny scratch_100    half 49.61000061035156 full 49.810001373291016 g 0.20000076293945312 threshold 1.9924000549316407 met True
+ft_t3_tiny dae_100        half 49.5099983215332 full 51.63999938964844 g 2.1300010681152344 threshold 2.0655999755859376 met False
+ft_t3_tiny ae_100         half 41.97999954223633 full 44.29999923706055 g 2.3199996948242188 threshold 1.771999969482422 met False
+ft_t3_tiny scratch_10     half 20.610000610351562 full 20.229999542236328 g -0.3800010681152344 threshold 0.8091999816894532 met True
+ft_t3_tiny dae_10         half 22.600000381469727 full 20.850000381469727 g -1.75 threshold 0.8340000152587891 met True
+ft_t3_tiny ae_10          half 20.829999923706055 full 20.56999969482422 g -0.26000022888183594 threshold 0.8227999877929688 met True
+ft_t3_tiny scratch_1      half 5.240000247955322 full 5.670000076293945 g 0.42999982833862305 threshold 0.5 met True
+ft_t3_tiny dae_1          half 7.199999809265137 full 6.960000038146973 g -0.23999977111816406 threshold 0.5 met True
+ft_t3_tiny ae_1           half 6.03000020980835 full 6.340000152587891 g 0.309999942779541 threshold 0.5 met True
+ft_t3_tiny: to_double ['dae_100', 'ae_100'], left_out [], x1_hours 3.04 (spent before 2.48)
+Stored ft_t3_tiny in ./v2_decisions/r18.json
+[05:53:48] step 25/55: make_configs_v2.py ft_double --set r18 --dataset tiny
+make_configs_v2.py ft_double --set r18 --dataset tiny: 2 written, 0 unchanged
+[05:53:48] step 26/55: run_queue.py configs/v2/r18/ft_double_tiny
+DONE r18_ft_tiny_ae_100_double in 90:50
+DONE r18_ft_tiny_dae_100_double in 91:44
+2 done, 0 skipped, 0 failed
+[08:56:24] step 27/55: decide_v2.py ft_models --set r18 --dataset tiny
+ft_models_tiny dae_1          r18_ft_tiny_dae_1                  value 6.960000038146973 T1 True T2 True T3 True
+ft_models_tiny dae_10         r18_ft_tiny_dae_10                 value 20.850000381469727 T1 True T2 True T3 True
+ft_models_tiny dae_100        r18_ft_tiny_dae_100_double         value 52.3599967956543 T1 True T2 False T3 True
+ft_models_tiny ae_1           r18_ft_tiny_ae_1                   value 6.340000152587891 T1 True T2 True T3 True
+ft_models_tiny ae_10          r18_ft_tiny_ae_10                  value 20.56999969482422 T1 True T2 False T3 True
+ft_models_tiny ae_100         r18_ft_tiny_ae_100_double          value 43.30999755859375 T1 True T2 False T3 True
+ft_models_tiny scratch_1      r18_ft_tiny_scratch_1              value 5.670000076293945 T1 True T2 True T3 True
+ft_models_tiny scratch_10     r18_ft_tiny_scratch_10             value 20.229999542236328 T1 True T2 True T3 True
+ft_models_tiny scratch_100    r18_ft_tiny_scratch_100            value 49.810001373291016 T1 True T2 False T3 True
+Stored ft_models_tiny in ./v2_decisions/r18.json
+[08:56:24] step 28/55: make_configs_v2.py ft_tune --set r18 --dataset cifar
+make_configs_v2.py ft_tune --set r18 --dataset cifar: 9 written, 0 unchanged
+[08:56:24] step 29/55: run_queue.py configs/v2/r18/ft_tune_cifar
+DONE r18_fttune_cifar_ae_1 in 02:27
+DONE r18_fttune_cifar_ae_10 in 06:46
+DONE r18_fttune_cifar_ae_100 in 10:06
+DONE r18_fttune_cifar_dae_1 in 03:40
+DONE r18_fttune_cifar_dae_10 in 05:38
+DONE r18_fttune_cifar_dae_100 in 08:07
+DONE r18_fttune_cifar_scratch_1 in 03:07
+DONE r18_fttune_cifar_scratch_10 in 06:39
+DONE r18_fttune_cifar_scratch_100 in 08:02
+9 done, 0 skipped, 0 failed
+[09:51:01] step 30/55: decide_v2.py ft_lr --set r18 --dataset cifar
+ft_lr_cifar dae_1          rate 0.1        interior True  0.00625: 11.65999984741211, 0.025: 12.899999618530273, 0.1: 13.799999237060547, 0.4: 9.5600004196167
+ft_lr_cifar dae_10         rate 0.05       interior True  0.0125: 28.34000015258789, 0.05: 37.18000030517578, 0.2: 26.239999771118164
+ft_lr_cifar dae_100        rate 0.2        interior True  0.0125: 25.31999969482422, 0.05: 36.29999923706055, 0.2: 44.26000213623047, 0.8: 42.65999984741211
+ft_lr_cifar ae_1           rate 0.05       interior True  0.0125: 10.619999885559082, 0.05: 10.859999656677246, 0.2: 10.819999694824219
+ft_lr_cifar ae_10          rate 0.025      interior True  0.00625: 21.459999084472656, 0.025: 31.400001525878906, 0.1: 26.35999870300293
+ft_lr_cifar ae_100         rate 0.8        interior True  0.0125: 22.65999984741211, 0.05: 30.03999900817871, 0.2: 39.53999710083008, 0.8: 45.7599983215332, 3.2: 7.819999694824219
+ft_lr_cifar scratch_1      rate 0.2        interior True  0.0125: 9.300000190734863, 0.05: 8.940000534057617, 0.2: 9.380000114440918, 0.8: 7.320000171661377
+ft_lr_cifar scratch_10     rate 0.025      interior True  0.00625: 27.919998168945312, 0.025: 30.260000228881836, 0.1: 24.139999389648438
+ft_lr_cifar scratch_100    rate 0.2        interior True  0.0125: 37.880001068115234, 0.05: 42.86000061035156, 0.2: 43.7400016784668, 0.8: 41.28000259399414
+Stored ft_lr_cifar in ./v2_decisions/r18.json
+[09:51:01] step 31/55: make_configs_v2.py ft_full --set r18 --dataset cifar
+make_configs_v2.py ft_full --set r18 --dataset cifar: 9 written, 0 unchanged
+[09:51:01] step 32/55: run_queue.py configs/v2/r18/ft_cifar
+DONE r18_ft_cifar_ae_1 in 01:36
+DONE r18_ft_cifar_ae_10 in 04:29
+DONE r18_ft_cifar_ae_100 in 14:52
+DONE r18_ft_cifar_dae_1 in 01:53
+DONE r18_ft_cifar_dae_10 in 03:46
+DONE r18_ft_cifar_dae_100 in 14:57
+DONE r18_ft_cifar_scratch_1 in 01:37
+DONE r18_ft_cifar_scratch_10 in 04:29
+DONE r18_ft_cifar_scratch_100 in 14:52
+9 done, 0 skipped, 0 failed
+[10:53:37] step 33/55: decide_v2.py ft_t3 --set r18 --dataset cifar
+ft_t3_cifar scratch_100    not applied (no half-length run (reduced CIFAR-100 procedure))
+ft_t3_cifar dae_100        not applied (no half-length run (reduced CIFAR-100 procedure))
+ft_t3_cifar ae_100         not applied (no half-length run (reduced CIFAR-100 procedure))
+ft_t3_cifar scratch_10     half 30.260000228881836 full 32.31999969482422 g 2.059999465942383 threshold 1.2927999877929688 met False
+ft_t3_cifar dae_10         half 37.18000030517578 full 37.540000915527344 g 0.3600006103515625 threshold 1.5016000366210938 met True
+ft_t3_cifar ae_10          half 31.400001525878906 full 33.13999938964844 g 1.7399978637695312 threshold 1.3255999755859376 met False
+ft_t3_cifar scratch_1      half 9.380000114440918 full 9.899999618530273 g 0.5199995040893555 threshold 0.5 met False
+ft_t3_cifar dae_1          half 13.799999237060547 full 12.960000038146973 g -0.8399991989135742 threshold 0.518400001525879 met True
+ft_t3_cifar ae_1           half 10.859999656677246 full 10.440000534057617 g -0.4199991226196289 threshold 0.5 met True
+ft_t3_cifar: to_double [], left_out [], x1_hours 0.00 (spent before 5.52)
+Stored ft_t3_cifar in ./v2_decisions/r18.json
+[10:53:37] step 34/55: make_configs_v2.py ft_double --set r18 --dataset cifar
+make_configs_v2.py ft_double --set r18 --dataset cifar: 0 written, 0 unchanged
+[10:53:38] step 35/55: skipped, no config file in configs/v2/r18/ft_double_cifar
+[10:53:38] step 36/55: decide_v2.py ft_models --set r18 --dataset cifar
+ft_models_cifar dae_1          r18_ft_cifar_dae_1                 value 12.960000038146973 T1 True T2 True T3 True
+ft_models_cifar dae_10         r18_ft_cifar_dae_10                value 37.540000915527344 T1 True T2 True T3 True
+ft_models_cifar dae_100        r18_ft_cifar_dae_100               value 66.5199966430664 T1 True T2 False T3 not applied
+ft_models_cifar ae_1           r18_ft_cifar_ae_1                  value 10.440000534057617 T1 True T2 True T3 True
+ft_models_cifar ae_10          r18_ft_cifar_ae_10                 value 33.13999938964844 T1 True T2 False T3 False
+ft_models_cifar ae_100         r18_ft_cifar_ae_100                value 61.63999938964844 T1 True T2 False T3 not applied
+ft_models_cifar scratch_1      r18_ft_cifar_scratch_1             value 9.899999618530273 T1 True T2 True T3 False
+ft_models_cifar scratch_10     r18_ft_cifar_scratch_10            value 32.31999969482422 T1 True T2 False T3 False
+ft_models_cifar scratch_100    r18_ft_cifar_scratch_100           value 65.26000213623047 T1 True T2 False T3 not applied
+Stored ft_models_cifar in ./v2_decisions/r18.json
+[10:53:38] step 37/55: make_configs_v2.py probe_tune --set r18
+make_configs_v2.py probe_tune --set r18: 10 written, 0 unchanged
+[10:53:38] step 38/55: run_queue.py configs/v2/r18/probe_tune
+DONE r18_lptune_cifar_ae in 01:19
+DONE r18_lptune_cifar_dae in 01:28
+DONE r18_lptune_cifar_random in 01:37
+DONE r18_lptune_cifar_random_raw in 01:27
+DONE r18_lptune_cifar_sup in 01:15
+DONE r18_lptune_tiny_ae in 02:36
+DONE r18_lptune_tiny_dae in 02:45
+DONE r18_lptune_tiny_random in 03:23
+DONE r18_lptune_tiny_random_raw in 03:23
+DONE r18_lptune_tiny_sup in 02:16
+10 done, 0 skipped, 0 failed
+[11:15:12] step 39/55: decide_v2.py probe_lr --set r18
+probe_lr tiny_random    rate 0.01       interior True  0.01: 4.820000171661377, 0.1: 4.639999866485596, 1: 4.300000190734863, 0.001: 2.690000057220459
+probe_lr tiny_random_raw rate 0.01       interior True  0.01: 8.180000305175781, 0.1: 7.619999885559082, 1: 5.960000038146973, 0.001: 4.920000076293945
+probe_lr tiny_ae        rate 0.1        interior True  0.01: 10.710000038146973, 0.1: 11.920000076293945, 1: 10.59999942779541
+probe_lr tiny_dae       rate 0.1        interior True  0.01: 15.80000114440918, 0.1: 17.190000534057617, 1: 15.90999984741211
+probe_lr tiny_sup       rate 0.1        interior True  0.01: 49.939998626708984, 0.1: 50.0, 1: 49.619998931884766
+probe_lr cifar_random   rate 0.01       interior True  0.01: 14.59999942779541, 0.1: 14.100000381469727, 1: 13.09999942779541, 0.001: 8.979999542236328
+probe_lr cifar_random_raw rate 0.1        interior True  0.01: 18.420000076293945, 0.1: 18.920000076293945, 1: 16.260000228881836
+probe_lr cifar_ae       rate 0.1        interior True  0.01: 23.639999389648438, 0.1: 25.940000534057617, 1: 24.479999542236328
+probe_lr cifar_dae      rate 0.1        interior True  0.01: 27.860000610351562, 0.1: 30.880001068115234, 1: 28.580001831054688
+probe_lr cifar_sup      rate 0.1        interior True  0.01: 65.06000518798828, 0.1: 65.16000366210938, 1: 64.92000579833984
+Stored probe_lr in ./v2_decisions/r18.json
+[11:15:12] step 40/55: make_configs_v2.py probe_alt --set r18
+make_configs_v2.py probe_alt --set r18: 30 written, 0 unchanged
+[11:15:13] step 41/55: run_queue.py configs/v2/r18/probe_alt
+DONE r18_lpalt_cifar_ae_batch in 00:52
+DONE r18_lpalt_cifar_ae_wdhigh in 00:36
+DONE r18_lpalt_cifar_ae_wdlow in 00:35
+DONE r18_lpalt_cifar_dae_batch in 00:51
+DONE r18_lpalt_cifar_dae_wdhigh in 00:35
+DONE r18_lpalt_cifar_dae_wdlow in 00:36
+DONE r18_lpalt_cifar_random_batch in 00:47
+DONE r18_lpalt_cifar_random_raw_batch in 00:51
+DONE r18_lpalt_cifar_random_raw_wdhigh in 00:38
+DONE r18_lpalt_cifar_random_raw_wdlow in 00:35
+DONE r18_lpalt_cifar_random_wdhigh in 00:38
+DONE r18_lpalt_cifar_random_wdlow in 00:40
+DONE r18_lpalt_cifar_sup_batch in 00:47
+DONE r18_lpalt_cifar_sup_wdhigh in 00:38
+DONE r18_lpalt_cifar_sup_wdlow in 00:37
+DONE r18_lpalt_tiny_ae_batch in 01:30
+DONE r18_lpalt_tiny_ae_wdhigh in 01:09
+DONE r18_lpalt_tiny_ae_wdlow in 01:03
+DONE r18_lpalt_tiny_dae_batch in 01:29
+DONE r18_lpalt_tiny_dae_wdhigh in 01:09
+DONE r18_lpalt_tiny_dae_wdlow in 01:03
+DONE r18_lpalt_tiny_random_batch in 01:25
+DONE r18_lpalt_tiny_random_raw_batch in 01:35
+DONE r18_lpalt_tiny_random_raw_wdhigh in 01:09
+DONE r18_lpalt_tiny_random_raw_wdlow in 01:09
+DONE r18_lpalt_tiny_random_wdhigh in 01:09
+DONE r18_lpalt_tiny_random_wdlow in 01:08
+DONE r18_lpalt_tiny_sup_batch in 01:31
+DONE r18_lpalt_tiny_sup_wdhigh in 01:07
+DONE r18_lpalt_tiny_sup_wdlow in 01:02
+30 done, 0 skipped, 0 failed
+[11:44:20] step 42/55: decide_v2.py probe_recipe --set r18
+probe_recipe tiny_random    choice wdhigh  base 4.820000171661377 (gap 6.429999828338623, candidate) | wdlow 4.840000152587891 (gap 6.369999885559082, candidate) | wdhigh 4.860000133514404 (gap 6.179999828338623, candidate) | batch 4.840000152587891 (gap 6.470000267028809, candidate)
+probe_recipe tiny_random_raw choice base    base 8.180000305175781 (gap 4.3899993896484375, candidate) | wdlow 8.180000305175781 (gap 4.420000076293945, candidate) | wdhigh 8.140000343322754 (gap 4.470000267028809, candidate) | batch 8.190000534057617 (gap 4.420000076293945, candidate)
+probe_recipe tiny_ae        choice batch   base 11.920000076293945 (gap 8.75, candidate) | wdlow 11.84000015258789 (gap 8.80000114440918, candidate) | wdhigh 11.609999656677246 (gap 7.0199995040893555) | batch 11.829999923706055 (gap 8.530000686645508, candidate)
+probe_recipe tiny_dae       choice wdhigh  base 17.190000534057617 (gap 10.530000686645508, candidate) | wdlow 17.209999084472656 (gap 10.229999542236328, candidate) | wdhigh 17.03999900817871 (gap 8.280000686645508, candidate) | batch 17.229999542236328 (gap 10.5, candidate)
+probe_recipe tiny_sup       choice wdhigh  base 50.0 (gap 48.61000061035156, candidate) | wdlow 50.0 (gap 48.61000061035156, candidate) | wdhigh 50.05000305175781 (gap 48.49999237060547, candidate) | batch 50.019996643066406 (gap 48.56999969482422, candidate)
+probe_recipe cifar_random   choice wdhigh  base 14.59999942779541 (gap 7.340001106262207, candidate) | wdlow 14.59999942779541 (gap 7.340001106262207, candidate) | wdhigh 14.619999885559082 (gap 7.2699995040893555, candidate) | batch 14.480000495910645 (gap 9.95999813079834, candidate)
+probe_recipe cifar_random_raw choice wdhigh  base 18.920000076293945 (gap 14.569997787475586) | wdlow 19.1200008392334 (gap 14.940000534057617) | wdhigh 19.5 (gap 13.09000015258789, candidate) | batch 18.940000534057617 (gap 15.339998245239258)
+probe_recipe cifar_ae       choice wdhigh  base 25.940000534057617 (gap 13.670000076293945, candidate) | wdlow 25.940000534057617 (gap 13.44999885559082, candidate) | wdhigh 25.979999542236328 (gap 11.360000610351562, candidate) | batch 25.96000099182129 (gap 13.539999008178711, candidate)
+probe_recipe cifar_dae      choice wdhigh  base 30.880001068115234 (gap 14.299999237060547, candidate) | wdlow 30.979999542236328 (gap 14.19000244140625, candidate) | wdhigh 30.68000030517578 (gap 12.450000762939453, candidate) | batch 30.880001068115234 (gap 15.019996643066406, candidate)
+probe_recipe cifar_sup      choice wdlow   base 65.16000366210938 (gap 34.659996032714844, candidate) | wdlow 65.18000030517578 (gap 34.63999938964844, candidate) | wdhigh 65.13999938964844 (gap 34.69000244140625, candidate) | batch 65.13999938964844 (gap 34.660003662109375, candidate)
+Stored probe_recipe in ./v2_decisions/r18.json
+[11:44:20] step 43/55: make_configs_v2.py probe_full --set r18
+make_configs_v2.py probe_full --set r18: 10 written, 0 unchanged
+[11:44:20] step 44/55: run_queue.py configs/v2/r18/probe
+DONE r18_lp_cifar_ae in 00:56
+DONE r18_lp_cifar_dae in 01:02
+DONE r18_lp_cifar_random in 01:01
+DONE r18_lp_cifar_random_raw in 00:56
+DONE r18_lp_cifar_sup in 01:00
+DONE r18_lp_tiny_ae in 02:40
+DONE r18_lp_tiny_dae in 01:41
+DONE r18_lp_tiny_random in 01:50
+DONE r18_lp_tiny_random_raw in 01:40
+DONE r18_lp_tiny_sup in 01:38
+10 done, 0 skipped, 0 failed
+[11:58:51] step 45/55: decide_v2.py probe_t3 --set r18
+probe_t3 tiny_random    half 4.860000133514404 full 4.889999866485596 g 0.029999732971191406 threshold 0.5 met True
+probe_t3 tiny_random_raw half 8.180000305175781 full 8.210000038146973 g 0.029999732971191406 threshold 0.5 met True
+probe_t3 tiny_ae        half 11.829999923706055 full 11.869999885559082 g 0.039999961853027344 threshold 0.5 met True
+probe_t3 tiny_dae       half 17.03999900817871 full 17.06999969482422 g 0.030000686645507812 threshold 0.6827999877929688 met True
+probe_t3 tiny_sup       half 50.05000305175781 full 50.0 g -0.0500030517578125 threshold 2.0 met True
+probe_t3 cifar_random   half 14.619999885559082 full 14.579999923706055 g -0.039999961853027344 threshold 0.5831999969482422 met True
+probe_t3 cifar_random_raw half 19.5 full 19.779998779296875 g 0.279998779296875 threshold 0.791199951171875 met True
+probe_t3 cifar_ae       half 25.979999542236328 full 26.219999313354492 g 0.23999977111816406 threshold 1.0487999725341797 met True
+probe_t3 cifar_dae      half 30.68000030517578 full 30.799999237060547 g 0.11999893188476562 threshold 1.231999969482422 met True
+probe_t3 cifar_sup      half 65.18000030517578 full 65.22000122070312 g 0.04000091552734375 threshold 2.608800048828125 met True
+probe_t3: to_double [], left_out [], x1_hours 0.00 (spent before 0.00)
+Stored probe_t3 in ./v2_decisions/r18.json
+[11:58:51] step 46/55: make_configs_v2.py probe_double --set r18
+make_configs_v2.py probe_double --set r18: 0 written, 0 unchanged
+[11:58:51] step 47/55: skipped, no config file in configs/v2/r18/probe_double
+[11:58:51] step 48/55: decide_v2.py probe_models --set r18
+probe_models tiny_random    r18_lp_tiny_random                 value 4.889999866485596 T1 True T2 True T3 True
+probe_models tiny_random_raw r18_lp_tiny_random_raw             value 8.210000038146973 T1 True T2 True T3 True
+probe_models tiny_ae        r18_lp_tiny_ae                     value 11.869999885559082 T1 True T2 True T3 True
+probe_models tiny_dae       r18_lp_tiny_dae                    value 17.06999969482422 T1 True T2 True T3 True
+probe_models tiny_sup       r18_lp_tiny_sup                    value 50.0 T1 True T2 True T3 True
+probe_models cifar_random   r18_lp_cifar_random                value 14.579999923706055 T1 True T2 True T3 True
+probe_models cifar_random_raw r18_lp_cifar_random_raw            value 19.779998779296875 T1 True T2 True T3 True
+probe_models cifar_ae       r18_lp_cifar_ae                    value 26.219999313354492 T1 True T2 True T3 True
+probe_models cifar_dae      r18_lp_cifar_dae                   value 30.799999237060547 T1 True T2 True T3 True
+probe_models cifar_sup      r18_lp_cifar_sup                   value 65.22000122070312 T1 True T2 True T3 True
+Stored probe_models in ./v2_decisions/r18.json
+[11:58:51] step 49/55: make_configs_v2.py pretrain_gain --set r18
+make_configs_v2.py pretrain_gain --set r18: 6 written, 0 unchanged
+[11:58:51] step 50/55: run_queue.py configs/v2/r18/pretrain_gain
+DONE r18_gain_knn_cifar_ae in 00:16
+DONE r18_gain_knn_cifar_dae in 00:14
+DONE r18_gain_lp_cifar_ae in 00:55
+DONE r18_gain_lp_cifar_dae in 00:55
+DONE r18_gain_lp_tiny_ae in 02:39
+DONE r18_gain_lp_tiny_dae in 01:37
+6 done, 0 skipped, 0 failed
+[12:05:30] step 51/55: make_configs_v2.py frozen --set r18
+make_configs_v2.py frozen --set r18: 19 written, 0 unchanged
+[12:05:30] step 52/55: run_queue.py configs/v2/r18/knn
+DONE r18_knn_cifar_ae in 00:16
+DONE r18_knn_cifar_dae in 00:14
+DONE r18_knn_cifar_random in 00:14
+DONE r18_knn_cifar_random_raw in 00:14
+DONE r18_knn_cifar_sup in 00:14
+DONE r18_knn_tiny_ae in 00:24
+DONE r18_knn_tiny_ae_rawbn in 00:26
+DONE r18_knn_tiny_dae in 00:26
+DONE r18_knn_tiny_dae_rawbn in 00:26
+DONE r18_knn_tiny_random in 00:26
+DONE r18_knn_tiny_random_raw in 00:26
+DONE r18_knn_tiny_sup in 00:27
+DONE r18_knn_tiny_sup_rawbn in 00:26
+13 done, 0 skipped, 0 failed
+[12:10:19] step 53/55: run_queue.py configs/v2/r18/layer_check
+DONE r18_layers_ae in 01:18
+DONE r18_layers_dae in 01:18
+DONE r18_layers_random in 01:18
+DONE r18_layers_random_raw in 01:18
+DONE r18_layers_sup in 01:18
+5 done, 0 skipped, 0 failed
+[12:16:51] step 54/55: run_queue.py configs/v2/r18/severity_pilot
+DONE r18_severity_pilot in 00:58
+1 done, 0 skipped, 0 failed
+[12:17:49] step 55/55: decide_v2.py standard --set r18
+standard pretrain   dae            value 12.710000574588776 T1 True (proxy) T2 True T3 False T4 True -> not met (T3 not met: lower bound)
+standard pretrain   ae             value 9.640000015497208 T1 True (proxy) T2 True T3 True T4 True -> met
+standard cell tiny  dae_1          value 6.960000038146973 T1 True (half) T2 True T3 True T4 True -> met
+standard cell tiny  dae_10         value 20.850000381469727 T1 True (half) T2 True T3 True T4 True -> met
+standard cell tiny  dae_100        value 52.3599967956543 T1 True (proxy) T2 False T3 True T4 True -> not met
+standard cell tiny  ae_1           value 6.340000152587891 T1 True (half) T2 True T3 True T4 True -> met
+standard cell tiny  ae_10          value 20.56999969482422 T1 True (half) T2 False T3 True T4 True -> not met
+standard cell tiny  ae_100         value 43.30999755859375 T1 True (proxy) T2 False T3 True T4 True -> not met
+standard cell tiny  scratch_1      value 5.670000076293945 T1 True (half) T2 True T3 True T4 True -> met
+standard cell tiny  scratch_10     value 20.229999542236328 T1 True (half) T2 True T3 True T4 True -> met
+standard cell tiny  scratch_100    value 49.810001373291016 T1 True (half) T2 False T3 True T4 True -> not met
+standard cell cifar dae_1          value 12.960000038146973 T1 True (half) T2 True T3 True T4 not applied -> met
+standard cell cifar dae_10         value 37.540000915527344 T1 True (half) T2 True T3 True T4 not applied -> met
+standard cell cifar dae_100        value 66.5199966430664 T1 True (proxy) T2 False T3 not applied T4 not applied -> not met
+standard cell cifar ae_1           value 10.440000534057617 T1 True (half) T2 True T3 True T4 not applied -> met
+standard cell cifar ae_10          value 33.13999938964844 T1 True (half) T2 False T3 False T4 not applied -> not met
+standard cell cifar ae_100         value 61.63999938964844 T1 True (proxy) T2 False T3 not applied T4 not applied -> not met
+standard cell cifar scratch_1      value 9.899999618530273 T1 True (half) T2 True T3 False T4 not applied -> not met
+standard cell cifar scratch_10     value 32.31999969482422 T1 True (half) T2 False T3 False T4 not applied -> not met
+standard cell cifar scratch_100    value 65.26000213623047 T1 True (proxy) T2 False T3 not applied T4 not applied -> not met
+standard probe      tiny_random    value 4.889999866485596 T1 True (half) T2 True T3 True T4 True -> met
+standard probe      tiny_random_raw value 8.210000038146973 T1 True (half) T2 True T3 True T4 True -> met
+standard probe      tiny_ae        value 11.869999885559082 T1 True (half) T2 True T3 True T4 True -> met
+standard probe      tiny_dae       value 17.06999969482422 T1 True (half) T2 True T3 True T4 True -> met
+standard probe      tiny_sup       value 50.0 T1 True (half) T2 True T3 True T4 True -> met
+standard probe      cifar_random   value 14.579999923706055 T1 True (half) T2 True T3 True T4 True -> met
+standard probe      cifar_random_raw value 19.779998779296875 T1 True (half) T2 True T3 True T4 True -> met
+standard probe      cifar_ae       value 26.219999313354492 T1 True (half) T2 True T3 True T4 True -> met
+standard probe      cifar_dae      value 30.799999237060547 T1 True (half) T2 True T3 True T4 True -> met
+standard probe      cifar_sup      value 65.22000122070312 T1 True (half) T2 True T3 True T4 True -> met
+pretrain_gain ae tiny linear_probe reported 11.869999885559082 shorter 12.139999389648438 d -0.26999950408935547
+pretrain_gain ae tiny knn          reported 9.640000015497208 shorter 9.269999712705612 d 0.37000030279159546
+pretrain_gain ae cifar linear_probe reported 26.219999313354492 shorter 25.81999969482422 d 0.39999961853027344
+pretrain_gain ae cifar knn          reported 23.240000009536743 shorter 23.05999994277954 d 0.18000006675720215
+pretrain_gain dae tiny linear_probe reported 17.06999969482422 shorter 16.200000762939453 d 0.8699989318847656
+pretrain_gain dae tiny knn          reported 12.710000574588776 shorter 12.139999866485596 d 0.5700007081031799
+pretrain_gain dae cifar linear_probe reported 30.799999237060547 shorter 30.19999885559082 d 0.6000003814697266
+pretrain_gain dae cifar knn          reported 25.699999928474426 shorter 25.619998574256897 d 0.0800013542175293
+severity_pilot gaussian_blur  weakest 0.8473999999999999 strongest 0.106 pass True
+severity_pilot contrast       weakest 0.8146 strongest 0.1332 pass True
+severity_pilot jpeg           weakest 0.8996 strongest 0.5274 pass True
+severity_pilot pixelate       weakest 0.7272 strongest 0.18059999999999998 pass True
+standard: 19 of 30 models meet the standard
+standard: 3 of the 19 that meet it have a check not applied or not done: cell cifar dae_1 (T4 not applied); cell cifar dae_10 (T4 not applied); cell cifar ae_1 (T4 not applied)
+Stored standard, pretrain_gain, severity_pilot in ./v2_decisions/r18.json
+CHAIN finals OK

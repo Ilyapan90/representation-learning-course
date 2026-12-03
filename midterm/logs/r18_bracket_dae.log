@@ -1,0 +1,86 @@
+===== 2026-12-01 00:57:26 start: train.py --config configs/v2/r18/bracket/r18_bracket_dae.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name    | Type       | Params | Mode  | FLOPs
+-------------------------------------------------------
+0 | encoder | ResNet     | 11.2 M | train | 0    
+1 | decoder | Sequential | 2.5 M  | train | 0    
+2 | loss_fn | MSELoss    | 0      | train | 0    
+-------------------------------------------------------
+13.7 M    Trainable params
+0         Non-trainable params
+13.7 M    Total params
+54.702    Total estimated model params size (MB)
+90        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_bracket_dae] epoch 1/5 | train_loss 0.5542 | val_loss 0.4650 | val_clean_mse 0.4253 | val_knn_top1 6.42 | 00:02:27
+[r18_bracket_dae] epoch 2/5 | train_loss 0.4440 | val_loss 0.4329 | val_clean_mse 0.3613 | val_knn_top1 6.98 | 00:04:53
+[r18_bracket_dae] epoch 3/5 | train_loss 0.4236 | val_loss 0.4119 | val_clean_mse 0.3297 | val_knn_top1 8.44 | 00:07:20
+[r18_bracket_dae] epoch 4/5 | train_loss 0.4104 | val_loss 0.4024 | val_clean_mse 0.3224 | val_knn_top1 8.50 | 00:09:46
+[r18_bracket_dae] epoch 5/5 | train_loss 0.4054 | val_loss 0.4006 | val_clean_mse 0.3186 | val_knn_top1 8.47 | 00:12:32
+`Trainer.fit` stopped: `max_epochs=5` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name    | Type       | Params | Mode  | FLOPs
+-------------------------------------------------------
+0 | encoder | ResNet     | 11.2 M | train | 0    
+1 | decoder | Sequential | 2.5 M  | train | 0    
+2 | loss_fn | MSELoss    | 0      | train | 0    
+-------------------------------------------------------
+13.7 M    Trainable params
+0         Non-trainable params
+13.7 M    Total params
+54.702    Total estimated model params size (MB)
+90        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[r18_bracket_dae] epoch 1/5 | train_loss 0.5220 | val_loss 0.4531 | val_clean_mse 0.3803 | val_knn_top1 6.30 | 00:02:27
+[r18_bracket_dae] epoch 2/5 | train_loss 0.4334 | val_loss 0.4214 | val_clean_mse 0.3461 | val_knn_top1 8.51 | 00:04:54
+[r18_bracket_dae] epoch 3/5 | train_loss 0.4108 | val_loss 0.4006 | val_clean_mse 0.3159 | val_knn_top1 8.66 | 00:07:20
+[r18_bracket_dae] epoch 4/5 | train_loss 0.3990 | val_loss 0.3903 | val_clean_mse 0.3022 | val_knn_top1 9.12 | 00:09:47
+[r18_bracket_dae] epoch 5/5 | train_loss 0.3923 | val_loss 0.3875 | val_clean_mse 0.2990 | val_knn_top1 9.00 | 00:12:33
+`Trainer.fit` stopped: `max_epochs=5` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name    | Type       | Params | Mode  | FLOPs
+-------------------------------------------------------
+0 | encoder | ResNet     | 11.2 M | train | 0    
+1 | decoder | Sequential | 2.5 M  | train | 0    
+2 | loss_fn | MSELoss    | 0      | train | 0    
+-------------------------------------------------------
+13.7 M    Trainable params
+0         Non-trainable params
+13.7 M    Total params
+54.702    Total estimated model params size (MB)
+90        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[r18_bracket_dae] epoch 1/5 | train_loss 0.5104 | val_loss 0.4602 | val_clean_mse 0.3897 | val_knn_top1 6.37 | 00:02:27
+[r18_bracket_dae] epoch 2/5 | train_loss 0.4321 | val_loss 0.4164 | val_clean_mse 0.3397 | val_knn_top1 7.84 | 00:04:54
+[r18_bracket_dae] epoch 3/5 | train_loss 0.4082 | val_loss 0.3975 | val_clean_mse 0.3130 | val_knn_top1 8.17 | 00:07:22
+[r18_bracket_dae] epoch 4/5 | train_loss 0.3948 | val_loss 0.3854 | val_clean_mse 0.2951 | val_knn_top1 8.44 | 00:09:49
+[r18_bracket_dae] epoch 5/5 | train_loss 0.3867 | val_loss 0.3814 | val_clean_mse 0.2902 | val_knn_top1 8.44 | 00:12:34
+`Trainer.fit` stopped: `max_epochs=5` reached.
+Training is done.
+Results written to results/v2_bracket/r18_bracket_dae.json

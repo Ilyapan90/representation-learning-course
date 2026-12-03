@@ -1,0 +1,133 @@
+===== 2026-12-03 04:11:12 start: train.py --config configs/v2/r18/evidence/r18_evidence_tiny_sup_strong_double.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/callbacks/model_checkpoint.py:881: Checkpoint directory ~/Projects/representation-learning-midterm/representation-learning-course/midterm/checkpoints/r18_evidence_tiny_sup_strong_double/resume exists and is not empty.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 102 K  | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.3 M    Trainable params
+0         Non-trainable params
+11.3 M    Total params
+45.116    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_evidence_tiny_sup_strong_double] epoch 1/96 | train_loss 4.8660 | val_loss 4.5631 | train_top1 4.44 | val_top1 7.10 | val_top5 21.68 | 00:00:57
+[r18_evidence_tiny_sup_strong_double] epoch 2/96 | train_loss 4.1963 | val_loss 4.2559 | train_top1 11.11 | val_top1 11.33 | val_top5 29.87 | 00:01:54
+[r18_evidence_tiny_sup_strong_double] epoch 3/96 | train_loss 3.9027 | val_loss 3.9426 | train_top1 15.20 | val_top1 14.73 | val_top5 37.47 | 00:02:51
+[r18_evidence_tiny_sup_strong_double] epoch 4/96 | train_loss 3.7621 | val_loss 4.1181 | train_top1 17.22 | val_top1 13.21 | val_top5 33.85 | 00:03:48
+[r18_evidence_tiny_sup_strong_double] epoch 5/96 | train_loss 3.7152 | val_loss 4.0368 | train_top1 18.12 | val_top1 14.13 | val_top5 36.15 | 00:04:45
+[r18_evidence_tiny_sup_strong_double] epoch 6/96 | train_loss 3.6554 | val_loss 3.7838 | train_top1 19.25 | val_top1 17.68 | val_top5 40.43 | 00:05:42
+[r18_evidence_tiny_sup_strong_double] epoch 7/96 | train_loss 3.6020 | val_loss 4.0395 | train_top1 20.17 | val_top1 15.42 | val_top5 37.14 | 00:06:40
+[r18_evidence_tiny_sup_strong_double] epoch 8/96 | train_loss 3.5507 | val_loss 4.3477 | train_top1 21.03 | val_top1 12.30 | val_top5 31.14 | 00:07:36
+[r18_evidence_tiny_sup_strong_double] epoch 9/96 | train_loss 3.5113 | val_loss 3.6662 | train_top1 21.63 | val_top1 19.71 | val_top5 43.42 | 00:08:33
+[r18_evidence_tiny_sup_strong_double] epoch 10/96 | train_loss 3.4890 | val_loss 3.9036 | train_top1 22.00 | val_top1 17.97 | val_top5 39.48 | 00:09:30
+[r18_evidence_tiny_sup_strong_double] epoch 11/96 | train_loss 3.4571 | val_loss 3.5542 | train_top1 22.67 | val_top1 21.29 | val_top5 46.60 | 00:10:27
+[r18_evidence_tiny_sup_strong_double] epoch 12/96 | train_loss 3.4249 | val_loss 3.5406 | train_top1 23.14 | val_top1 21.21 | val_top5 46.73 | 00:11:25
+[r18_evidence_tiny_sup_strong_double] epoch 13/96 | train_loss 3.4140 | val_loss 3.7243 | train_top1 23.33 | val_top1 19.42 | val_top5 43.17 | 00:12:22
+[r18_evidence_tiny_sup_strong_double] epoch 14/96 | train_loss 3.4025 | val_loss 3.4503 | train_top1 23.45 | val_top1 23.01 | val_top5 48.23 | 00:13:19
+[r18_evidence_tiny_sup_strong_double] epoch 15/96 | train_loss 3.3771 | val_loss 3.5218 | train_top1 23.97 | val_top1 22.34 | val_top5 47.37 | 00:14:16
+[r18_evidence_tiny_sup_strong_double] epoch 16/96 | train_loss 3.3724 | val_loss 3.5101 | train_top1 24.14 | val_top1 21.98 | val_top5 48.00 | 00:15:13
+[r18_evidence_tiny_sup_strong_double] epoch 17/96 | train_loss 3.3510 | val_loss 3.4223 | train_top1 24.49 | val_top1 23.44 | val_top5 48.88 | 00:16:10
+[r18_evidence_tiny_sup_strong_double] epoch 18/96 | train_loss 3.3459 | val_loss 3.4123 | train_top1 24.47 | val_top1 23.36 | val_top5 49.23 | 00:17:07
+[r18_evidence_tiny_sup_strong_double] epoch 19/96 | train_loss 3.3289 | val_loss 3.7369 | train_top1 24.67 | val_top1 18.89 | val_top5 43.79 | 00:18:04
+[r18_evidence_tiny_sup_strong_double] epoch 20/96 | train_loss 3.3226 | val_loss 3.7592 | train_top1 24.83 | val_top1 19.76 | val_top5 42.85 | 00:19:01
+[r18_evidence_tiny_sup_strong_double] epoch 21/96 | train_loss 3.3091 | val_loss 3.4171 | train_top1 25.29 | val_top1 23.61 | val_top5 49.53 | 00:19:58
+[r18_evidence_tiny_sup_strong_double] epoch 22/96 | train_loss 3.2969 | val_loss 3.3775 | train_top1 25.41 | val_top1 24.74 | val_top5 50.34 | 00:20:55
+[r18_evidence_tiny_sup_strong_double] epoch 23/96 | train_loss 3.2923 | val_loss 3.4582 | train_top1 25.56 | val_top1 23.03 | val_top5 49.25 | 00:21:52
+[r18_evidence_tiny_sup_strong_double] epoch 24/96 | train_loss 3.2790 | val_loss 3.4645 | train_top1 25.73 | val_top1 23.05 | val_top5 48.25 | 00:22:49
+[r18_evidence_tiny_sup_strong_double] epoch 25/96 | train_loss 3.2660 | val_loss 3.3612 | train_top1 25.88 | val_top1 24.89 | val_top5 50.38 | 00:23:46
+[r18_evidence_tiny_sup_strong_double] epoch 26/96 | train_loss 3.2552 | val_loss 3.2798 | train_top1 26.21 | val_top1 25.65 | val_top5 51.50 | 00:24:44
+[r18_evidence_tiny_sup_strong_double] epoch 27/96 | train_loss 3.2542 | val_loss 3.4845 | train_top1 26.10 | val_top1 22.46 | val_top5 47.86 | 00:25:41
+[r18_evidence_tiny_sup_strong_double] epoch 28/96 | train_loss 3.2298 | val_loss 3.3664 | train_top1 26.66 | val_top1 24.19 | val_top5 51.30 | 00:26:38
+[r18_evidence_tiny_sup_strong_double] epoch 29/96 | train_loss 3.2268 | val_loss 3.2178 | train_top1 26.63 | val_top1 26.64 | val_top5 53.65 | 00:27:35
+[r18_evidence_tiny_sup_strong_double] epoch 30/96 | train_loss 3.2072 | val_loss 3.3160 | train_top1 26.87 | val_top1 25.63 | val_top5 51.20 | 00:28:32
+[r18_evidence_tiny_sup_strong_double] epoch 31/96 | train_loss 3.1992 | val_loss 3.5120 | train_top1 27.18 | val_top1 22.77 | val_top5 48.19 | 00:29:29
+[r18_evidence_tiny_sup_strong_double] epoch 32/96 | train_loss 3.1820 | val_loss 3.3612 | train_top1 27.45 | val_top1 24.23 | val_top5 50.76 | 00:30:26
+[r18_evidence_tiny_sup_strong_double] epoch 33/96 | train_loss 3.1670 | val_loss 3.3919 | train_top1 27.56 | val_top1 24.68 | val_top5 50.49 | 00:31:23
+[r18_evidence_tiny_sup_strong_double] epoch 34/96 | train_loss 3.1588 | val_loss 3.3207 | train_top1 27.94 | val_top1 25.45 | val_top5 52.33 | 00:32:20
+[r18_evidence_tiny_sup_strong_double] epoch 35/96 | train_loss 3.1493 | val_loss 3.2968 | train_top1 28.00 | val_top1 26.26 | val_top5 52.80 | 00:33:17
+[r18_evidence_tiny_sup_strong_double] epoch 36/96 | train_loss 3.1258 | val_loss 3.3904 | train_top1 28.43 | val_top1 25.14 | val_top5 51.10 | 00:34:14
+[r18_evidence_tiny_sup_strong_double] epoch 37/96 | train_loss 3.1177 | val_loss 3.3810 | train_top1 28.53 | val_top1 24.40 | val_top5 51.53 | 00:35:11
+[r18_evidence_tiny_sup_strong_double] epoch 38/96 | train_loss 3.1083 | val_loss 3.2157 | train_top1 28.78 | val_top1 27.26 | val_top5 53.64 | 00:36:08
+[r18_evidence_tiny_sup_strong_double] epoch 39/96 | train_loss 3.0785 | val_loss 3.3529 | train_top1 29.21 | val_top1 25.29 | val_top5 51.58 | 00:37:06
+[r18_evidence_tiny_sup_strong_double] epoch 40/96 | train_loss 3.0695 | val_loss 3.4057 | train_top1 29.57 | val_top1 25.90 | val_top5 50.46 | 00:38:03
+[r18_evidence_tiny_sup_strong_double] epoch 41/96 | train_loss 3.0523 | val_loss 3.2065 | train_top1 29.78 | val_top1 27.40 | val_top5 54.00 | 00:39:00
+[r18_evidence_tiny_sup_strong_double] epoch 42/96 | train_loss 3.0350 | val_loss 3.0983 | train_top1 29.98 | val_top1 29.49 | val_top5 56.32 | 00:39:57
+[r18_evidence_tiny_sup_strong_double] epoch 43/96 | train_loss 3.0175 | val_loss 3.1512 | train_top1 30.28 | val_top1 28.65 | val_top5 54.16 | 00:40:54
+[r18_evidence_tiny_sup_strong_double] epoch 44/96 | train_loss 3.0030 | val_loss 3.0993 | train_top1 30.67 | val_top1 28.35 | val_top5 56.45 | 00:41:51
+[r18_evidence_tiny_sup_strong_double] epoch 45/96 | train_loss 2.9842 | val_loss 3.0852 | train_top1 31.05 | val_top1 29.99 | val_top5 56.85 | 00:42:48
+[r18_evidence_tiny_sup_strong_double] epoch 46/96 | train_loss 2.9638 | val_loss 3.1297 | train_top1 31.33 | val_top1 28.19 | val_top5 55.52 | 00:43:46
+[r18_evidence_tiny_sup_strong_double] epoch 47/96 | train_loss 2.9355 | val_loss 3.0939 | train_top1 32.01 | val_top1 29.57 | val_top5 56.04 | 00:44:43
+[r18_evidence_tiny_sup_strong_double] epoch 48/96 | train_loss 2.9265 | val_loss 3.0921 | train_top1 32.18 | val_top1 29.15 | val_top5 56.30 | 00:45:40
+[r18_evidence_tiny_sup_strong_double] epoch 49/96 | train_loss 2.8976 | val_loss 3.0079 | train_top1 32.49 | val_top1 31.22 | val_top5 57.34 | 00:46:37
+[r18_evidence_tiny_sup_strong_double] epoch 50/96 | train_loss 2.8822 | val_loss 3.0569 | train_top1 32.78 | val_top1 30.30 | val_top5 56.80 | 00:47:34
+[r18_evidence_tiny_sup_strong_double] epoch 51/96 | train_loss 2.8559 | val_loss 3.1393 | train_top1 33.39 | val_top1 28.84 | val_top5 55.60 | 00:48:31
+[r18_evidence_tiny_sup_strong_double] epoch 52/96 | train_loss 2.8381 | val_loss 2.9039 | train_top1 33.74 | val_top1 32.73 | val_top5 60.33 | 00:49:28
+[r18_evidence_tiny_sup_strong_double] epoch 53/96 | train_loss 2.8087 | val_loss 2.9671 | train_top1 34.21 | val_top1 31.90 | val_top5 58.83 | 00:50:26
+[r18_evidence_tiny_sup_strong_double] epoch 54/96 | train_loss 2.7912 | val_loss 2.8546 | train_top1 34.77 | val_top1 33.92 | val_top5 61.18 | 00:51:23
+[r18_evidence_tiny_sup_strong_double] epoch 55/96 | train_loss 2.7620 | val_loss 2.9221 | train_top1 35.01 | val_top1 32.74 | val_top5 60.96 | 00:52:20
+[r18_evidence_tiny_sup_strong_double] epoch 56/96 | train_loss 2.7335 | val_loss 2.9391 | train_top1 35.64 | val_top1 33.30 | val_top5 59.62 | 00:53:17
+[r18_evidence_tiny_sup_strong_double] epoch 57/96 | train_loss 2.7127 | val_loss 3.0520 | train_top1 36.14 | val_top1 30.94 | val_top5 57.44 | 00:54:14
+[r18_evidence_tiny_sup_strong_double] epoch 58/96 | train_loss 2.6861 | val_loss 2.8450 | train_top1 36.87 | val_top1 34.73 | val_top5 61.21 | 00:55:11
+[r18_evidence_tiny_sup_strong_double] epoch 59/96 | train_loss 2.6592 | val_loss 2.8474 | train_top1 37.22 | val_top1 34.23 | val_top5 61.46 | 00:56:08
+[r18_evidence_tiny_sup_strong_double] epoch 60/96 | train_loss 2.6238 | val_loss 2.7257 | train_top1 37.91 | val_top1 36.27 | val_top5 63.14 | 00:57:06
+[r18_evidence_tiny_sup_strong_double] epoch 61/96 | train_loss 2.5972 | val_loss 2.7146 | train_top1 38.35 | val_top1 37.34 | val_top5 64.06 | 00:58:03
+[r18_evidence_tiny_sup_strong_double] epoch 62/96 | train_loss 2.5577 | val_loss 2.8752 | train_top1 39.29 | val_top1 34.19 | val_top5 60.84 | 00:59:00
+[r18_evidence_tiny_sup_strong_double] epoch 63/96 | train_loss 2.5310 | val_loss 2.9023 | train_top1 39.67 | val_top1 34.42 | val_top5 60.67 | 00:59:57
+[r18_evidence_tiny_sup_strong_double] epoch 64/96 | train_loss 2.4968 | val_loss 2.6112 | train_top1 40.31 | val_top1 38.81 | val_top5 65.80 | 01:00:54
+[r18_evidence_tiny_sup_strong_double] epoch 65/96 | train_loss 2.4561 | val_loss 2.7187 | train_top1 41.24 | val_top1 36.78 | val_top5 63.95 | 01:01:51
+[r18_evidence_tiny_sup_strong_double] epoch 66/96 | train_loss 2.4277 | val_loss 2.6908 | train_top1 41.65 | val_top1 36.82 | val_top5 63.91 | 01:02:48
+[r18_evidence_tiny_sup_strong_double] epoch 67/96 | train_loss 2.3929 | val_loss 2.7606 | train_top1 42.33 | val_top1 36.93 | val_top5 63.42 | 01:03:45
+[r18_evidence_tiny_sup_strong_double] epoch 68/96 | train_loss 2.3487 | val_loss 2.6719 | train_top1 43.20 | val_top1 38.01 | val_top5 65.07 | 01:04:42
+[r18_evidence_tiny_sup_strong_double] epoch 69/96 | train_loss 2.3136 | val_loss 2.6269 | train_top1 44.02 | val_top1 39.39 | val_top5 65.72 | 01:05:40
+[r18_evidence_tiny_sup_strong_double] epoch 70/96 | train_loss 2.2723 | val_loss 2.5751 | train_top1 44.84 | val_top1 39.70 | val_top5 67.02 | 01:06:37
+[r18_evidence_tiny_sup_strong_double] epoch 71/96 | train_loss 2.2306 | val_loss 2.6247 | train_top1 45.51 | val_top1 39.02 | val_top5 66.10 | 01:07:34
+[r18_evidence_tiny_sup_strong_double] epoch 72/96 | train_loss 2.1927 | val_loss 2.4394 | train_top1 46.45 | val_top1 43.13 | val_top5 69.02 | 01:08:31
+[r18_evidence_tiny_sup_strong_double] epoch 73/96 | train_loss 2.1351 | val_loss 2.4387 | train_top1 47.55 | val_top1 42.91 | val_top5 69.17 | 01:09:28
+[r18_evidence_tiny_sup_strong_double] epoch 74/96 | train_loss 2.0917 | val_loss 2.4815 | train_top1 48.37 | val_top1 42.23 | val_top5 68.67 | 01:10:25
+[r18_evidence_tiny_sup_strong_double] epoch 75/96 | train_loss 2.0512 | val_loss 2.4374 | train_top1 49.40 | val_top1 42.87 | val_top5 69.83 | 01:11:23
+[r18_evidence_tiny_sup_strong_double] epoch 76/96 | train_loss 1.9946 | val_loss 2.3905 | train_top1 50.65 | val_top1 44.72 | val_top5 70.79 | 01:12:20
+[r18_evidence_tiny_sup_strong_double] epoch 77/96 | train_loss 1.9360 | val_loss 2.3925 | train_top1 51.75 | val_top1 44.25 | val_top5 70.29 | 01:13:17
+[r18_evidence_tiny_sup_strong_double] epoch 78/96 | train_loss 1.8781 | val_loss 2.2557 | train_top1 53.12 | val_top1 46.32 | val_top5 72.69 | 01:14:14
+[r18_evidence_tiny_sup_strong_double] epoch 79/96 | train_loss 1.8205 | val_loss 2.3422 | train_top1 54.38 | val_top1 45.34 | val_top5 71.22 | 01:15:11
+[r18_evidence_tiny_sup_strong_double] epoch 80/96 | train_loss 1.7623 | val_loss 2.2732 | train_top1 55.61 | val_top1 47.15 | val_top5 72.49 | 01:16:08
+[r18_evidence_tiny_sup_strong_double] epoch 81/96 | train_loss 1.6982 | val_loss 2.3583 | train_top1 56.92 | val_top1 45.71 | val_top5 71.77 | 01:17:05
+[r18_evidence_tiny_sup_strong_double] epoch 82/96 | train_loss 1.6355 | val_loss 2.2376 | train_top1 58.52 | val_top1 48.37 | val_top5 73.31 | 01:18:03
+[r18_evidence_tiny_sup_strong_double] epoch 83/96 | train_loss 1.5626 | val_loss 2.2363 | train_top1 60.18 | val_top1 48.36 | val_top5 73.27 | 01:19:00
+[r18_evidence_tiny_sup_strong_double] epoch 84/96 | train_loss 1.4918 | val_loss 2.2696 | train_top1 61.81 | val_top1 47.88 | val_top5 72.84 | 01:19:57
+[r18_evidence_tiny_sup_strong_double] epoch 85/96 | train_loss 1.4152 | val_loss 2.2358 | train_top1 63.65 | val_top1 49.02 | val_top5 73.87 | 01:20:54
+[r18_evidence_tiny_sup_strong_double] epoch 86/96 | train_loss 1.3460 | val_loss 2.1717 | train_top1 65.25 | val_top1 50.27 | val_top5 75.14 | 01:21:51
+[r18_evidence_tiny_sup_strong_double] epoch 87/96 | train_loss 1.2733 | val_loss 2.2033 | train_top1 67.30 | val_top1 50.09 | val_top5 75.04 | 01:22:48
+[r18_evidence_tiny_sup_strong_double] epoch 88/96 | train_loss 1.1949 | val_loss 2.1760 | train_top1 69.22 | val_top1 50.86 | val_top5 75.23 | 01:23:45
+[r18_evidence_tiny_sup_strong_double] epoch 89/96 | train_loss 1.1294 | val_loss 2.1370 | train_top1 70.91 | val_top1 52.08 | val_top5 75.76 | 01:24:43
+[r18_evidence_tiny_sup_strong_double] epoch 90/96 | train_loss 1.0700 | val_loss 2.1510 | train_top1 72.50 | val_top1 52.12 | val_top5 76.12 | 01:25:40
+[r18_evidence_tiny_sup_strong_double] epoch 91/96 | train_loss 1.0112 | val_loss 2.1445 | train_top1 74.25 | val_top1 52.03 | val_top5 76.04 | 01:26:37
+[r18_evidence_tiny_sup_strong_double] epoch 92/96 | train_loss 0.9650 | val_loss 2.1564 | train_top1 75.31 | val_top1 51.88 | val_top5 75.64 | 01:27:34
+[r18_evidence_tiny_sup_strong_double] epoch 93/96 | train_loss 0.9285 | val_loss 2.1524 | train_top1 76.44 | val_top1 52.59 | val_top5 75.91 | 01:28:31
+[r18_evidence_tiny_sup_strong_double] epoch 94/96 | train_loss 0.9010 | val_loss 2.1574 | train_top1 77.11 | val_top1 52.23 | val_top5 75.72 | 01:29:28
+[r18_evidence_tiny_sup_strong_double] epoch 95/96 | train_loss 0.8810 | val_loss 2.1458 | train_top1 77.79 | val_top1 52.32 | val_top5 76.09 | 01:30:25
+[r18_evidence_tiny_sup_strong_double] epoch 96/96 | train_loss 0.8816 | val_loss 2.1494 | train_top1 77.62 | val_top1 52.49 | val_top5 76.06 | 01:31:23
+`Trainer.fit` stopped: `max_epochs=96` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Training is done.
+Results written to results/v2_evidence/r18_evidence_tiny_sup_strong_double.json

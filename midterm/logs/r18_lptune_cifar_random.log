@@ -1,0 +1,319 @@
+===== 2026-12-02 10:56:26 start: train.py --config configs/v2/r18/probe_tune/r18_lptune_cifar_random.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/loops/fit_loop.py:321: The number of training batches (44) is smaller than the logging interval Trainer(log_every_n_steps=50). Set a lower value for log_every_n_steps if you want to see logs for the training epoch.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | eval  | 0    
+1 | head                     | Linear             | 51.3 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+51.3 K    Trainable params
+11.2 M    Non-trainable params
+11.2 M    Total params
+44.911    Total estimated model params size (MB)
+7         Modules in train mode
+68        Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/loops/fit_loop.py:538: Found 68 module(s) in eval mode at the start of training. This may lead to unexpected behavior during training. If this is intentional, you can ignore this warning.
+Starting to train!
+[r18_lptune_cifar_random] epoch 1/50 | train_loss 4.7132 | val_loss 4.6172 | train_top1 1.26 | val_top1 1.70 | val_top5 8.76 | 00:00:00
+[r18_lptune_cifar_random] epoch 2/50 | train_loss 4.4937 | val_loss 4.3932 | train_top1 3.55 | val_top1 5.00 | val_top5 17.04 | 00:00:00
+[r18_lptune_cifar_random] epoch 3/50 | train_loss 4.2556 | val_loss 4.2123 | train_top1 7.26 | val_top1 7.48 | val_top5 23.56 | 00:00:01
+[r18_lptune_cifar_random] epoch 4/50 | train_loss 4.0729 | val_loss 4.1033 | train_top1 10.10 | val_top1 9.52 | val_top5 27.00 | 00:00:01
+[r18_lptune_cifar_random] epoch 5/50 | train_loss 3.9494 | val_loss 4.0318 | train_top1 12.24 | val_top1 10.62 | val_top5 28.76 | 00:00:02
+[r18_lptune_cifar_random] epoch 6/50 | train_loss 3.8573 | val_loss 3.9825 | train_top1 13.79 | val_top1 11.42 | val_top5 30.50 | 00:00:02
+[r18_lptune_cifar_random] epoch 7/50 | train_loss 3.7842 | val_loss 3.9464 | train_top1 14.92 | val_top1 12.10 | val_top5 31.58 | 00:00:03
+[r18_lptune_cifar_random] epoch 8/50 | train_loss 3.7246 | val_loss 3.9185 | train_top1 16.02 | val_top1 12.76 | val_top5 31.94 | 00:00:03
+[r18_lptune_cifar_random] epoch 9/50 | train_loss 3.6737 | val_loss 3.8965 | train_top1 16.96 | val_top1 13.16 | val_top5 32.52 | 00:00:03
+[r18_lptune_cifar_random] epoch 10/50 | train_loss 3.6309 | val_loss 3.8804 | train_top1 17.72 | val_top1 13.70 | val_top5 32.88 | 00:00:04
+[r18_lptune_cifar_random] epoch 11/50 | train_loss 3.5930 | val_loss 3.8661 | train_top1 18.53 | val_top1 13.78 | val_top5 33.22 | 00:00:04
+[r18_lptune_cifar_random] epoch 12/50 | train_loss 3.5600 | val_loss 3.8558 | train_top1 19.12 | val_top1 13.90 | val_top5 33.60 | 00:00:05
+[r18_lptune_cifar_random] epoch 13/50 | train_loss 3.5310 | val_loss 3.8471 | train_top1 19.63 | val_top1 14.00 | val_top5 34.02 | 00:00:05
+[r18_lptune_cifar_random] epoch 14/50 | train_loss 3.5048 | val_loss 3.8409 | train_top1 20.23 | val_top1 14.30 | val_top5 34.16 | 00:00:06
+[r18_lptune_cifar_random] epoch 15/50 | train_loss 3.4815 | val_loss 3.8348 | train_top1 20.64 | val_top1 14.22 | val_top5 34.06 | 00:00:06
+[r18_lptune_cifar_random] epoch 16/50 | train_loss 3.4605 | val_loss 3.8305 | train_top1 21.11 | val_top1 14.60 | val_top5 34.20 | 00:00:06
+[r18_lptune_cifar_random] epoch 17/50 | train_loss 3.4417 | val_loss 3.8267 | train_top1 21.39 | val_top1 14.40 | val_top5 34.32 | 00:00:07
+[r18_lptune_cifar_random] epoch 18/50 | train_loss 3.4243 | val_loss 3.8246 | train_top1 21.79 | val_top1 14.40 | val_top5 34.44 | 00:00:07
+[r18_lptune_cifar_random] epoch 19/50 | train_loss 3.4086 | val_loss 3.8229 | train_top1 22.02 | val_top1 14.32 | val_top5 34.70 | 00:00:08
+[r18_lptune_cifar_random] epoch 20/50 | train_loss 3.3944 | val_loss 3.8207 | train_top1 22.26 | val_top1 14.34 | val_top5 34.60 | 00:00:08
+[r18_lptune_cifar_random] epoch 21/50 | train_loss 3.3816 | val_loss 3.8197 | train_top1 22.47 | val_top1 14.30 | val_top5 34.78 | 00:00:08
+[r18_lptune_cifar_random] epoch 22/50 | train_loss 3.3696 | val_loss 3.8184 | train_top1 22.74 | val_top1 14.38 | val_top5 34.78 | 00:00:09
+[r18_lptune_cifar_random] epoch 23/50 | train_loss 3.3587 | val_loss 3.8177 | train_top1 22.91 | val_top1 14.48 | val_top5 34.88 | 00:00:09
+[r18_lptune_cifar_random] epoch 24/50 | train_loss 3.3488 | val_loss 3.8177 | train_top1 23.13 | val_top1 14.34 | val_top5 35.08 | 00:00:10
+[r18_lptune_cifar_random] epoch 25/50 | train_loss 3.3397 | val_loss 3.8173 | train_top1 23.27 | val_top1 14.46 | val_top5 35.08 | 00:00:10
+[r18_lptune_cifar_random] epoch 26/50 | train_loss 3.3315 | val_loss 3.8171 | train_top1 23.47 | val_top1 14.40 | val_top5 35.10 | 00:00:10
+[r18_lptune_cifar_random] epoch 27/50 | train_loss 3.3239 | val_loss 3.8175 | train_top1 23.52 | val_top1 14.32 | val_top5 35.00 | 00:00:11
+[r18_lptune_cifar_random] epoch 28/50 | train_loss 3.3170 | val_loss 3.8177 | train_top1 23.65 | val_top1 14.42 | val_top5 35.16 | 00:00:11
+[r18_lptune_cifar_random] epoch 29/50 | train_loss 3.3109 | val_loss 3.8174 | train_top1 23.78 | val_top1 14.44 | val_top5 35.14 | 00:00:11
+[r18_lptune_cifar_random] epoch 30/50 | train_loss 3.3050 | val_loss 3.8179 | train_top1 23.86 | val_top1 14.28 | val_top5 35.02 | 00:00:12
+[r18_lptune_cifar_random] epoch 31/50 | train_loss 3.2999 | val_loss 3.8180 | train_top1 23.95 | val_top1 14.26 | val_top5 35.00 | 00:00:12
+[r18_lptune_cifar_random] epoch 32/50 | train_loss 3.2952 | val_loss 3.8184 | train_top1 24.05 | val_top1 14.18 | val_top5 35.06 | 00:00:13
+[r18_lptune_cifar_random] epoch 33/50 | train_loss 3.2910 | val_loss 3.8186 | train_top1 24.12 | val_top1 14.22 | val_top5 35.08 | 00:00:13
+[r18_lptune_cifar_random] epoch 34/50 | train_loss 3.2872 | val_loss 3.8188 | train_top1 24.14 | val_top1 14.20 | val_top5 35.08 | 00:00:13
+[r18_lptune_cifar_random] epoch 35/50 | train_loss 3.2838 | val_loss 3.8190 | train_top1 24.25 | val_top1 14.14 | val_top5 34.98 | 00:00:14
+[r18_lptune_cifar_random] epoch 36/50 | train_loss 3.2808 | val_loss 3.8192 | train_top1 24.30 | val_top1 14.28 | val_top5 34.88 | 00:00:14
+[r18_lptune_cifar_random] epoch 37/50 | train_loss 3.2782 | val_loss 3.8194 | train_top1 24.39 | val_top1 14.26 | val_top5 35.00 | 00:00:14
+[r18_lptune_cifar_random] epoch 38/50 | train_loss 3.2759 | val_loss 3.8195 | train_top1 24.41 | val_top1 14.28 | val_top5 34.94 | 00:00:15
+[r18_lptune_cifar_random] epoch 39/50 | train_loss 3.2739 | val_loss 3.8198 | train_top1 24.46 | val_top1 14.24 | val_top5 34.90 | 00:00:15
+[r18_lptune_cifar_random] epoch 40/50 | train_loss 3.2722 | val_loss 3.8198 | train_top1 24.48 | val_top1 14.28 | val_top5 34.94 | 00:00:16
+[r18_lptune_cifar_random] epoch 41/50 | train_loss 3.2707 | val_loss 3.8199 | train_top1 24.51 | val_top1 14.24 | val_top5 34.88 | 00:00:16
+[r18_lptune_cifar_random] epoch 42/50 | train_loss 3.2695 | val_loss 3.8200 | train_top1 24.53 | val_top1 14.30 | val_top5 34.96 | 00:00:16
+[r18_lptune_cifar_random] epoch 43/50 | train_loss 3.2686 | val_loss 3.8201 | train_top1 24.55 | val_top1 14.26 | val_top5 34.94 | 00:00:17
+[r18_lptune_cifar_random] epoch 44/50 | train_loss 3.2678 | val_loss 3.8201 | train_top1 24.56 | val_top1 14.30 | val_top5 34.96 | 00:00:17
+[r18_lptune_cifar_random] epoch 45/50 | train_loss 3.2672 | val_loss 3.8201 | train_top1 24.56 | val_top1 14.30 | val_top5 34.92 | 00:00:17
+[r18_lptune_cifar_random] epoch 46/50 | train_loss 3.2667 | val_loss 3.8202 | train_top1 24.58 | val_top1 14.30 | val_top5 34.92 | 00:00:18
+[r18_lptune_cifar_random] epoch 47/50 | train_loss 3.2664 | val_loss 3.8202 | train_top1 24.59 | val_top1 14.32 | val_top5 34.92 | 00:00:18
+[r18_lptune_cifar_random] epoch 48/50 | train_loss 3.2662 | val_loss 3.8202 | train_top1 24.60 | val_top1 14.30 | val_top5 34.92 | 00:00:19
+[r18_lptune_cifar_random] epoch 49/50 | train_loss 3.2661 | val_loss 3.8202 | train_top1 24.60 | val_top1 14.30 | val_top5 34.92 | 00:00:19
+[r18_lptune_cifar_random] epoch 50/50 | train_loss 3.2660 | val_loss 3.8202 | train_top1 24.60 | val_top1 14.30 | val_top5 34.92 | 00:00:19
+`Trainer.fit` stopped: `max_epochs=50` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | eval  | 0    
+1 | head                     | Linear             | 51.3 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+51.3 K    Trainable params
+11.2 M    Non-trainable params
+11.2 M    Total params
+44.911    Total estimated model params size (MB)
+7         Modules in train mode
+68        Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[r18_lptune_cifar_random] epoch 1/50 | train_loss 4.5167 | val_loss 4.1853 | train_top1 3.64 | val_top1 7.66 | val_top5 24.18 | 00:00:00
+[r18_lptune_cifar_random] epoch 2/50 | train_loss 3.9116 | val_loss 3.8927 | train_top1 12.50 | val_top1 13.32 | val_top5 32.60 | 00:00:00
+[r18_lptune_cifar_random] epoch 3/50 | train_loss 3.6000 | val_loss 3.8426 | train_top1 17.82 | val_top1 14.10 | val_top5 34.54 | 00:00:01
+[r18_lptune_cifar_random] epoch 4/50 | train_loss 3.4278 | val_loss 3.8462 | train_top1 20.84 | val_top1 13.92 | val_top5 34.38 | 00:00:01
+[r18_lptune_cifar_random] epoch 5/50 | train_loss 3.3304 | val_loss 3.8785 | train_top1 22.63 | val_top1 13.76 | val_top5 33.90 | 00:00:02
+[r18_lptune_cifar_random] epoch 6/50 | train_loss 3.2707 | val_loss 3.8925 | train_top1 23.50 | val_top1 13.82 | val_top5 34.18 | 00:00:02
+[r18_lptune_cifar_random] epoch 7/50 | train_loss 3.2289 | val_loss 3.9221 | train_top1 24.26 | val_top1 13.50 | val_top5 33.58 | 00:00:02
+[r18_lptune_cifar_random] epoch 8/50 | train_loss 3.1995 | val_loss 3.9502 | train_top1 24.68 | val_top1 13.54 | val_top5 33.76 | 00:00:03
+[r18_lptune_cifar_random] epoch 9/50 | train_loss 3.1756 | val_loss 3.9734 | train_top1 25.16 | val_top1 13.04 | val_top5 33.38 | 00:00:03
+[r18_lptune_cifar_random] epoch 10/50 | train_loss 3.1600 | val_loss 3.9924 | train_top1 25.43 | val_top1 12.78 | val_top5 33.18 | 00:00:04
+[r18_lptune_cifar_random] epoch 11/50 | train_loss 3.1451 | val_loss 4.0121 | train_top1 25.72 | val_top1 13.08 | val_top5 33.04 | 00:00:04
+[r18_lptune_cifar_random] epoch 12/50 | train_loss 3.1330 | val_loss 4.0260 | train_top1 25.87 | val_top1 12.88 | val_top5 33.08 | 00:00:04
+[r18_lptune_cifar_random] epoch 13/50 | train_loss 3.1213 | val_loss 4.0427 | train_top1 26.02 | val_top1 12.88 | val_top5 33.00 | 00:00:05
+[r18_lptune_cifar_random] epoch 14/50 | train_loss 3.1126 | val_loss 4.0499 | train_top1 26.22 | val_top1 12.88 | val_top5 33.18 | 00:00:05
+[r18_lptune_cifar_random] epoch 15/50 | train_loss 3.1035 | val_loss 4.0634 | train_top1 26.41 | val_top1 12.78 | val_top5 32.68 | 00:00:05
+[r18_lptune_cifar_random] epoch 16/50 | train_loss 3.0962 | val_loss 4.0806 | train_top1 26.36 | val_top1 12.86 | val_top5 32.44 | 00:00:06
+[r18_lptune_cifar_random] epoch 17/50 | train_loss 3.0899 | val_loss 4.0795 | train_top1 26.52 | val_top1 12.88 | val_top5 32.56 | 00:00:06
+[r18_lptune_cifar_random] epoch 18/50 | train_loss 3.0828 | val_loss 4.0898 | train_top1 26.54 | val_top1 12.60 | val_top5 33.06 | 00:00:07
+[r18_lptune_cifar_random] epoch 19/50 | train_loss 3.0770 | val_loss 4.1034 | train_top1 26.81 | val_top1 12.66 | val_top5 32.50 | 00:00:07
+[r18_lptune_cifar_random] epoch 20/50 | train_loss 3.0709 | val_loss 4.1044 | train_top1 26.86 | val_top1 12.62 | val_top5 32.58 | 00:00:07
+[r18_lptune_cifar_random] epoch 21/50 | train_loss 3.0647 | val_loss 4.1127 | train_top1 27.01 | val_top1 12.68 | val_top5 32.86 | 00:00:08
+[r18_lptune_cifar_random] epoch 22/50 | train_loss 3.0599 | val_loss 4.1120 | train_top1 27.11 | val_top1 12.72 | val_top5 32.46 | 00:00:08
+[r18_lptune_cifar_random] epoch 23/50 | train_loss 3.0549 | val_loss 4.1239 | train_top1 27.17 | val_top1 12.76 | val_top5 32.22 | 00:00:08
+[r18_lptune_cifar_random] epoch 24/50 | train_loss 3.0480 | val_loss 4.1263 | train_top1 27.42 | val_top1 12.62 | val_top5 32.58 | 00:00:09
+[r18_lptune_cifar_random] epoch 25/50 | train_loss 3.0442 | val_loss 4.1282 | train_top1 27.39 | val_top1 12.82 | val_top5 32.36 | 00:00:09
+[r18_lptune_cifar_random] epoch 26/50 | train_loss 3.0385 | val_loss 4.1298 | train_top1 27.74 | val_top1 12.74 | val_top5 32.70 | 00:00:10
+[r18_lptune_cifar_random] epoch 27/50 | train_loss 3.0335 | val_loss 4.1352 | train_top1 27.67 | val_top1 12.76 | val_top5 32.52 | 00:00:10
+[r18_lptune_cifar_random] epoch 28/50 | train_loss 3.0278 | val_loss 4.1385 | train_top1 27.77 | val_top1 12.84 | val_top5 32.52 | 00:00:10
+[r18_lptune_cifar_random] epoch 29/50 | train_loss 3.0229 | val_loss 4.1415 | train_top1 27.78 | val_top1 12.64 | val_top5 32.38 | 00:00:11
+[r18_lptune_cifar_random] epoch 30/50 | train_loss 3.0191 | val_loss 4.1410 | train_top1 27.94 | val_top1 12.70 | val_top5 32.20 | 00:00:11
+[r18_lptune_cifar_random] epoch 31/50 | train_loss 3.0140 | val_loss 4.1434 | train_top1 27.97 | val_top1 12.72 | val_top5 32.38 | 00:00:11
+[r18_lptune_cifar_random] epoch 32/50 | train_loss 3.0096 | val_loss 4.1435 | train_top1 28.17 | val_top1 12.76 | val_top5 32.06 | 00:00:12
+[r18_lptune_cifar_random] epoch 33/50 | train_loss 3.0043 | val_loss 4.1452 | train_top1 28.13 | val_top1 12.78 | val_top5 32.56 | 00:00:12
+[r18_lptune_cifar_random] epoch 34/50 | train_loss 3.0006 | val_loss 4.1487 | train_top1 28.36 | val_top1 12.88 | val_top5 32.24 | 00:00:13
+[r18_lptune_cifar_random] epoch 35/50 | train_loss 2.9963 | val_loss 4.1480 | train_top1 28.42 | val_top1 12.72 | val_top5 32.42 | 00:00:13
+[r18_lptune_cifar_random] epoch 36/50 | train_loss 2.9927 | val_loss 4.1487 | train_top1 28.50 | val_top1 12.74 | val_top5 32.30 | 00:00:13
+[r18_lptune_cifar_random] epoch 37/50 | train_loss 2.9889 | val_loss 4.1495 | train_top1 28.62 | val_top1 12.82 | val_top5 32.20 | 00:00:14
+[r18_lptune_cifar_random] epoch 38/50 | train_loss 2.9856 | val_loss 4.1494 | train_top1 28.68 | val_top1 12.72 | val_top5 32.10 | 00:00:14
+[r18_lptune_cifar_random] epoch 39/50 | train_loss 2.9820 | val_loss 4.1505 | train_top1 28.74 | val_top1 12.62 | val_top5 32.22 | 00:00:14
+[r18_lptune_cifar_random] epoch 40/50 | train_loss 2.9786 | val_loss 4.1499 | train_top1 28.84 | val_top1 12.72 | val_top5 32.18 | 00:00:15
+[r18_lptune_cifar_random] epoch 41/50 | train_loss 2.9759 | val_loss 4.1508 | train_top1 28.84 | val_top1 12.64 | val_top5 32.22 | 00:00:15
+[r18_lptune_cifar_random] epoch 42/50 | train_loss 2.9734 | val_loss 4.1512 | train_top1 28.89 | val_top1 12.78 | val_top5 32.12 | 00:00:16
+[r18_lptune_cifar_random] epoch 43/50 | train_loss 2.9711 | val_loss 4.1516 | train_top1 28.96 | val_top1 12.74 | val_top5 32.24 | 00:00:16
+[r18_lptune_cifar_random] epoch 44/50 | train_loss 2.9689 | val_loss 4.1522 | train_top1 28.98 | val_top1 12.70 | val_top5 32.14 | 00:00:16
+[r18_lptune_cifar_random] epoch 45/50 | train_loss 2.9672 | val_loss 4.1519 | train_top1 29.03 | val_top1 12.76 | val_top5 32.18 | 00:00:17
+[r18_lptune_cifar_random] epoch 46/50 | train_loss 2.9657 | val_loss 4.1520 | train_top1 29.05 | val_top1 12.70 | val_top5 32.22 | 00:00:17
+[r18_lptune_cifar_random] epoch 47/50 | train_loss 2.9645 | val_loss 4.1521 | train_top1 29.08 | val_top1 12.68 | val_top5 32.22 | 00:00:17
+[r18_lptune_cifar_random] epoch 48/50 | train_loss 2.9636 | val_loss 4.1521 | train_top1 29.09 | val_top1 12.68 | val_top5 32.20 | 00:00:18
+[r18_lptune_cifar_random] epoch 49/50 | train_loss 2.9629 | val_loss 4.1521 | train_top1 29.09 | val_top1 12.68 | val_top5 32.24 | 00:00:18
+[r18_lptune_cifar_random] epoch 50/50 | train_loss 2.9626 | val_loss 4.1521 | train_top1 29.12 | val_top1 12.68 | val_top5 32.24 | 00:00:19
+`Trainer.fit` stopped: `max_epochs=50` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | eval  | 0    
+1 | head                     | Linear             | 51.3 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+51.3 K    Trainable params
+11.2 M    Non-trainable params
+11.2 M    Total params
+44.911    Total estimated model params size (MB)
+7         Modules in train mode
+68        Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[r18_lptune_cifar_random] epoch 1/50 | train_loss 4.2076 | val_loss 3.9665 | train_top1 8.52 | val_top1 13.10 | val_top5 32.14 | 00:00:00
+[r18_lptune_cifar_random] epoch 2/50 | train_loss 3.9002 | val_loss 4.4828 | train_top1 16.04 | val_top1 11.02 | val_top5 28.50 | 00:00:00
+[r18_lptune_cifar_random] epoch 3/50 | train_loss 4.3709 | val_loss 5.1891 | train_top1 14.48 | val_top1 9.66 | val_top5 25.90 | 00:00:01
+[r18_lptune_cifar_random] epoch 4/50 | train_loss 4.5738 | val_loss 5.2107 | train_top1 14.38 | val_top1 10.04 | val_top5 27.02 | 00:00:01
+[r18_lptune_cifar_random] epoch 5/50 | train_loss 4.6254 | val_loss 5.3057 | train_top1 14.64 | val_top1 10.12 | val_top5 27.04 | 00:00:01
+[r18_lptune_cifar_random] epoch 6/50 | train_loss 4.6130 | val_loss 5.3091 | train_top1 14.61 | val_top1 9.56 | val_top5 26.68 | 00:00:02
+[r18_lptune_cifar_random] epoch 7/50 | train_loss 4.5599 | val_loss 5.2522 | train_top1 14.74 | val_top1 9.28 | val_top5 26.36 | 00:00:02
+[r18_lptune_cifar_random] epoch 8/50 | train_loss 4.5379 | val_loss 5.2277 | train_top1 14.91 | val_top1 9.90 | val_top5 26.66 | 00:00:03
+[r18_lptune_cifar_random] epoch 9/50 | train_loss 4.5451 | val_loss 5.1950 | train_top1 14.93 | val_top1 9.78 | val_top5 26.96 | 00:00:03
+[r18_lptune_cifar_random] epoch 10/50 | train_loss 4.5224 | val_loss 5.2073 | train_top1 15.15 | val_top1 9.88 | val_top5 26.50 | 00:00:03
+[r18_lptune_cifar_random] epoch 11/50 | train_loss 4.4417 | val_loss 5.2204 | train_top1 15.35 | val_top1 9.74 | val_top5 26.68 | 00:00:04
+[r18_lptune_cifar_random] epoch 12/50 | train_loss 4.4430 | val_loss 5.1451 | train_top1 15.44 | val_top1 10.22 | val_top5 26.48 | 00:00:04
+[r18_lptune_cifar_random] epoch 13/50 | train_loss 4.4033 | val_loss 5.1264 | train_top1 15.66 | val_top1 10.12 | val_top5 27.00 | 00:00:05
+[r18_lptune_cifar_random] epoch 14/50 | train_loss 4.3527 | val_loss 5.0833 | train_top1 15.78 | val_top1 10.02 | val_top5 26.44 | 00:00:05
+[r18_lptune_cifar_random] epoch 15/50 | train_loss 4.3185 | val_loss 5.0674 | train_top1 16.04 | val_top1 10.14 | val_top5 27.72 | 00:00:05
+[r18_lptune_cifar_random] epoch 16/50 | train_loss 4.2880 | val_loss 5.0010 | train_top1 16.02 | val_top1 10.72 | val_top5 27.34 | 00:00:06
+[r18_lptune_cifar_random] epoch 17/50 | train_loss 4.2482 | val_loss 4.9814 | train_top1 16.11 | val_top1 9.94 | val_top5 27.86 | 00:00:06
+[r18_lptune_cifar_random] epoch 18/50 | train_loss 4.1762 | val_loss 4.9683 | train_top1 16.56 | val_top1 9.82 | val_top5 26.86 | 00:00:06
+[r18_lptune_cifar_random] epoch 19/50 | train_loss 4.1392 | val_loss 4.9167 | train_top1 16.81 | val_top1 10.56 | val_top5 27.56 | 00:00:07
+[r18_lptune_cifar_random] epoch 20/50 | train_loss 4.1000 | val_loss 4.8799 | train_top1 17.00 | val_top1 10.76 | val_top5 26.96 | 00:00:07
+[r18_lptune_cifar_random] epoch 21/50 | train_loss 4.0264 | val_loss 4.8187 | train_top1 17.43 | val_top1 10.72 | val_top5 28.58 | 00:00:08
+[r18_lptune_cifar_random] epoch 22/50 | train_loss 3.9716 | val_loss 4.7612 | train_top1 17.60 | val_top1 10.76 | val_top5 28.42 | 00:00:08
+[r18_lptune_cifar_random] epoch 23/50 | train_loss 3.9019 | val_loss 4.7702 | train_top1 17.92 | val_top1 10.28 | val_top5 28.06 | 00:00:08
+[r18_lptune_cifar_random] epoch 24/50 | train_loss 3.8524 | val_loss 4.6899 | train_top1 18.61 | val_top1 11.06 | val_top5 29.04 | 00:00:09
+[r18_lptune_cifar_random] epoch 25/50 | train_loss 3.8155 | val_loss 4.6335 | train_top1 18.69 | val_top1 11.66 | val_top5 29.16 | 00:00:09
+[r18_lptune_cifar_random] epoch 26/50 | train_loss 3.7509 | val_loss 4.6068 | train_top1 19.27 | val_top1 11.68 | val_top5 29.38 | 00:00:09
+[r18_lptune_cifar_random] epoch 27/50 | train_loss 3.6653 | val_loss 4.5597 | train_top1 19.70 | val_top1 11.18 | val_top5 29.98 | 00:00:10
+[r18_lptune_cifar_random] epoch 28/50 | train_loss 3.6300 | val_loss 4.5211 | train_top1 20.09 | val_top1 11.88 | val_top5 29.60 | 00:00:10
+[r18_lptune_cifar_random] epoch 29/50 | train_loss 3.5657 | val_loss 4.5320 | train_top1 20.74 | val_top1 11.48 | val_top5 29.80 | 00:00:11
+[r18_lptune_cifar_random] epoch 30/50 | train_loss 3.5197 | val_loss 4.4789 | train_top1 21.12 | val_top1 11.20 | val_top5 29.98 | 00:00:11
+[r18_lptune_cifar_random] epoch 31/50 | train_loss 3.4770 | val_loss 4.4311 | train_top1 21.26 | val_top1 11.78 | val_top5 30.04 | 00:00:11
+[r18_lptune_cifar_random] epoch 32/50 | train_loss 3.4313 | val_loss 4.4160 | train_top1 22.02 | val_top1 11.56 | val_top5 30.40 | 00:00:12
+[r18_lptune_cifar_random] epoch 33/50 | train_loss 3.3829 | val_loss 4.4046 | train_top1 22.47 | val_top1 11.48 | val_top5 30.78 | 00:00:12
+[r18_lptune_cifar_random] epoch 34/50 | train_loss 3.3371 | val_loss 4.3739 | train_top1 22.81 | val_top1 11.80 | val_top5 30.72 | 00:00:12
+[r18_lptune_cifar_random] epoch 35/50 | train_loss 3.2931 | val_loss 4.3585 | train_top1 23.52 | val_top1 11.98 | val_top5 31.36 | 00:00:13
+[r18_lptune_cifar_random] epoch 36/50 | train_loss 3.2561 | val_loss 4.3222 | train_top1 24.19 | val_top1 11.66 | val_top5 31.02 | 00:00:13
+[r18_lptune_cifar_random] epoch 37/50 | train_loss 3.2148 | val_loss 4.3211 | train_top1 24.72 | val_top1 12.06 | val_top5 31.20 | 00:00:14
+[r18_lptune_cifar_random] epoch 38/50 | train_loss 3.1830 | val_loss 4.3135 | train_top1 25.08 | val_top1 12.30 | val_top5 31.40 | 00:00:14
+[r18_lptune_cifar_random] epoch 39/50 | train_loss 3.1467 | val_loss 4.3041 | train_top1 25.59 | val_top1 11.82 | val_top5 30.82 | 00:00:14
+[r18_lptune_cifar_random] epoch 40/50 | train_loss 3.1171 | val_loss 4.2990 | train_top1 26.05 | val_top1 12.10 | val_top5 31.58 | 00:00:15
+[r18_lptune_cifar_random] epoch 41/50 | train_loss 3.0855 | val_loss 4.2923 | train_top1 26.71 | val_top1 12.20 | val_top5 31.26 | 00:00:15
+[r18_lptune_cifar_random] epoch 42/50 | train_loss 3.0615 | val_loss 4.2847 | train_top1 27.15 | val_top1 12.34 | val_top5 31.52 | 00:00:16
+[r18_lptune_cifar_random] epoch 43/50 | train_loss 3.0388 | val_loss 4.2761 | train_top1 27.69 | val_top1 12.00 | val_top5 31.70 | 00:00:16
+[r18_lptune_cifar_random] epoch 44/50 | train_loss 3.0186 | val_loss 4.2724 | train_top1 28.03 | val_top1 12.16 | val_top5 31.72 | 00:00:16
+[r18_lptune_cifar_random] epoch 45/50 | train_loss 2.9999 | val_loss 4.2725 | train_top1 28.44 | val_top1 12.18 | val_top5 31.64 | 00:00:17
+[r18_lptune_cifar_random] epoch 46/50 | train_loss 2.9860 | val_loss 4.2680 | train_top1 28.75 | val_top1 12.30 | val_top5 31.62 | 00:00:17
+[r18_lptune_cifar_random] epoch 47/50 | train_loss 2.9741 | val_loss 4.2668 | train_top1 28.99 | val_top1 12.28 | val_top5 31.66 | 00:00:17
+[r18_lptune_cifar_random] epoch 48/50 | train_loss 2.9649 | val_loss 4.2668 | train_top1 29.12 | val_top1 12.20 | val_top5 31.76 | 00:00:18
+[r18_lptune_cifar_random] epoch 49/50 | train_loss 2.9588 | val_loss 4.2663 | train_top1 29.30 | val_top1 12.20 | val_top5 31.66 | 00:00:18
+[r18_lptune_cifar_random] epoch 50/50 | train_loss 2.9555 | val_loss 4.2663 | train_top1 29.36 | val_top1 12.24 | val_top5 31.64 | 00:00:19
+`Trainer.fit` stopped: `max_epochs=50` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | eval  | 0    
+1 | head                     | Linear             | 51.3 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+51.3 K    Trainable params
+11.2 M    Non-trainable params
+11.2 M    Total params
+44.911    Total estimated model params size (MB)
+7         Modules in train mode
+68        Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[r18_lptune_cifar_random] epoch 1/50 | train_loss 4.7522 | val_loss 4.7354 | train_top1 1.00 | val_top1 0.88 | val_top5 5.72 | 00:00:00
+[r18_lptune_cifar_random] epoch 2/50 | train_loss 4.7185 | val_loss 4.6890 | train_top1 1.18 | val_top1 1.18 | val_top5 6.74 | 00:00:00
+[r18_lptune_cifar_random] epoch 3/50 | train_loss 4.6575 | val_loss 4.6273 | train_top1 1.67 | val_top1 1.64 | val_top5 8.50 | 00:00:01
+[r18_lptune_cifar_random] epoch 4/50 | train_loss 4.5935 | val_loss 4.5748 | train_top1 2.33 | val_top1 2.04 | val_top5 10.40 | 00:00:01
+[r18_lptune_cifar_random] epoch 5/50 | train_loss 4.5402 | val_loss 4.5314 | train_top1 2.99 | val_top1 2.90 | val_top5 11.90 | 00:00:02
+[r18_lptune_cifar_random] epoch 6/50 | train_loss 4.4948 | val_loss 4.4941 | train_top1 3.50 | val_top1 3.48 | val_top5 13.46 | 00:00:02
+[r18_lptune_cifar_random] epoch 7/50 | train_loss 4.4549 | val_loss 4.4615 | train_top1 4.02 | val_top1 3.86 | val_top5 14.40 | 00:00:03
+[r18_lptune_cifar_random] epoch 8/50 | train_loss 4.4192 | val_loss 4.4325 | train_top1 4.56 | val_top1 4.34 | val_top5 15.66 | 00:00:03
+[r18_lptune_cifar_random] epoch 9/50 | train_loss 4.3868 | val_loss 4.4062 | train_top1 5.10 | val_top1 4.92 | val_top5 16.50 | 00:00:03
+[r18_lptune_cifar_random] epoch 10/50 | train_loss 4.3573 | val_loss 4.3823 | train_top1 5.54 | val_top1 5.26 | val_top5 17.44 | 00:00:04
+[r18_lptune_cifar_random] epoch 11/50 | train_loss 4.3301 | val_loss 4.3605 | train_top1 5.97 | val_top1 5.46 | val_top5 18.32 | 00:00:04
+[r18_lptune_cifar_random] epoch 12/50 | train_loss 4.3049 | val_loss 4.3405 | train_top1 6.39 | val_top1 5.84 | val_top5 18.98 | 00:00:05
+[r18_lptune_cifar_random] epoch 13/50 | train_loss 4.2817 | val_loss 4.3221 | train_top1 6.80 | val_top1 6.18 | val_top5 19.62 | 00:00:05
+[r18_lptune_cifar_random] epoch 14/50 | train_loss 4.2601 | val_loss 4.3053 | train_top1 7.20 | val_top1 6.44 | val_top5 20.32 | 00:00:06
+[r18_lptune_cifar_random] epoch 15/50 | train_loss 4.2402 | val_loss 4.2895 | train_top1 7.56 | val_top1 6.76 | val_top5 20.98 | 00:00:06
+[r18_lptune_cifar_random] epoch 16/50 | train_loss 4.2216 | val_loss 4.2751 | train_top1 7.91 | val_top1 6.84 | val_top5 21.54 | 00:00:06
+[r18_lptune_cifar_random] epoch 17/50 | train_loss 4.2043 | val_loss 4.2618 | train_top1 8.20 | val_top1 7.10 | val_top5 22.02 | 00:00:07
+[r18_lptune_cifar_random] epoch 18/50 | train_loss 4.1883 | val_loss 4.2496 | train_top1 8.49 | val_top1 7.20 | val_top5 22.46 | 00:00:07
+[r18_lptune_cifar_random] epoch 19/50 | train_loss 4.1734 | val_loss 4.2381 | train_top1 8.69 | val_top1 7.36 | val_top5 22.84 | 00:00:08
+[r18_lptune_cifar_random] epoch 20/50 | train_loss 4.1596 | val_loss 4.2278 | train_top1 8.90 | val_top1 7.50 | val_top5 23.08 | 00:00:08
+[r18_lptune_cifar_random] epoch 21/50 | train_loss 4.1467 | val_loss 4.2181 | train_top1 9.16 | val_top1 7.54 | val_top5 23.34 | 00:00:09
+[r18_lptune_cifar_random] epoch 22/50 | train_loss 4.1348 | val_loss 4.2092 | train_top1 9.31 | val_top1 7.62 | val_top5 23.62 | 00:00:09
+[r18_lptune_cifar_random] epoch 23/50 | train_loss 4.1237 | val_loss 4.2010 | train_top1 9.46 | val_top1 7.82 | val_top5 23.98 | 00:00:10
+[r18_lptune_cifar_random] epoch 24/50 | train_loss 4.1135 | val_loss 4.1935 | train_top1 9.60 | val_top1 7.94 | val_top5 24.18 | 00:00:10
+[r18_lptune_cifar_random] epoch 25/50 | train_loss 4.1041 | val_loss 4.1866 | train_top1 9.71 | val_top1 8.08 | val_top5 24.36 | 00:00:10
+[r18_lptune_cifar_random] epoch 26/50 | train_loss 4.0954 | val_loss 4.1804 | train_top1 9.84 | val_top1 8.30 | val_top5 24.64 | 00:00:11
+[r18_lptune_cifar_random] epoch 27/50 | train_loss 4.0874 | val_loss 4.1746 | train_top1 9.95 | val_top1 8.36 | val_top5 24.88 | 00:00:11
+[r18_lptune_cifar_random] epoch 28/50 | train_loss 4.0801 | val_loss 4.1693 | train_top1 10.08 | val_top1 8.50 | val_top5 25.10 | 00:00:12
+[r18_lptune_cifar_random] epoch 29/50 | train_loss 4.0734 | val_loss 4.1645 | train_top1 10.24 | val_top1 8.44 | val_top5 25.24 | 00:00:12
+[r18_lptune_cifar_random] epoch 30/50 | train_loss 4.0672 | val_loss 4.1602 | train_top1 10.32 | val_top1 8.48 | val_top5 25.28 | 00:00:13
+[r18_lptune_cifar_random] epoch 31/50 | train_loss 4.0617 | val_loss 4.1563 | train_top1 10.43 | val_top1 8.50 | val_top5 25.52 | 00:00:13
+[r18_lptune_cifar_random] epoch 32/50 | train_loss 4.0566 | val_loss 4.1528 | train_top1 10.52 | val_top1 8.58 | val_top5 25.72 | 00:00:13
+[r18_lptune_cifar_random] epoch 33/50 | train_loss 4.0521 | val_loss 4.1497 | train_top1 10.59 | val_top1 8.66 | val_top5 25.86 | 00:00:14
+[r18_lptune_cifar_random] epoch 34/50 | train_loss 4.0481 | val_loss 4.1468 | train_top1 10.67 | val_top1 8.68 | val_top5 25.90 | 00:00:14
+[r18_lptune_cifar_random] epoch 35/50 | train_loss 4.0445 | val_loss 4.1444 | train_top1 10.76 | val_top1 8.74 | val_top5 25.92 | 00:00:15
+[r18_lptune_cifar_random] epoch 36/50 | train_loss 4.0413 | val_loss 4.1423 | train_top1 10.79 | val_top1 8.80 | val_top5 25.96 | 00:00:15
+[r18_lptune_cifar_random] epoch 37/50 | train_loss 4.0385 | val_loss 4.1404 | train_top1 10.84 | val_top1 8.86 | val_top5 26.06 | 00:00:16
+[r18_lptune_cifar_random] epoch 38/50 | train_loss 4.0361 | val_loss 4.1388 | train_top1 10.88 | val_top1 8.90 | val_top5 26.04 | 00:00:16
+[r18_lptune_cifar_random] epoch 39/50 | train_loss 4.0341 | val_loss 4.1374 | train_top1 10.92 | val_top1 8.96 | val_top5 26.10 | 00:00:16
+[r18_lptune_cifar_random] epoch 40/50 | train_loss 4.0323 | val_loss 4.1363 | train_top1 10.94 | val_top1 8.96 | val_top5 26.16 | 00:00:17
+[r18_lptune_cifar_random] epoch 41/50 | train_loss 4.0309 | val_loss 4.1353 | train_top1 10.96 | val_top1 8.98 | val_top5 26.12 | 00:00:17
+[r18_lptune_cifar_random] epoch 42/50 | train_loss 4.0297 | val_loss 4.1346 | train_top1 10.98 | val_top1 8.98 | val_top5 26.14 | 00:00:18
+[r18_lptune_cifar_random] epoch 43/50 | train_loss 4.0287 | val_loss 4.1340 | train_top1 11.00 | val_top1 8.98 | val_top5 26.16 | 00:00:18
+[r18_lptune_cifar_random] epoch 44/50 | train_loss 4.0280 | val_loss 4.1335 | train_top1 11.01 | val_top1 8.98 | val_top5 26.16 | 00:00:18
+[r18_lptune_cifar_random] epoch 45/50 | train_loss 4.0275 | val_loss 4.1332 | train_top1 11.02 | val_top1 8.98 | val_top5 26.20 | 00:00:19
+[r18_lptune_cifar_random] epoch 46/50 | train_loss 4.0271 | val_loss 4.1330 | train_top1 11.03 | val_top1 8.98 | val_top5 26.20 | 00:00:19
+[r18_lptune_cifar_random] epoch 47/50 | train_loss 4.0268 | val_loss 4.1329 | train_top1 11.03 | val_top1 8.98 | val_top5 26.20 | 00:00:20
+[r18_lptune_cifar_random] epoch 48/50 | train_loss 4.0267 | val_loss 4.1328 | train_top1 11.04 | val_top1 8.98 | val_top5 26.20 | 00:00:20
+[r18_lptune_cifar_random] epoch 49/50 | train_loss 4.0266 | val_loss 4.1328 | train_top1 11.04 | val_top1 8.98 | val_top5 26.20 | 00:00:20
+[r18_lptune_cifar_random] epoch 50/50 | train_loss 4.0266 | val_loss 4.1328 | train_top1 11.04 | val_top1 8.98 | val_top5 26.20 | 00:00:21
+`Trainer.fit` stopped: `max_epochs=50` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Training is done.
+Results written to results/v2_probe_tune/r18_lptune_cifar_random.json

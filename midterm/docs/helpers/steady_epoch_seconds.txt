@@ -1,0 +1,38 @@
+helpers/steady_epoch_seconds.py
+
+PURPOSE
+steady_epoch_seconds(history, learning_rate=None) gives the time of a steady
+epoch of a run: the median epoch time without the first and the last epoch.
+
+WHERE IT FITS
+decide_v2.py budget prices a pretraining epoch with it (amendment 11 of the
+plan): from the set's most recent final pretraining run, or from the variant
+pilot run ab_<v>_dae; only when neither gives a value does it fall back to
+the timing run in pilots.json. It uses the standard statistics module.
+
+INPUTS
+history:       the "history" list of a results file; rows carry
+               "epoch_seconds".
+learning_rate: only rows of this rate; None means all rows.
+
+OUTPUTS
+A float in seconds, or None when no row has epoch_seconds.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports statistics. Section 2 keeps the epoch times of the rows (of the rate). With three or more
+it drops the first and the last, then returns the median; with one or two it
+returns the median of all; with none it returns None.
+
+WHY IT IS DONE THIS WAY
+- The first epoch carries start-up work and the last one the final
+  evaluation, so they are slower than the epochs in between; a short timing
+  run of two epochs overstates the price of an epoch.
+- The median ignores a single slow epoch in the middle.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.steady_epoch_seconds import steady_epoch_seconds
+    print(steady_epoch_seconds([{"epoch": 1, "epoch_seconds": 10.0}, {"epoch": 2, "epoch_seconds": 20.0},
+                                {"epoch": 3, "epoch_seconds": 90.0}]))
+prints
+    20.0

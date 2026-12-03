@@ -1,0 +1,2 @@
+===== 2026-12-02 12:11:37 start: train.py --config configs/v2/r18/layer_check/r18_layers_dae.yaml
+Results written to results/v2_layer_check/r18_layers_dae.json

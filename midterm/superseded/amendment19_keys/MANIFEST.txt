@@ -1,0 +1,7 @@
+Kept on 2026-12-03 02:20:20 by block N5 of amendment 19 (plan v2, section 14).
+The decision file of the set r18 as it was before four of its keys were removed and decided again under the
+rule for a shorter run that is higher (R3) and with one doubling of the CIFAR-100 few-label cells that failed T3.
+No script reads this folder.
+
+copied  v2_decisions/r18.json  ->  superseded/amendment19_keys/v2_decisions/r18.json  (sha256 b8b9b18cbbe9492ea69830c0f4d1a6b7e350e08837c85c1452dedf15477418a0)
+removed from v2_decisions/r18.json: ['ft_t3_cifar', 'ft_models_tiny', 'ft_models_cifar', 'standard']; kept: ['search', 'pretrain_lr', 'pretrain_recipe', 'pretrain_t3', 'pretrain_models', 'ft_lr_tiny', 'ft_recipe_tiny', 'ft_aug_tiny', 'ft_half_lr_tiny', 'ft_t3_tiny', 'ft_lr_cifar', 'probe_lr', 'probe_recipe', 'probe_t3', 'probe_models', 'pretrain_gain', 'severity_pilot']

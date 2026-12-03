@@ -1,0 +1,37 @@
+===== 2026-11-30 05:35:07 start: train.py --config configs/v2/pilot/variant/ab_a_dae.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name    | Type       | Params | Mode  | FLOPs
+-------------------------------------------------------
+0 | encoder | ResNet     | 11.2 M | train | 0    
+1 | decoder | Sequential | 2.5 M  | train | 0    
+2 | loss_fn | MSELoss    | 0      | train | 0    
+-------------------------------------------------------
+13.7 M    Trainable params
+0         Non-trainable params
+13.7 M    Total params
+54.702    Total estimated model params size (MB)
+90        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[ab_a_dae] epoch 1/10 | train_loss 0.4116 | val_loss 0.3456 | val_clean_mse 0.3576 | val_knn_top1 7.33 | 00:02:30
+[ab_a_dae] epoch 2/10 | train_loss 0.3013 | val_loss 0.3006 | val_clean_mse 0.3342 | val_knn_top1 8.67 | 00:04:59
+[ab_a_dae] epoch 3/10 | train_loss 0.2772 | val_loss 0.2778 | val_clean_mse 0.2909 | val_knn_top1 8.57 | 00:07:27
+[ab_a_dae] epoch 4/10 | train_loss 0.2614 | val_loss 0.2652 | val_clean_mse 0.2695 | val_knn_top1 8.57 | 00:09:56
+[ab_a_dae] epoch 5/10 | train_loss 0.2480 | val_loss 0.2480 | val_clean_mse 0.2556 | val_knn_top1 8.84 | 00:12:24
+[ab_a_dae] epoch 6/10 | train_loss 0.2369 | val_loss 0.2310 | val_clean_mse 0.2338 | val_knn_top1 8.80 | 00:14:53
+[ab_a_dae] epoch 7/10 | train_loss 0.2282 | val_loss 0.2217 | val_clean_mse 0.2269 | val_knn_top1 8.46 | 00:17:21
+[ab_a_dae] epoch 8/10 | train_loss 0.2216 | val_loss 0.2143 | val_clean_mse 0.2165 | val_knn_top1 8.06 | 00:19:50
+[ab_a_dae] epoch 9/10 | train_loss 0.2169 | val_loss 0.2105 | val_clean_mse 0.2117 | val_knn_top1 7.61 | 00:22:18
+[ab_a_dae] epoch 10/10 | train_loss 0.2147 | val_loss 0.2093 | val_clean_mse 0.2121 | val_knn_top1 7.62 | 00:25:05
+`Trainer.fit` stopped: `max_epochs=10` reached.
+Training is done.
+Results written to results/v2_pilot_variant/ab_a_dae.json

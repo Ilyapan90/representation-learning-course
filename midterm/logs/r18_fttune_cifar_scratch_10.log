@@ -1,0 +1,120 @@
+===== 2026-12-02 09:36:19 start: train.py --config configs/v2/r18/ft_tune_cifar/r18_fttune_cifar_scratch_10.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 51.3 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.2 M    Trainable params
+0         Non-trainable params
+11.2 M    Total params
+44.911    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_fttune_cifar_scratch_10] epoch 3/30 | train_loss 3.9238 | val_loss 3.8875 | train_top1 9.87 | val_top1 11.20 | val_top5 32.10 | 00:00:13
+[r18_fttune_cifar_scratch_10] epoch 6/30 | train_loss 3.2221 | val_loss 3.6156 | train_top1 20.07 | val_top1 15.00 | val_top5 40.48 | 00:00:26
+[r18_fttune_cifar_scratch_10] epoch 9/30 | train_loss 2.6810 | val_loss 3.3687 | train_top1 31.02 | val_top1 20.10 | val_top5 46.60 | 00:00:39
+[r18_fttune_cifar_scratch_10] epoch 12/30 | train_loss 2.1185 | val_loss 3.3167 | train_top1 43.93 | val_top1 22.68 | val_top5 48.70 | 00:00:52
+[r18_fttune_cifar_scratch_10] epoch 15/30 | train_loss 1.5272 | val_loss 3.3211 | train_top1 60.91 | val_top1 23.80 | val_top5 51.12 | 00:01:05
+[r18_fttune_cifar_scratch_10] epoch 18/30 | train_loss 0.9733 | val_loss 3.2229 | train_top1 77.04 | val_top1 25.42 | val_top5 53.12 | 00:01:17
+[r18_fttune_cifar_scratch_10] epoch 21/30 | train_loss 0.5055 | val_loss 3.1924 | train_top1 91.53 | val_top1 27.44 | val_top5 55.28 | 00:01:30
+[r18_fttune_cifar_scratch_10] epoch 24/30 | train_loss 0.3060 | val_loss 3.1820 | train_top1 96.78 | val_top1 27.58 | val_top5 55.32 | 00:01:43
+[r18_fttune_cifar_scratch_10] epoch 27/30 | train_loss 0.2377 | val_loss 3.1645 | train_top1 98.07 | val_top1 27.82 | val_top5 55.80 | 00:01:56
+[r18_fttune_cifar_scratch_10] epoch 30/30 | train_loss 0.2202 | val_loss 3.1608 | train_top1 98.31 | val_top1 27.92 | val_top5 55.80 | 00:02:09
+`Trainer.fit` stopped: `max_epochs=30` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 51.3 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.2 M    Trainable params
+0         Non-trainable params
+11.2 M    Total params
+44.911    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[r18_fttune_cifar_scratch_10] epoch 3/30 | train_loss 3.9650 | val_loss 3.9335 | train_top1 8.44 | val_top1 8.96 | val_top5 28.80 | 00:00:12
+[r18_fttune_cifar_scratch_10] epoch 6/30 | train_loss 3.5836 | val_loss 3.6847 | train_top1 13.67 | val_top1 12.74 | val_top5 37.02 | 00:00:25
+[r18_fttune_cifar_scratch_10] epoch 9/30 | train_loss 3.2781 | val_loss 3.4988 | train_top1 19.60 | val_top1 15.38 | val_top5 42.60 | 00:00:38
+[r18_fttune_cifar_scratch_10] epoch 12/30 | train_loss 3.0282 | val_loss 3.3965 | train_top1 23.47 | val_top1 17.90 | val_top5 45.16 | 00:00:51
+[r18_fttune_cifar_scratch_10] epoch 15/30 | train_loss 2.7461 | val_loss 3.3464 | train_top1 29.71 | val_top1 20.04 | val_top5 47.12 | 00:01:04
+[r18_fttune_cifar_scratch_10] epoch 18/30 | train_loss 2.3729 | val_loss 3.1922 | train_top1 37.42 | val_top1 23.22 | val_top5 51.62 | 00:01:17
+[r18_fttune_cifar_scratch_10] epoch 21/30 | train_loss 1.8273 | val_loss 3.1318 | train_top1 50.82 | val_top1 26.32 | val_top5 54.36 | 00:01:30
+[r18_fttune_cifar_scratch_10] epoch 24/30 | train_loss 1.1383 | val_loss 3.0334 | train_top1 71.96 | val_top1 28.68 | val_top5 57.08 | 00:01:43
+[r18_fttune_cifar_scratch_10] epoch 27/30 | train_loss 0.5627 | val_loss 3.0419 | train_top1 89.71 | val_top1 30.04 | val_top5 57.26 | 00:01:56
+[r18_fttune_cifar_scratch_10] epoch 30/30 | train_loss 0.3958 | val_loss 3.0180 | train_top1 94.84 | val_top1 30.26 | val_top5 57.78 | 00:02:09
+`Trainer.fit` stopped: `max_epochs=30` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 51.3 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.2 M    Trainable params
+0         Non-trainable params
+11.2 M    Total params
+44.911    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[r18_fttune_cifar_scratch_10] epoch 3/30 | train_loss 4.1762 | val_loss 4.2148 | train_top1 4.98 | val_top1 5.28 | val_top5 18.72 | 00:00:12
+[r18_fttune_cifar_scratch_10] epoch 6/30 | train_loss 4.0606 | val_loss 4.1447 | train_top1 6.73 | val_top1 5.76 | val_top5 22.58 | 00:00:25
+[r18_fttune_cifar_scratch_10] epoch 9/30 | train_loss 3.9734 | val_loss 4.0651 | train_top1 7.84 | val_top1 7.16 | val_top5 25.80 | 00:00:38
+[r18_fttune_cifar_scratch_10] epoch 12/30 | train_loss 3.9092 | val_loss 3.9174 | train_top1 8.89 | val_top1 10.14 | val_top5 29.88 | 00:00:51
+[r18_fttune_cifar_scratch_10] epoch 15/30 | train_loss 3.7954 | val_loss 3.8457 | train_top1 10.71 | val_top1 9.30 | val_top5 32.12 | 00:01:04
+[r18_fttune_cifar_scratch_10] epoch 18/30 | train_loss 3.6722 | val_loss 3.7814 | train_top1 11.89 | val_top1 12.36 | val_top5 34.82 | 00:01:17
+[r18_fttune_cifar_scratch_10] epoch 21/30 | train_loss 3.4431 | val_loss 3.5732 | train_top1 15.60 | val_top1 14.24 | val_top5 40.26 | 00:01:30
+[r18_fttune_cifar_scratch_10] epoch 24/30 | train_loss 3.1343 | val_loss 3.3531 | train_top1 22.47 | val_top1 18.12 | val_top5 46.02 | 00:01:43
+[r18_fttune_cifar_scratch_10] epoch 27/30 | train_loss 2.7145 | val_loss 3.1412 | train_top1 30.89 | val_top1 22.32 | val_top5 51.38 | 00:01:56
+[r18_fttune_cifar_scratch_10] epoch 30/30 | train_loss 2.3735 | val_loss 3.0817 | train_top1 40.60 | val_top1 24.14 | val_top5 52.30 | 00:02:09
+`Trainer.fit` stopped: `max_epochs=30` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Training is done.
+Results written to results/v2_ft_tune_cifar/r18_fttune_cifar_scratch_10.json

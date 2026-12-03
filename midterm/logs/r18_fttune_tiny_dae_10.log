@@ -1,0 +1,120 @@
+===== 2026-12-01 21:53:54 start: train.py --config configs/v2/r18/ft_tune_tiny/r18_fttune_tiny_dae_10.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 102 K  | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.3 M    Trainable params
+0         Non-trainable params
+11.3 M    Total params
+45.116    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_fttune_tiny_dae_10] epoch 3/30 | train_loss 4.8768 | val_loss 4.8259 | train_top1 5.19 | val_top1 5.05 | val_top5 16.25 | 00:00:22
+[r18_fttune_tiny_dae_10] epoch 6/30 | train_loss 4.3032 | val_loss 4.4422 | train_top1 11.23 | val_top1 8.41 | val_top5 25.28 | 00:00:44
+[r18_fttune_tiny_dae_10] epoch 9/30 | train_loss 4.0164 | val_loss 4.2648 | train_top1 14.90 | val_top1 11.07 | val_top5 29.65 | 00:01:06
+[r18_fttune_tiny_dae_10] epoch 12/30 | train_loss 3.8408 | val_loss 4.1179 | train_top1 17.30 | val_top1 12.25 | val_top5 32.82 | 00:01:29
+[r18_fttune_tiny_dae_10] epoch 15/30 | train_loss 3.6641 | val_loss 4.0884 | train_top1 20.07 | val_top1 13.22 | val_top5 33.67 | 00:01:51
+[r18_fttune_tiny_dae_10] epoch 18/30 | train_loss 3.5101 | val_loss 3.8315 | train_top1 22.42 | val_top1 16.14 | val_top5 39.66 | 00:02:13
+[r18_fttune_tiny_dae_10] epoch 21/30 | train_loss 3.3364 | val_loss 3.7695 | train_top1 25.14 | val_top1 17.11 | val_top5 40.53 | 00:02:35
+[r18_fttune_tiny_dae_10] epoch 24/30 | train_loss 3.1936 | val_loss 3.6746 | train_top1 28.02 | val_top1 18.52 | val_top5 43.24 | 00:02:57
+[r18_fttune_tiny_dae_10] epoch 27/30 | train_loss 3.0787 | val_loss 3.6265 | train_top1 30.96 | val_top1 19.35 | val_top5 44.58 | 00:03:19
+[r18_fttune_tiny_dae_10] epoch 30/30 | train_loss 3.0389 | val_loss 3.6210 | train_top1 31.89 | val_top1 19.40 | val_top5 44.38 | 00:03:41
+`Trainer.fit` stopped: `max_epochs=30` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 102 K  | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.3 M    Trainable params
+0         Non-trainable params
+11.3 M    Total params
+45.116    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[r18_fttune_tiny_dae_10] epoch 3/30 | train_loss 4.4661 | val_loss 4.5958 | train_top1 7.94 | val_top1 7.17 | val_top5 21.86 | 00:00:22
+[r18_fttune_tiny_dae_10] epoch 6/30 | train_loss 4.1202 | val_loss 4.4636 | train_top1 11.38 | val_top1 7.10 | val_top5 22.48 | 00:00:44
+[r18_fttune_tiny_dae_10] epoch 9/30 | train_loss 4.0505 | val_loss 4.4100 | train_top1 12.17 | val_top1 8.34 | val_top5 24.82 | 00:01:06
+[r18_fttune_tiny_dae_10] epoch 12/30 | train_loss 3.9329 | val_loss 4.1833 | train_top1 13.94 | val_top1 10.88 | val_top5 29.76 | 00:01:28
+[r18_fttune_tiny_dae_10] epoch 15/30 | train_loss 3.7120 | val_loss 3.9963 | train_top1 17.03 | val_top1 13.18 | val_top5 35.38 | 00:01:50
+[r18_fttune_tiny_dae_10] epoch 18/30 | train_loss 3.4074 | val_loss 3.9684 | train_top1 21.66 | val_top1 14.27 | val_top5 36.67 | 00:02:12
+[r18_fttune_tiny_dae_10] epoch 21/30 | train_loss 2.9894 | val_loss 3.9157 | train_top1 28.96 | val_top1 16.41 | val_top5 37.86 | 00:02:34
+[r18_fttune_tiny_dae_10] epoch 24/30 | train_loss 2.3594 | val_loss 3.6565 | train_top1 43.20 | val_top1 20.08 | val_top5 44.09 | 00:02:56
+[r18_fttune_tiny_dae_10] epoch 27/30 | train_loss 1.5063 | val_loss 3.5603 | train_top1 67.66 | val_top1 22.60 | val_top5 46.85 | 00:03:18
+[r18_fttune_tiny_dae_10] epoch 30/30 | train_loss 1.0904 | val_loss 3.5803 | train_top1 81.64 | val_top1 22.12 | val_top5 46.70 | 00:03:40
+`Trainer.fit` stopped: `max_epochs=30` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | ResNet             | 11.2 M | train | 0    
+1 | head                     | Linear             | 102 K  | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+11.3 M    Trainable params
+0         Non-trainable params
+11.3 M    Total params
+45.116    Total estimated model params size (MB)
+75        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[r18_fttune_tiny_dae_10] epoch 3/30 | train_loss 4.8956 | val_loss 5.1199 | train_top1 3.28 | val_top1 2.37 | val_top5 8.76 | 00:00:22
+[r18_fttune_tiny_dae_10] epoch 6/30 | train_loss 4.9674 | val_loss 5.0462 | train_top1 2.50 | val_top1 2.25 | val_top5 9.20 | 00:00:44
+[r18_fttune_tiny_dae_10] epoch 9/30 | train_loss 4.9453 | val_loss 5.0668 | train_top1 2.79 | val_top1 2.10 | val_top5 9.02 | 00:01:06
+[r18_fttune_tiny_dae_10] epoch 12/30 | train_loss 4.9070 | val_loss 5.1087 | train_top1 2.67 | val_top1 1.91 | val_top5 9.04 | 00:01:28
+[r18_fttune_tiny_dae_10] epoch 15/30 | train_loss 4.8609 | val_loss 4.8998 | train_top1 3.17 | val_top1 2.89 | val_top5 11.91 | 00:01:50
+[r18_fttune_tiny_dae_10] epoch 18/30 | train_loss 4.7436 | val_loss 4.7928 | train_top1 3.91 | val_top1 3.77 | val_top5 14.11 | 00:02:13
+[r18_fttune_tiny_dae_10] epoch 21/30 | train_loss 4.5905 | val_loss 4.8901 | train_top1 5.31 | val_top1 3.46 | val_top5 13.49 | 00:02:35
+[r18_fttune_tiny_dae_10] epoch 24/30 | train_loss 4.3541 | val_loss 4.4815 | train_top1 7.90 | val_top1 7.12 | val_top5 21.52 | 00:02:57
+[r18_fttune_tiny_dae_10] epoch 27/30 | train_loss 4.0532 | val_loss 4.1886 | train_top1 12.29 | val_top1 10.46 | val_top5 29.79 | 00:03:19
+[r18_fttune_tiny_dae_10] epoch 30/30 | train_loss 3.8152 | val_loss 4.0840 | train_top1 16.22 | val_top1 12.32 | val_top5 32.16 | 00:03:41
+`Trainer.fit` stopped: `max_epochs=30` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Training is done.
+Results written to results/v2_ft_tune_tiny/r18_fttune_tiny_dae_10.json

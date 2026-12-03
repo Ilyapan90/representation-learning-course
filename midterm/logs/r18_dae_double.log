@@ -1,0 +1,88 @@
+===== 2026-12-01 11:33:50 start: train.py --config configs/v2/r18/pretrain_double/r18_dae_double.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/callbacks/model_checkpoint.py:881: Checkpoint directory ~/Projects/representation-learning-midterm/representation-learning-course/midterm/checkpoints/r18_dae_double/resume exists and is not empty.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name    | Type       | Params | Mode  | FLOPs
+-------------------------------------------------------
+0 | encoder | ResNet     | 11.2 M | train | 0    
+1 | decoder | Sequential | 2.5 M  | train | 0    
+2 | loss_fn | MSELoss    | 0      | train | 0    
+-------------------------------------------------------
+13.7 M    Trainable params
+0         Non-trainable params
+13.7 M    Total params
+54.702    Total estimated model params size (MB)
+90        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[r18_dae_double] epoch 1/60 | train_loss 0.6202 | val_loss 0.4889 | val_clean_mse 0.4831 | val_knn_top1 5.91 | 00:02:28
+[r18_dae_double] epoch 2/60 | train_loss 0.4564 | val_loss 0.4411 | val_clean_mse 0.3748 | val_knn_top1 6.92 | 00:04:56
+[r18_dae_double] epoch 3/60 | train_loss 0.4295 | val_loss 0.4347 | val_clean_mse 0.3589 | val_knn_top1 8.47 | 00:07:23
+[r18_dae_double] epoch 4/60 | train_loss 0.4141 | val_loss 0.4211 | val_clean_mse 0.3371 | val_knn_top1 8.56 | 00:09:50
+[r18_dae_double] epoch 5/60 | train_loss 0.4038 | val_loss 0.4127 | val_clean_mse 0.3202 | val_knn_top1 8.83 | 00:12:18
+[r18_dae_double] epoch 6/60 | train_loss 0.3967 | val_loss 0.3978 | val_clean_mse 0.3029 | val_knn_top1 8.91 | 00:14:46
+[r18_dae_double] epoch 7/60 | train_loss 0.3921 | val_loss 0.3963 | val_clean_mse 0.2974 | val_knn_top1 9.16 | 00:17:13
+[r18_dae_double] epoch 8/60 | train_loss 0.3870 | val_loss 0.4017 | val_clean_mse 0.3065 | val_knn_top1 9.23 | 00:19:40
+[r18_dae_double] epoch 9/60 | train_loss 0.3821 | val_loss 0.3788 | val_clean_mse 0.2792 | val_knn_top1 9.61 | 00:22:08
+[r18_dae_double] epoch 10/60 | train_loss 0.3789 | val_loss 0.3802 | val_clean_mse 0.2778 | val_knn_top1 10.27 | 00:24:36
+[r18_dae_double] epoch 11/60 | train_loss 0.3747 | val_loss 0.3729 | val_clean_mse 0.2691 | val_knn_top1 9.85 | 00:27:04
+[r18_dae_double] epoch 12/60 | train_loss 0.3718 | val_loss 0.3708 | val_clean_mse 0.2716 | val_knn_top1 10.20 | 00:29:33
+[r18_dae_double] epoch 13/60 | train_loss 0.3681 | val_loss 0.3707 | val_clean_mse 0.2635 | val_knn_top1 9.89 | 00:32:00
+[r18_dae_double] epoch 14/60 | train_loss 0.3652 | val_loss 0.3695 | val_clean_mse 0.2620 | val_knn_top1 10.44 | 00:34:27
+[r18_dae_double] epoch 15/60 | train_loss 0.3631 | val_loss 0.3627 | val_clean_mse 0.2543 | val_knn_top1 10.43 | 00:36:54
+[r18_dae_double] epoch 16/60 | train_loss 0.3594 | val_loss 0.3658 | val_clean_mse 0.2591 | val_knn_top1 10.50 | 00:39:22
+[r18_dae_double] epoch 17/60 | train_loss 0.3574 | val_loss 0.3555 | val_clean_mse 0.2450 | val_knn_top1 10.29 | 00:41:49
+[r18_dae_double] epoch 18/60 | train_loss 0.3549 | val_loss 0.3568 | val_clean_mse 0.2438 | val_knn_top1 10.96 | 00:44:17
+[r18_dae_double] epoch 19/60 | train_loss 0.3523 | val_loss 0.3527 | val_clean_mse 0.2389 | val_knn_top1 10.84 | 00:46:44
+[r18_dae_double] epoch 20/60 | train_loss 0.3507 | val_loss 0.3493 | val_clean_mse 0.2351 | val_knn_top1 10.88 | 00:49:11
+[r18_dae_double] epoch 21/60 | train_loss 0.3485 | val_loss 0.3479 | val_clean_mse 0.2353 | val_knn_top1 11.09 | 00:51:39
+[r18_dae_double] epoch 22/60 | train_loss 0.3470 | val_loss 0.3558 | val_clean_mse 0.2416 | val_knn_top1 10.71 | 00:54:06
+[r18_dae_double] epoch 23/60 | train_loss 0.3455 | val_loss 0.3438 | val_clean_mse 0.2274 | val_knn_top1 11.32 | 00:56:33
+[r18_dae_double] epoch 24/60 | train_loss 0.3438 | val_loss 0.3438 | val_clean_mse 0.2269 | val_knn_top1 11.28 | 00:59:00
+[r18_dae_double] epoch 25/60 | train_loss 0.3418 | val_loss 0.3431 | val_clean_mse 0.2257 | val_knn_top1 11.70 | 01:01:27
+[r18_dae_double] epoch 26/60 | train_loss 0.3408 | val_loss 0.3394 | val_clean_mse 0.2231 | val_knn_top1 11.42 | 01:03:54
+[r18_dae_double] epoch 27/60 | train_loss 0.3393 | val_loss 0.3408 | val_clean_mse 0.2222 | val_knn_top1 11.67 | 01:06:21
+[r18_dae_double] epoch 28/60 | train_loss 0.3380 | val_loss 0.3373 | val_clean_mse 0.2195 | val_knn_top1 11.62 | 01:08:49
+[r18_dae_double] epoch 29/60 | train_loss 0.3370 | val_loss 0.3364 | val_clean_mse 0.2178 | val_knn_top1 11.59 | 01:11:16
+[r18_dae_double] epoch 30/60 | train_loss 0.3360 | val_loss 0.3351 | val_clean_mse 0.2137 | val_knn_top1 11.61 | 01:13:43
+[r18_dae_double] epoch 31/60 | train_loss 0.3349 | val_loss 0.3352 | val_clean_mse 0.2144 | val_knn_top1 11.75 | 01:16:11
+[r18_dae_double] epoch 32/60 | train_loss 0.3338 | val_loss 0.3327 | val_clean_mse 0.2115 | val_knn_top1 11.60 | 01:18:38
+[r18_dae_double] epoch 33/60 | train_loss 0.3322 | val_loss 0.3324 | val_clean_mse 0.2107 | val_knn_top1 12.14 | 01:21:05
+[r18_dae_double] epoch 34/60 | train_loss 0.3316 | val_loss 0.3311 | val_clean_mse 0.2088 | val_knn_top1 11.79 | 01:23:32
+[r18_dae_double] epoch 35/60 | train_loss 0.3313 | val_loss 0.3293 | val_clean_mse 0.2075 | val_knn_top1 11.56 | 01:25:59
+[r18_dae_double] epoch 36/60 | train_loss 0.3298 | val_loss 0.3294 | val_clean_mse 0.2060 | val_knn_top1 11.86 | 01:28:27
+[r18_dae_double] epoch 37/60 | train_loss 0.3289 | val_loss 0.3292 | val_clean_mse 0.2067 | val_knn_top1 11.76 | 01:30:54
+[r18_dae_double] epoch 38/60 | train_loss 0.3280 | val_loss 0.3284 | val_clean_mse 0.2048 | val_knn_top1 11.90 | 01:33:21
+[r18_dae_double] epoch 39/60 | train_loss 0.3277 | val_loss 0.3274 | val_clean_mse 0.2036 | val_knn_top1 11.75 | 01:35:48
+[r18_dae_double] epoch 40/60 | train_loss 0.3269 | val_loss 0.3264 | val_clean_mse 0.2031 | val_knn_top1 11.76 | 01:38:15
+[r18_dae_double] epoch 41/60 | train_loss 0.3261 | val_loss 0.3260 | val_clean_mse 0.2026 | val_knn_top1 11.83 | 01:40:46
+[r18_dae_double] epoch 42/60 | train_loss 0.3253 | val_loss 0.3256 | val_clean_mse 0.2028 | val_knn_top1 11.80 | 01:43:17
+[r18_dae_double] epoch 43/60 | train_loss 0.3250 | val_loss 0.3248 | val_clean_mse 0.2007 | val_knn_top1 12.09 | 01:45:46
+[r18_dae_double] epoch 44/60 | train_loss 0.3241 | val_loss 0.3233 | val_clean_mse 0.1997 | val_knn_top1 11.85 | 01:48:13
+[r18_dae_double] epoch 45/60 | train_loss 0.3235 | val_loss 0.3231 | val_clean_mse 0.2000 | val_knn_top1 11.73 | 01:50:40
+[r18_dae_double] epoch 46/60 | train_loss 0.3232 | val_loss 0.3226 | val_clean_mse 0.1988 | val_knn_top1 11.81 | 01:53:08
+[r18_dae_double] epoch 47/60 | train_loss 0.3224 | val_loss 0.3221 | val_clean_mse 0.1983 | val_knn_top1 11.73 | 01:55:35
+[r18_dae_double] epoch 48/60 | train_loss 0.3218 | val_loss 0.3217 | val_clean_mse 0.1976 | val_knn_top1 12.01 | 01:58:02
+[r18_dae_double] epoch 49/60 | train_loss 0.3216 | val_loss 0.3217 | val_clean_mse 0.1975 | val_knn_top1 11.93 | 02:00:30
+[r18_dae_double] epoch 50/60 | train_loss 0.3212 | val_loss 0.3216 | val_clean_mse 0.1973 | val_knn_top1 11.97 | 02:02:57
+[r18_dae_double] epoch 51/60 | train_loss 0.3207 | val_loss 0.3211 | val_clean_mse 0.1969 | val_knn_top1 11.91 | 02:05:24
+[r18_dae_double] epoch 52/60 | train_loss 0.3209 | val_loss 0.3205 | val_clean_mse 0.1961 | val_knn_top1 11.93 | 02:07:51
+[r18_dae_double] epoch 53/60 | train_loss 0.3202 | val_loss 0.3207 | val_clean_mse 0.1963 | val_knn_top1 12.10 | 02:10:18
+[r18_dae_double] epoch 54/60 | train_loss 0.3199 | val_loss 0.3201 | val_clean_mse 0.1958 | val_knn_top1 12.09 | 02:12:46
+[r18_dae_double] epoch 55/60 | train_loss 0.3198 | val_loss 0.3204 | val_clean_mse 0.1960 | val_knn_top1 11.99 | 02:15:13
+[r18_dae_double] epoch 56/60 | train_loss 0.3201 | val_loss 0.3200 | val_clean_mse 0.1957 | val_knn_top1 12.02 | 02:17:40
+[r18_dae_double] epoch 57/60 | train_loss 0.3197 | val_loss 0.3200 | val_clean_mse 0.1959 | val_knn_top1 11.99 | 02:20:07
+[r18_dae_double] epoch 58/60 | train_loss 0.3200 | val_loss 0.3200 | val_clean_mse 0.1954 | val_knn_top1 12.07 | 02:22:35
+[r18_dae_double] epoch 59/60 | train_loss 0.3198 | val_loss 0.3201 | val_clean_mse 0.1958 | val_knn_top1 11.98 | 02:25:01
+[r18_dae_double] epoch 60/60 | train_loss 0.3196 | val_loss 0.3202 | val_clean_mse 0.1957 | val_knn_top1 11.99 | 02:27:47
+`Trainer.fit` stopped: `max_epochs=60` reached.
+Training is done.
+Results written to results/v2_pretrain_double/r18_dae_double.json

@@ -1,0 +1,37 @@
+helpers/seconds_per_epoch.py
+
+PURPOSE
+seconds_per_epoch(history, learning_rate=None) returns the measured time of
+one epoch from a run's history.
+
+WHERE IT FITS
+make_configs_v2.py variant computes the variant runs' epochs from it, and
+decide_v2.py variant stores it per timing run and forms the epoch ratios of A
+and B. decide_v2.py budget uses it too. It uses no other file.
+
+INPUTS
+history:       the "history" list of a results file; each row has "epoch"
+               and "elapsed_seconds".
+learning_rate: only rows of this rate; None means all rows.
+
+OUTPUTS
+Seconds per epoch, a float.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 takes the first and the last row (of the rate) and returns the
+difference of their elapsed_seconds divided by the difference of their
+epochs. With a single row it returns that row's elapsed_seconds divided by
+its epoch.
+
+WHY IT IS DONE THIS WAY
+- A row is written at the end of a validated epoch, so the time between two
+  rows is the time of those epochs including validation, the clean training
+  pass and the k-NN monitor, but without the start-up of the first epoch.
+- For the two-epoch timing runs this is the time of the second epoch.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    from helpers.seconds_per_epoch import seconds_per_epoch
+    print(seconds_per_epoch([{"epoch": 10, "elapsed_seconds": 12.0}, {"epoch": 30, "elapsed_seconds": 32.0}]))
+prints
+    1.0

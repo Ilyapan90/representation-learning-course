@@ -1,0 +1,177 @@
+===== 2026-11-30 04:48:38 start: train.py --config configs/v2/pilot/bn/bn_sup_small_adam.yaml
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | Sequential         | 1.1 M  | train | 0    
+1 | head                     | Linear             | 13.0 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+1.1 M     Trainable params
+0         Non-trainable params
+1.1 M     Total params
+4.324     Total estimated model params size (MB)
+14        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+~/Projects/representation-learning-midterm/.venv/lib/python3.12/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=9` in the `DataLoader` to improve performance.
+Starting to train!
+[bn_sup_small_adam] epoch 1/15 | train_loss 5.0985 | val_loss 4.8105 | train_top1 2.65 | val_top1 5.21 | val_top5 17.01 | 00:00:13
+[bn_sup_small_adam] epoch 2/15 | train_loss 4.6763 | val_loss 4.5562 | train_top1 7.12 | val_top1 8.54 | val_top5 23.01 | 00:00:26
+[bn_sup_small_adam] epoch 3/15 | train_loss 4.4669 | val_loss 4.3933 | train_top1 9.88 | val_top1 10.41 | val_top5 27.57 | 00:00:39
+[bn_sup_small_adam] epoch 4/15 | train_loss 4.3100 | val_loss 4.2451 | train_top1 11.87 | val_top1 12.34 | val_top5 30.92 | 00:00:52
+[bn_sup_small_adam] epoch 5/15 | train_loss 4.1847 | val_loss 4.1465 | train_top1 13.47 | val_top1 14.12 | val_top5 32.99 | 00:01:05
+[bn_sup_small_adam] epoch 6/15 | train_loss 4.0931 | val_loss 4.0789 | train_top1 14.82 | val_top1 15.01 | val_top5 34.78 | 00:01:19
+[bn_sup_small_adam] epoch 7/15 | train_loss 4.0262 | val_loss 4.0314 | train_top1 15.81 | val_top1 15.64 | val_top5 35.78 | 00:01:32
+[bn_sup_small_adam] epoch 8/15 | train_loss 3.9721 | val_loss 3.9955 | train_top1 16.74 | val_top1 16.24 | val_top5 36.62 | 00:01:45
+[bn_sup_small_adam] epoch 9/15 | train_loss 3.9351 | val_loss 3.9610 | train_top1 17.32 | val_top1 16.78 | val_top5 37.47 | 00:01:58
+[bn_sup_small_adam] epoch 10/15 | train_loss 3.9032 | val_loss 3.9399 | train_top1 17.84 | val_top1 17.12 | val_top5 37.86 | 00:02:10
+[bn_sup_small_adam] epoch 11/15 | train_loss 3.8800 | val_loss 3.9305 | train_top1 18.07 | val_top1 17.37 | val_top5 38.19 | 00:02:23
+[bn_sup_small_adam] epoch 12/15 | train_loss 3.8641 | val_loss 3.9177 | train_top1 18.47 | val_top1 17.51 | val_top5 38.29 | 00:02:36
+[bn_sup_small_adam] epoch 13/15 | train_loss 3.8541 | val_loss 3.9136 | train_top1 18.54 | val_top1 17.52 | val_top5 38.63 | 00:02:49
+[bn_sup_small_adam] epoch 14/15 | train_loss 3.8462 | val_loss 3.9112 | train_top1 18.83 | val_top1 17.55 | val_top5 38.74 | 00:02:59
+[bn_sup_small_adam] epoch 15/15 | train_loss 3.8415 | val_loss 3.9110 | train_top1 18.70 | val_top1 17.46 | val_top5 38.76 | 00:03:12
+`Trainer.fit` stopped: `max_epochs=15` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | Sequential         | 1.1 M  | train | 0    
+1 | head                     | Linear             | 13.0 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+1.1 M     Trainable params
+0         Non-trainable params
+1.1 M     Total params
+4.324     Total estimated model params size (MB)
+14        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[bn_sup_small_adam] epoch 1/15 | train_loss 4.9056 | val_loss 4.4838 | train_top1 4.59 | val_top1 8.87 | val_top5 24.39 | 00:00:13
+[bn_sup_small_adam] epoch 2/15 | train_loss 4.2258 | val_loss 4.0380 | train_top1 12.64 | val_top1 15.01 | val_top5 35.39 | 00:00:25
+[bn_sup_small_adam] epoch 3/15 | train_loss 3.9046 | val_loss 3.8026 | train_top1 17.06 | val_top1 18.33 | val_top5 41.11 | 00:00:38
+[bn_sup_small_adam] epoch 4/15 | train_loss 3.7107 | val_loss 3.6694 | train_top1 19.98 | val_top1 20.35 | val_top5 43.74 | 00:00:50
+[bn_sup_small_adam] epoch 5/15 | train_loss 3.5815 | val_loss 3.5912 | train_top1 22.22 | val_top1 21.73 | val_top5 45.77 | 00:01:02
+[bn_sup_small_adam] epoch 6/15 | train_loss 3.4903 | val_loss 3.5416 | train_top1 23.68 | val_top1 22.92 | val_top5 46.85 | 00:01:15
+[bn_sup_small_adam] epoch 7/15 | train_loss 3.4168 | val_loss 3.5083 | train_top1 24.95 | val_top1 23.43 | val_top5 47.54 | 00:01:28
+[bn_sup_small_adam] epoch 8/15 | train_loss 3.3561 | val_loss 3.4710 | train_top1 26.07 | val_top1 24.13 | val_top5 48.68 | 00:01:38
+[bn_sup_small_adam] epoch 9/15 | train_loss 3.3097 | val_loss 3.4387 | train_top1 26.86 | val_top1 24.28 | val_top5 49.59 | 00:01:49
+[bn_sup_small_adam] epoch 10/15 | train_loss 3.2671 | val_loss 3.4236 | train_top1 27.65 | val_top1 24.74 | val_top5 50.06 | 00:02:03
+[bn_sup_small_adam] epoch 11/15 | train_loss 3.2316 | val_loss 3.4051 | train_top1 28.44 | val_top1 25.36 | val_top5 50.49 | 00:02:16
+[bn_sup_small_adam] epoch 12/15 | train_loss 3.2059 | val_loss 3.3924 | train_top1 28.69 | val_top1 25.57 | val_top5 50.36 | 00:02:30
+[bn_sup_small_adam] epoch 13/15 | train_loss 3.1868 | val_loss 3.3867 | train_top1 29.17 | val_top1 25.61 | val_top5 50.77 | 00:02:41
+[bn_sup_small_adam] epoch 14/15 | train_loss 3.1751 | val_loss 3.3848 | train_top1 29.48 | val_top1 25.52 | val_top5 50.69 | 00:02:51
+[bn_sup_small_adam] epoch 15/15 | train_loss 3.1670 | val_loss 3.3850 | train_top1 29.51 | val_top1 25.65 | val_top5 50.66 | 00:03:02
+`Trainer.fit` stopped: `max_epochs=15` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | Sequential         | 1.1 M  | train | 0    
+1 | head                     | Linear             | 13.0 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+1.1 M     Trainable params
+0         Non-trainable params
+1.1 M     Total params
+4.324     Total estimated model params size (MB)
+14        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[bn_sup_small_adam] epoch 1/15 | train_loss 4.6562 | val_loss 4.1292 | train_top1 7.00 | val_top1 13.44 | val_top5 33.05 | 00:00:13
+[bn_sup_small_adam] epoch 2/15 | train_loss 3.8805 | val_loss 3.7800 | train_top1 16.99 | val_top1 18.36 | val_top5 41.23 | 00:00:26
+[bn_sup_small_adam] epoch 3/15 | train_loss 3.6315 | val_loss 3.5761 | train_top1 20.91 | val_top1 21.49 | val_top5 45.80 | 00:00:39
+[bn_sup_small_adam] epoch 4/15 | train_loss 3.4964 | val_loss 3.4953 | train_top1 23.09 | val_top1 23.11 | val_top5 47.91 | 00:00:52
+[bn_sup_small_adam] epoch 5/15 | train_loss 3.3940 | val_loss 3.4416 | train_top1 24.83 | val_top1 24.30 | val_top5 49.32 | 00:01:05
+[bn_sup_small_adam] epoch 6/15 | train_loss 3.3112 | val_loss 3.3863 | train_top1 26.38 | val_top1 25.10 | val_top5 50.92 | 00:01:18
+[bn_sup_small_adam] epoch 7/15 | train_loss 3.2295 | val_loss 3.3455 | train_top1 27.86 | val_top1 25.78 | val_top5 51.48 | 00:01:31
+[bn_sup_small_adam] epoch 8/15 | train_loss 3.1561 | val_loss 3.3306 | train_top1 29.06 | val_top1 26.67 | val_top5 51.69 | 00:01:43
+[bn_sup_small_adam] epoch 9/15 | train_loss 3.0943 | val_loss 3.2824 | train_top1 30.20 | val_top1 27.50 | val_top5 53.01 | 00:01:56
+[bn_sup_small_adam] epoch 10/15 | train_loss 3.0307 | val_loss 3.2643 | train_top1 31.58 | val_top1 28.31 | val_top5 52.99 | 00:02:08
+[bn_sup_small_adam] epoch 11/15 | train_loss 2.9730 | val_loss 3.2300 | train_top1 32.53 | val_top1 28.70 | val_top5 54.17 | 00:02:20
+[bn_sup_small_adam] epoch 12/15 | train_loss 2.9287 | val_loss 3.2234 | train_top1 33.33 | val_top1 29.21 | val_top5 54.17 | 00:02:33
+[bn_sup_small_adam] epoch 13/15 | train_loss 2.8936 | val_loss 3.1921 | train_top1 33.93 | val_top1 29.52 | val_top5 54.73 | 00:02:44
+[bn_sup_small_adam] epoch 14/15 | train_loss 2.8690 | val_loss 3.1884 | train_top1 34.48 | val_top1 29.87 | val_top5 54.92 | 00:02:54
+[bn_sup_small_adam] epoch 15/15 | train_loss 2.8538 | val_loss 3.1886 | train_top1 34.91 | val_top1 29.89 | val_top5 54.81 | 00:03:06
+`Trainer.fit` stopped: `max_epochs=15` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+
+  | Name                     | Type               | Params | Mode  | FLOPs
+--------------------------------------------------------------------------------
+0 | encoder                  | Sequential         | 1.1 M  | train | 0    
+1 | head                     | Linear             | 13.0 K | train | 0    
+2 | loss_fn                  | CrossEntropyLoss   | 0      | train | 0    
+3 | val_accuracy_top1        | MulticlassAccuracy | 0      | train | 0    
+4 | val_accuracy_top5        | MulticlassAccuracy | 0      | train | 0    
+5 | test_accuracy_top1       | MulticlassAccuracy | 0      | train | 0    
+6 | test_accuracy_top5       | MulticlassAccuracy | 0      | train | 0    
+7 | train_eval_accuracy_top1 | MulticlassAccuracy | 0      | train | 0    
+--------------------------------------------------------------------------------
+1.1 M     Trainable params
+0         Non-trainable params
+1.1 M     Total params
+4.324     Total estimated model params size (MB)
+14        Modules in train mode
+0         Modules in eval mode
+0         Total Flops
+Training is done.
+Starting to train!
+[bn_sup_small_adam] epoch 1/15 | train_loss 4.6206 | val_loss 4.3041 | train_top1 7.02 | val_top1 10.61 | val_top5 28.77 | 00:00:13
+[bn_sup_small_adam] epoch 2/15 | train_loss 4.1743 | val_loss 4.1408 | train_top1 12.18 | val_top1 13.15 | val_top5 33.51 | 00:00:25
+[bn_sup_small_adam] epoch 3/15 | train_loss 4.0618 | val_loss 4.0099 | train_top1 13.96 | val_top1 14.34 | val_top5 35.82 | 00:00:36
+[bn_sup_small_adam] epoch 4/15 | train_loss 3.9787 | val_loss 3.9874 | train_top1 15.32 | val_top1 15.03 | val_top5 36.00 | 00:00:47
+[bn_sup_small_adam] epoch 5/15 | train_loss 3.9319 | val_loss 3.9000 | train_top1 15.93 | val_top1 16.32 | val_top5 39.38 | 00:00:57
+[bn_sup_small_adam] epoch 6/15 | train_loss 3.8529 | val_loss 3.8995 | train_top1 17.26 | val_top1 16.29 | val_top5 38.63 | 00:01:08
+[bn_sup_small_adam] epoch 7/15 | train_loss 3.7617 | val_loss 3.7598 | train_top1 18.69 | val_top1 18.13 | val_top5 41.98 | 00:01:19
+[bn_sup_small_adam] epoch 8/15 | train_loss 3.6857 | val_loss 3.7376 | train_top1 19.93 | val_top1 19.10 | val_top5 42.86 | 00:01:30
+[bn_sup_small_adam] epoch 9/15 | train_loss 3.5961 | val_loss 3.6415 | train_top1 21.46 | val_top1 20.92 | val_top5 44.81 | 00:01:41
+[bn_sup_small_adam] epoch 10/15 | train_loss 3.4988 | val_loss 3.5693 | train_top1 23.28 | val_top1 22.52 | val_top5 46.91 | 00:01:52
+[bn_sup_small_adam] epoch 11/15 | train_loss 3.4147 | val_loss 3.5251 | train_top1 24.64 | val_top1 23.19 | val_top5 47.87 | 00:02:04
+[bn_sup_small_adam] epoch 12/15 | train_loss 3.3389 | val_loss 3.4921 | train_top1 25.90 | val_top1 23.68 | val_top5 48.35 | 00:02:17
+[bn_sup_small_adam] epoch 13/15 | train_loss 3.2746 | val_loss 3.4394 | train_top1 27.16 | val_top1 24.78 | val_top5 49.60 | 00:02:27
+[bn_sup_small_adam] epoch 14/15 | train_loss 3.2327 | val_loss 3.4243 | train_top1 27.78 | val_top1 24.90 | val_top5 50.06 | 00:02:39
+[bn_sup_small_adam] epoch 15/15 | train_loss 3.2104 | val_loss 3.4235 | train_top1 28.38 | val_top1 24.81 | val_top5 50.24 | 00:02:52
+`Trainer.fit` stopped: `max_epochs=15` reached.
+Seed set to 42
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Training is done.
+Results written to results/v2_pilot_bn/bn_sup_small_adam.json

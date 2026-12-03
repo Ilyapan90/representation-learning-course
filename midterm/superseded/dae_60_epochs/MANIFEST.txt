@@ -1,0 +1,21 @@
+Set aside on 2026-12-01 21:47:11 by the superseding block of amendment 18 (plan v2, section 14).
+The three learning-rate runs of the DAE's fine-tuning cells that started from the 60-epoch DAE encoder
+(r18_dae_double), with their logs, configs and TensorBoard folders, and the decision file as it was before
+its keys pretrain_models and ft_lr_tiny were removed. The DAE was then trained for 120 epochs and its cells
+were tuned again from that encoder. No script reads this folder.
+
+moved   results/v2_ft_tune_tiny/r18_fttune_tiny_dae_1.json  ->  superseded/dae_60_epochs/results/v2_ft_tune_tiny/r18_fttune_tiny_dae_1.json  (sha256 44f59f621fe617b91cc42a06339be53605e6eb0141e6deb996359e0060cc0dd6)
+moved   results/v2_ft_tune_tiny/r18_fttune_tiny_dae_10.json  ->  superseded/dae_60_epochs/results/v2_ft_tune_tiny/r18_fttune_tiny_dae_10.json  (sha256 3696cbdfb1141016377fcd1a080912ce9cb23134987d3e8388d6f6a46885f5fe)
+moved   results/v2_ft_tune_tiny/r18_fttune_tiny_dae_100.json  ->  superseded/dae_60_epochs/results/v2_ft_tune_tiny/r18_fttune_tiny_dae_100.json  (sha256 73f37ca81214e599b9926685a356d962927253bc14d9feecf8981a75df9ef0fa)
+moved   logs/r18_fttune_tiny_dae_1.log  ->  superseded/dae_60_epochs/logs/r18_fttune_tiny_dae_1.log  (sha256 2a357e12a49287c6a228ee0130e45bbe50603a8343918facd394fbe6b3b888e6)
+moved   logs/r18_fttune_tiny_dae_10.log  ->  superseded/dae_60_epochs/logs/r18_fttune_tiny_dae_10.log  (sha256 635370ce0dc5a4f6fbcf8a8cb7517b561540c67c99e81a57c5c46dd2ba78cbd1)
+moved   logs/r18_fttune_tiny_dae_100.log  ->  superseded/dae_60_epochs/logs/r18_fttune_tiny_dae_100.log  (sha256 62f6c632c5cb2967df0617e6ae508f92f14a789fd681cf76c4ade12748d1e40f)
+moved   configs/v2/r18/ft_tune_tiny/r18_fttune_tiny_dae_1.yaml  ->  superseded/dae_60_epochs/configs/v2/r18/ft_tune_tiny/r18_fttune_tiny_dae_1.yaml  (sha256 137bd829e35a864c652aa01782e4928c053867abd8cff5452192f3bf59b701f3)
+moved   configs/v2/r18/ft_tune_tiny/r18_fttune_tiny_dae_10.yaml  ->  superseded/dae_60_epochs/configs/v2/r18/ft_tune_tiny/r18_fttune_tiny_dae_10.yaml  (sha256 ff17cc2dddb5c12437eddd011e32caa018fce2aae23fe8c4af967df4ca024646)
+moved   configs/v2/r18/ft_tune_tiny/r18_fttune_tiny_dae_100.yaml  ->  superseded/dae_60_epochs/configs/v2/r18/ft_tune_tiny/r18_fttune_tiny_dae_100.yaml  (sha256 65fd1b351f11eb7322cb552a2aa53d01c0b12126e0a3c3cebeaf9a9abae12a4b)
+moved   tb_logs/v2_ft_tune_tiny/r18_fttune_tiny_dae_1  ->  superseded/dae_60_epochs/tb_logs/v2_ft_tune_tiny/r18_fttune_tiny_dae_1  (a folder with 6 file(s))
+moved   tb_logs/v2_ft_tune_tiny/r18_fttune_tiny_dae_10  ->  superseded/dae_60_epochs/tb_logs/v2_ft_tune_tiny/r18_fttune_tiny_dae_10  (a folder with 6 file(s))
+moved   tb_logs/v2_ft_tune_tiny/r18_fttune_tiny_dae_100  ->  superseded/dae_60_epochs/tb_logs/v2_ft_tune_tiny/r18_fttune_tiny_dae_100  (a folder with 8 file(s))
+copied  v2_decisions/r18.json  ->  superseded/dae_60_epochs/v2_decisions/r18.json  (sha256 c74089dce400c0b7b9e5a349ebfd37aa6c8c8ea935dd4e8fc9aa3649d784c763)
+removed from v2_decisions/r18.json: ['pretrain_models', 'ft_lr_tiny']; kept: ['search', 'pretrain_lr', 'pretrain_recipe', 'pretrain_t3']
+training time of the three runs: 0.5173 h

@@ -1,0 +1,10 @@
+# Written by make_configs_v2.py; regenerate instead of editing by hand.
+RUN_NAME: ab_b_random_init
+GROUP: v2_pilot_init
+MODE: random_init
+ENCODER: resnet18_b
+LATENT_DIM: 512
+FEATURE_BATCH_SIZE: 512
+EVAL_BATCH_SIZE: 512
+BN_RECALIBRATE: true
+SAVE_ENCODER_AS: encoders/ab_b_random_init.pt

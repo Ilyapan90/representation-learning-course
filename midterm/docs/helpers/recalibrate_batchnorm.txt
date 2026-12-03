@@ -1,0 +1,56 @@
+helpers/recalibrate_batchnorm.py
+
+PURPOSE
+recalibrate_batchnorm(encoder, images_uint8, mean, std, device, batch_size)
+re-estimates the running mean and variance of every batch-norm layer of an
+encoder from clean images, and returns how many such layers there are.
+
+WHERE IT FITS
+encoder_for_evaluation calls it on a copy of an encoder (the k-NN monitor of
+pretraining), and train.py's random_init mode calls it before saving an
+untrained encoder with BN_RECALIBRATE. It depends on torch and
+helpers/preprocess_images.py.
+
+INPUTS
+encoder:      any nn.Module; it is changed in place.
+images_uint8: the re-estimation images, uint8 [N, 3, 64, 64] (the
+              datamodule's recal_images).
+mean, std:    the channel statistics used by preprocess_images.
+device:       where the pass runs ("cpu", "mps", "cuda").
+batch_size:   images per forward pass (500).
+
+OUTPUTS
+The number of batch-norm layers (20 for ResNet-18, 2 for small_bn, 0 for the
+small encoder, in which case nothing at all is done). The encoder's running
+statistics are replaced; its weights, its mode, its device and each layer's
+momentum are as before.
+
+HOW IT WORKS, STEP BY STEP
+Section 1 imports torch and the preprocessing helper. Section 2:
+1. Collects the batch-norm layers; returns 0 when there is none.
+2. Remembers the encoder's mode and device and every layer's momentum;
+   resets the running statistics; sets momentum to None (a cumulative
+   average); moves the encoder to the device and switches it to training
+   mode.
+3. Passes the images once, batch by batch, without gradients.
+4. Restores every momentum, the device and the mode.
+
+WHY IT IS DONE THIS WAY
+- Plan section 5.7: every frozen encoder is evaluated with statistics of
+  clean, un-augmented images. A denoising autoencoder collects its
+  statistics on corrupted images, and an untrained encoder has none (mean 0,
+  variance 1), so both would otherwise be tested on mismatched statistics.
+- Only in training mode do batch-norm layers update their statistics; with
+  no gradients and no optimiser step no weight changes.
+- A cumulative average weighs every image equally, whatever the batch order.
+  10^3 to 10^4 images are enough (the plan's source, Wu and Johnson 2021).
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    import torch
+    from helpers.build_encoder import build_encoder
+    from helpers.recalibrate_batchnorm import recalibrate_batchnorm
+    images = torch.randint(0, 256, (1000, 3, 64, 64), dtype=torch.uint8)
+    print(recalibrate_batchnorm(build_encoder(512, "resnet18_a"), images, [0.5] * 3, [0.25] * 3, "cpu"))
+prints
+    20

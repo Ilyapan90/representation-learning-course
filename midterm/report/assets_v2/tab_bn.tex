@@ -1,0 +1,10 @@
+\begin{tabular}{llrrrrrrr}
+\toprule
+Encoder & Optimiser & Rate & Epoch to 15\% & Epoch to 25\% & s / epoch & Final hold-out & Best hold-out (epoch) & Clean-training at best \\
+\midrule
+small & SGD & 0.0125 & 3 & 8 & 10.72 & 29.61 & 29.61 (15) & 36.40 \\
+small\_bn & SGD & 0.05 & 2 & 7 & 10.85 & 30.48 & 30.48 (13) & 37.90 \\
+small & Adam & 0.0016 & 2 & 6 & 12.52 & 29.89 & 29.89 (15) & 36.88 \\
+small\_bn & Adam & 0.0016 & 2 & 5 & 10.98 & 30.74 & 30.77 (14) & 39.27 \\
+\bottomrule
+\end{tabular}

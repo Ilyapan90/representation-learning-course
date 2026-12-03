@@ -1,0 +1,39 @@
+\begin{tabular}{lrrlrrllllrr}
+\toprule
+Model & Hold-out & Rate & T1 & T2 rise & T3 g & T3 threshold & T4 & Verdict & Not applied or not done & Best epoch & Final-epoch k-NN \\
+\midrule
+Plain AE, pretraining & 9.64 & 0.004829 & interior, at proxy length & $-$0.03 & $+$0.37 & 0.50 & done & met & none & 7 & 4.58 \\
+DAE, pretraining & 12.71 & 0.0005667 & interior, at proxy length & $-$0.07 & $+$0.57 & 0.51; doubled twice: lower bound & done & not met & none & 74 & 11.97 \\
+\midrule
+Tiny-ImageNet: DAE, 1\% & 6.96 & 0.00625 & interior & $-$0.02 & $-$0.24 & 0.50 & done & met & none & -- & -- \\
+Tiny-ImageNet: DAE, 10\% & 22.60$^{s}$ & 0.05 & interior & $-$0.48 & $-$1.75 & 0.83; longer run 20.85 & done & met & none & -- & -- \\
+Tiny-ImageNet: DAE, 100\% & 52.36 & 0.2 & interior, at proxy length & $+$2.64 & $+$0.72 & 2.09 & done & not met & none & -- & -- \\
+Tiny-ImageNet: Plain AE, 1\% & 6.34 & 0.05 & interior & $-$0.06 & $+$0.31 & 0.50 & done & met & none & -- & -- \\
+Tiny-ImageNet: Plain AE, 10\% & 20.57 & 0.025 & interior & $+$0.56 & $-$0.26 & 0.82 & done & not met & none & -- & -- \\
+Tiny-ImageNet: Plain AE, 100\% & 44.30$^{s}$ & 0.8 & interior, at proxy length & $+$6.30 & $-$0.99 & 1.73; longer run 43.31 & done & not met & none & -- & -- \\
+Tiny-ImageNet: From scratch, 1\% & 5.67 & 0.05 & interior & $+$0.07 & $+$0.43 & 0.50 & done & met & none & -- & -- \\
+Tiny-ImageNet: From scratch, 10\% & 20.61$^{s}$ & 0.025 & interior & $+$0.23 & $-$0.38 & 0.81; longer run 20.23 & done & met & none & -- & -- \\
+Tiny-ImageNet: From scratch, 100\% & 49.81 & 0.2 & interior, at half length & $+$1.17 & $+$0.20 & 1.99 & done & not met & none & -- & -- \\
+\midrule
+CIFAR-100: DAE, 1\% & 13.80$^{s}$ & 0.1 & interior & $-$0.28 & $-$0.84 & 0.52; longer run 12.96 & not applied & met & T4 not applied & -- & -- \\
+CIFAR-100: DAE, 10\% & 37.54 & 0.05 & interior & $+$0.46 & $+$0.36 & 1.50 & not applied & met & T4 not applied & -- & -- \\
+CIFAR-100: DAE, 100\% & 66.52 & 0.2 & interior, at proxy length & $+$0.62 & not applied &  & not applied & not met & T3 not applied; T4 not applied & -- & -- \\
+CIFAR-100: Plain AE, 1\% & 10.86$^{s}$ & 0.05 & interior & $+$0.10 & $-$0.42 & 0.50; longer run 10.44 & not applied & met & T4 not applied & -- & -- \\
+CIFAR-100: Plain AE, 10\% & 34.14 & 0.025 & interior & $+$0.28 & $+$1.00 & 1.37 & not applied & met & T4 not applied & -- & -- \\
+CIFAR-100: Plain AE, 100\% & 61.64 & 0.8 & interior, at proxy length & $+$4.16 & not applied &  & not applied & not met & T3 not applied; T4 not applied & -- & -- \\
+CIFAR-100: From scratch, 1\% & 10.10 & 0.2 & interior & $-$0.38 & $+$0.20 & 0.50 & not applied & met & T4 not applied & -- & -- \\
+CIFAR-100: From scratch, 10\% & 35.06 & 0.025 & interior & $+$0.46 & $+$2.74 & 1.40; doubled: lower bound & not applied & not met & T4 not applied & -- & -- \\
+CIFAR-100: From scratch, 100\% & 65.26 & 0.2 & interior, at proxy length & $+$0.70 & not applied &  & not applied & not met & T3 not applied; T4 not applied & -- & -- \\
+\midrule
+Tiny-ImageNet: probe on Untrained & 4.89 & 0.01 & interior & $+$0.00 & $+$0.03 & 0.50 & done & met & none & -- & -- \\
+Tiny-ImageNet: probe on Untrained, default statistics & 8.21 & 0.01 & interior & $+$0.00 & $+$0.03 & 0.50 & done & met & none & -- & -- \\
+Tiny-ImageNet: probe on Plain AE & 11.87 & 0.025 & interior & $-$0.01 & $+$0.04 & 0.50 & done & met & none & -- & -- \\
+Tiny-ImageNet: probe on DAE (ours) & 17.07 & 0.1 & interior & $-$0.03 & $+$0.03 & 0.68 & done & met & none & -- & -- \\
+Tiny-ImageNet: probe on Supervised & 50.00 & 0.1 & interior & $+$0.00 & $-$0.05 & 2.00 & done & met & none & -- & -- \\
+CIFAR-100: probe on Untrained & 14.58 & 0.01 & interior & $+$0.02 & $-$0.04 & 0.58 & done & met & none & -- & -- \\
+CIFAR-100: probe on Untrained, default statistics & 19.78 & 0.1 & interior & $-$0.12 & $+$0.28 & 0.79 & done & met & none & -- & -- \\
+CIFAR-100: probe on Plain AE & 26.22 & 0.1 & interior & $+$0.04 & $+$0.24 & 1.05 & done & met & none & -- & -- \\
+CIFAR-100: probe on DAE (ours) & 30.80 & 0.1 & interior & $+$0.00 & $+$0.12 & 1.23 & done & met & none & -- & -- \\
+CIFAR-100: probe on Supervised & 65.22 & 0.1 & interior & $+$0.00 & $+$0.04 & 2.61 & done & met & none & -- & -- \\
+\bottomrule
+\end{tabular}

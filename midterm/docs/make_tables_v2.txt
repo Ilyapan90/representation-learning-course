@@ -1,0 +1,225 @@
+make_tables_v2.py
+
+PURPOSE
+make_tables_v2.py writes every table of the second report, and one LaTeX macro
+for every number its text quotes, from the results files and the decision
+files. Nothing in the report is typed in by hand. At the end it checks the
+test discipline and prints "TEST DISCIPLINE: OK" or the problems.
+    python make_tables_v2.py [--set r18] [--second-set sm|v1] [--results results] [--out report/assets_v2]
+
+WHERE IT FITS
+It runs last, after the test chain of a set (plan v2, section 9.1) and before
+the report is built. Its .tex files are read by report/part_a_report_v2.tex
+through \input. make_figures_v2.py is its partner for the figures.
+run_smoke.py --v2 runs both on the toy results in its step 7 (--results
+smoke_outputs/results --out smoke_outputs/report_v2/assets_v2). It started as
+a copy of make_tables.py, whose tables of the first version stay as they are
+in report/assets/.
+It depends on config.py (V2_SETS, V2_CELLS, V2_ROWS, V2_UNTRAINED_HEADLINE,
+the thresholds of the standard, SHORTER_RUN_MARGIN, V2_EVIDENCE,
+KNN_HEADLINE_WEIGHTING, the bootstrap settings, SPLITS_DIR), helpers/load_results.py, helpers/bootstrap_difference.py,
+helpers/write_latex_table.py, helpers/frozen_rows.py,
+helpers/steady_epoch_seconds.py, helpers/extended_lists_message.py, numpy
+and pandas. It defines no function.
+
+INPUTS
+- --set: the headline set (default r18).
+- --second-set: the set of the two second-set tables. Without it: sm when
+  v2_decisions/sm_freeze.json exists and a test result of sm exists,
+  otherwise v1 (the first version's results under their own groups).
+- --results: the results folder (default "results"). Read: every
+  <group>/<RUN_NAME>.json, and the <RUN_NAME>_test_top5.npy prediction files
+  of the groups v2_test_knn and v2_test_classifier.
+- --out: the folder for the .tex files (default "report/assets_v2").
+- Before anything is read: when V2_HALF_LENGTH_LR, V2_SECOND_SEED,
+  V2_PRETRAIN_SECOND_DOUBLE or V2_EVIDENCE holds a value whose code was not
+  built (only [] and ["sup"], [] and ["ae_dae"], [] and ["dae"], and [] and
+  ["sup_strong"], are allowed), the script prints "Stopped: <name> is <value>;
+  allowed values are <list>. Nothing was written." and exits with code 1.
+- The decision files in the folder v2_decisions beside the results folder
+  (v2_decisions/ for "results", smoke_outputs/v2_decisions/ for
+  "smoke_outputs/results"): <set>.json, pilots.json, <set>_freeze.json, and
+  sm.json and sm_freeze.json when the second set is sm.
+- Also read: the dataset's test_labels.npy (only when test predictions
+  exist: for the bootstrap, the per-class table and the number of robustness
+  test images, as in the first version; never the test images) and
+  splits/tiny_imagenet_class_names.json.
+
+OUTPUTS
+Always the same 23 files in --out, one more with V2_SECOND_SEED ["ae_dae"]
+(X4a, tab_seeds.tex) and one more with V2_EVIDENCE ["sup_strong"]
+(amendment 19, tab_evidence.tex): 25 with the settings of 2/12 (24 tables
+and numbers.tex). A missing result or decision is a dash.
+- tab_main_tiny.tex, tab_main_cifar.tex: the first version's layout, test
+  top-1 and top-5 of k-NN, the linear probe and fine-tuning at 1%, 10%, 100%.
+  A dagger marks a number whose model did not meet the standard. The
+  untrained row has a line with re-estimated and a line with default
+  batch-norm statistics, unless V2_UNTRAINED_HEADLINE names one.
+- tab_second_set_tiny.tex, tab_second_set_cifar.tex: the second set in the
+  same layout.
+- tab_gaps.tex, tab_gaps_cifar.tex: four blocks (DAE - plain AE; DAE -
+  untrained / from scratch; plain AE - untrained / from scratch; supervised -
+  DAE) of four lines each: "gap", "doubling its own training added",
+  "doubling the pretraining added", "gap / larger of the two".
+- tab_standard_short.tex, tab_standard.tex: the training standard per model.
+  Amendment 19 (rule R3): a model reported at a shorter run has its
+  hold-out value marked with a raised s ($^{s}$) in both tables; in the
+  full table only, the column "T3 threshold" adds "; longer run <value>"
+  for such a model (so both values are in the table), "; doubled: lower
+  bound" when the pair is a full run and its double and T3 is not met, and
+  "; double failed" when T3 carries double_failed.
+- tab_overfit.tex: clean-training and hold-out values and their gaps.
+- tab_bn.tex, tab_bn_checks.tex: the batch-norm experiment and its checks.
+- tab_variant.tex: the variant pilot and the batch measurement.
+- tab_trials.tex, tab_lr.tex, tab_alternatives.tex: the tuning records.
+  Under X5a tab_lr has a row "(at half length)" for the scratch 100%
+  Tiny-ImageNet cell, from ft_half_lr_tiny (its three rates).
+- tab_seeds.tex (only with V2_SECOND_SEED ["ae_dae"], X4a): rows "k-NN,
+  Tiny-ImageNet" (hold-out k-NN top-1 of <S>_knn_tiny_<M> and _s43) and
+  "Linear probe, <dataset>" (best hold-out top-1 at the selected rate of
+  <S>_lp_<D>_<M> and _s43, for each dataset whose V2_ROWS lists the model);
+  columns DAE seed 42, seed 43, 43 - 42; AE the same; DAE - AE at seed 42
+  and at seed 43. The report inputs it only when it exists.
+- tab_evidence.tex (only with V2_EVIDENCE ["sup_strong"], amendment 19):
+  seven rows. Tiny-ImageNet: the reported from-scratch 100% cell,
+  <S>_evidence_tiny_sup_strong, <S>_evidence_tiny_sup_strong_double and the
+  reported DAE 100% cell; CIFAR-100: the reported from-scratch 100% cell,
+  <S>_evidence_cifar_sup_strong and the reported DAE 100% cell. Columns:
+  dataset, start, augmentation and epochs (AUGMENT_KIND and NUM_EPOCHS in
+  the config of the run's record), hold-out top-1, clean-training top-1,
+  their gap (clean training minus hold-out), best epoch. A cell is read
+  from its ft_models entry; an evidence run from its record (the selected
+  rate's best hold-out value and the clean-training value at that epoch).
+  A run without a result, or a cell the set does not have, is a line of
+  dashes; an evidence run without a result joins the missing list. No key
+  that starts with test_ is read. The report inputs it only when it
+  exists.
+- tab_hyperparameters.tex, tab_layers.tex, tab_knn_weighting.tex,
+  tab_bootstrap.tex, tab_ranks.tex, tab_per_class.tex, tab_robustness.tex.
+- numbers.tex: one \newcommand per quoted number, "--" when it does not
+  exist yet. Examples: \TinyDaeProbe, \BootTinyKnnDaeVsAe, \StandardMet,
+  \StandardNotMetNames, \DaeBestEpoch, \DaeFinalValKnn, \SpearmanSearch,
+  \BnBnSgdFirstLow, \BnCheckUntrainedDefault, \VariantEncoder,
+  \UntrainedHeadlineNote, \StandardGainAbs, \AlternativeMargin,
+  \ComputeHoursSet, \ResumedRuns. Macro names contain letters only.
+  Amendment 18 adds 21 macros, each "--" while the model has no "lengths"
+  in pretrain_models: for the DAE and the AE (Dae, Ae) <M>EpochsHalf,
+  <M>EpochsFull, <M>EpochsDouble, <M>ValHalf, <M>ValFull, <M>ValDouble (the
+  epochs and best hold-out k-NN of the three shorter runs; the reported run
+  keeps <M>Epochs and <M>BestValKnn), <M>GainFull, <M>GainDouble,
+  <M>GainDoubleTwo (g of each length over the one before) and
+  <M>ThresholdDoubleTwo; and \StandardDoubledTwiceNames (the models whose
+  T3 has doubled_twice, or "none"). No asset is added.
+  Six more macros give three stored readings for each of the two models,
+  printed as they are (nothing is computed): <M>BestValMse (4 decimals),
+  the hold-out clean reconstruction error at the kept epoch, read from the
+  model's entry of pretrain_models ("val_clean_mse"); <M>FinalValMse (4
+  decimals), the same error at the last epoch of the reported run, read from
+  that run's result summary ("val_clean_mse"); and <M>FinalValDouble (2
+  decimals), the last-epoch hold-out k-NN of the run of half the reported
+  length, read from the third row of "lengths" ("final_value"). Each prints
+  "--" when its field is missing; <M>FinalValDouble is "--" for a model
+  without "lengths" (so \AeFinalValDouble is "--"). No asset is added.
+  Amendment 19 changes and adds:
+  - \StandardNotMetNames, \StandardLeftOutNames and
+    \StandardDoubledTwiceNames are joined with "; " (a label holds commas
+    of its own, as in "Tiny-ImageNet: DAE, 10\%").
+  - \StandardShorterNames: the models reported at a shorter run (R3
+    switched); \StandardShorterValues: for each "<label>: <shorter value>
+    at <shorter epochs> epochs (<longest value> at <longest epochs>)".
+  - \StandardRerunNames: the models that had a rerun (R3 has a
+    tuning_run); \StandardRerunValues: for each "<label>: tuning run
+    <value>, rerun <value>, full-length run <value>", with "rerun failed"
+    in place of "rerun <value>" when the rerun failed.
+    The four are joined with "; ", "none" when empty, "--" when no
+    standard is stored; every value is a stored field with two decimals.
+  - \ShorterRunMargin: SHORTER_RUN_MARGIN with one decimal.
+  - Six macros of the evidence runs, always written ("--" when the run has
+    no result or the runs are switched off): \EvidenceTinyStrongFull,
+    \EvidenceTinyStrongDouble, \EvidenceCifarStrong (hold-out top-1) and
+    the same three names with Train at the end (clean-training top-1).
+On the screen: the files written, the results and decision keys not found,
+and the test discipline line. The exit code is 1 when the test discipline
+has a problem, 0 otherwise; every file is written in both cases.
+
+HOW IT WORKS, STEP BY STEP
+ 1. Section 1: read the arguments; load the results (by group and run name,
+    and by run name for the v2 groups) and the decision files; fix the
+    labels, the order of the trained models and the lines of the untrained
+    row (V2_UNTRAINED_HEADLINE).
+ 2. Section 2: the main tables and the second-set tables; the top-1 macros
+    of both untrained lines are written even when the tables show only one.
+ 3. Sections 3 to 8: the tables of the first version for the headline set:
+    ranks, bootstrap (per-image correctness from the prediction files and
+    the test labels), per-class, the two k-NN votes, the layer check (layer
+    names and sizes read from the results) and robustness.
+ 4. Section 9: the hyperparameters, from config.py, the configs of the runs
+    and the decisions.
+ 5. Section 10: tab_gaps and tab_gaps_cifar. Line 1 is the hold-out gap
+    (k-NN from the runs of v2_knn, probes and cells from probe_models and
+    ft_models_<dataset>). Line 2 is the larger T3 g of the two models trained
+    in the column (a dash under k-NN). Line 3 is the larger d of
+    pretrain_gain in the two frozen columns and "not measured" in the
+    fine-tuning columns. Line 4 divides line 1 by the larger of lines 2 and
+    3; a divisor below 0.1 counts as 0.1 and is printed with ">="; "no g"
+    when there is no divisor. A star marks a number that only one model of
+    the pair has. In the frozen columns the untrained encoder is the higher
+    of its two lines on the hold-out, with "r" or "d" in line 1.
+ 6. Section 11: the standard's tables from the key "standard", with T1's
+    length in words, the signed rise and g, "not doubled: ceiling" where X1
+    left a model out, "doubled twice" or "doubled twice: lower bound" (by
+    whether its last pair met T3) for a model doubled twice (amendment 18),
+    the not_applied list, and for the AE and the DAE the
+    best epoch and the final-epoch k-NN; for the same two models the macros
+    of the shorter lengths and the three readings <M>BestValMse,
+    <M>FinalValMse and <M>FinalValDouble. Amendment 19: the mark of a model
+    reported at a shorter run, the three annotations beside T3's threshold,
+    the "; " separator and the four macros of rule R3.
+ 7. Sections 12 to 16 (and 16b, tab_seeds under X4a): over-fitting, batch-norm and its checks, the variant
+    pilot with the batch measurement (bc_<v>_dae_b<n> beside ab_<v>_dae,
+    steady epoch by steady_epoch_seconds), every proxy-length pretraining
+    run with the Spearman macros, the learning rates (with the half-length
+    row under X5a) and the alternatives. Section 16c: tab_evidence under
+    amendment 19, and its six macros.
+ 8. Section 17: the remaining macros (settings of config.py, retrieval
+    counts, resumed runs, compute hours of the set and of the pilots), then
+    numbers.tex.
+ 9. Section 18: print what was written and what is missing.
+10. Section 19: the test discipline. For the set (and sm when it is the
+    second set): the freeze file exists; the SHA-256 of the decision file
+    equals decision_sha256; at least one test result exists; every test
+    result (groups v2_test_*, run names starting with the set) started after
+    frozen_at. Otherwise each problem is listed and the exit code is 1.
+
+WHY IT IS DONE THIS WAY
+- Every number in the report is traceable to a results file or a decision
+  file; the tables print what decide_v2.py decided instead of deciding again.
+- Every asset is written in every run, with dashes for what is missing, so
+  the report compiles at every stage and the asset check of run_smoke.py
+  --v2 always counts 29 files, this script's 23 and the six figures (one
+  more with X4a, which adds tab_seeds.tex, and one more with the evidence
+  runs, which add tab_evidence.tex: 31 with the settings of 2/12).
+- tab_seeds.tex is written only when X4a is switched on, and the report
+  inputs it inside \IfFileExists, so with X4a off neither the file
+  nor its section appears. tab_evidence.tex is handled the same way.
+- Rule R3 can report a model at a shorter run; the mark and the longer
+  run's value beside T3's threshold keep both values of such a model in
+  the tables, so the reader sees which run is reported and what the longer
+  run reached.
+- The rows and cells come from config.py (V2_ROWS through frozen_rows,
+  V2_CELLS), not from the toy lists, so the toy run shows the real layout
+  with dashes where the toy problem has no model.
+- The test discipline runs after the files are written, so a problem never
+  leaves the assets half written. With no freeze file, or no test result,
+  the discipline is not confirmed (exit code 1): "OK" says that a test read
+  happened after the freeze.
+- Spearman uses pandas ranks and numpy because Series.corr(method="spearman")
+  would import scipy, which is not installed.
+
+HOW TO RUN OR CALL IT
+From inside midterm/:
+    python make_tables_v2.py --set r18 --results smoke_outputs/results --out smoke_outputs/report_v2/assets_v2
+prints "make_tables_v2.py wrote 25 files:" (23 without X4a and the evidence
+runs), the list, "missing results or
+decisions (N): ..." and, on the toy results after the toy freeze and test
+chain, "TEST DISCIPLINE: OK".
