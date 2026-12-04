@@ -15,8 +15,8 @@ import math
 #       e0 is the latest of those epochs at or before E - ceil(window x E).
 #       Returns the metric at E minus the metric at e0, or None when no row
 #       is that early (a run too short for the window).
-# Why:  check T2 of plan section 5.4 ("flat end") asks whether the last tenth
-#       of a run under warm-up and cosine decay still added more than
+# Why:  check T2 of the training standard ("flat end") asks whether the
+#       last tenth of a run under warm-up and cosine decay still added more than
 #       STANDARD_FLAT_MAX_RISE. Only validated epochs have a value, so e0 is
 #       the latest validated epoch that is far enough back; a 1% cell that is
 #       validated every 10 epochs is judged on its own validation points.

@@ -32,8 +32,8 @@ args = parser.parse_args()
 # SECTION 2: The list of config files
 # What: folders become their *.yaml files sorted by name; files stay as they
 #       are; everything in the order given.
-# Why:  sorted names run the tuning trials round by round (tune_r0_* first),
-#       so a queue stopped early leaves complete, balanced rounds.
+# Why:  sorted names run the search trials round by round (r18_search_r0_*
+#       first), so a queue stopped early leaves complete, balanced rounds.
 # =============================================================================
 config_files = []
 for path in args.paths:

@@ -1,11 +1,11 @@
-"""Apply one decision rule of the second version: python decide_v2.py <decision> [--set S] [--dataset D] [--smoke]
+"""Apply one decision rule: python decide_v2.py <decision> [--set S] [--dataset D] [--smoke]
 
 Each decision reads results files, prints a table a person can read, and
 stores its outcome with update_decisions under one key of a decision file in
 <OUTPUT_ROOT>/v2_decisions/: pilots.json for the pilot decisions ("bn",
 "variant", "variant_final"), <S>.json for the decisions of a set ("search",
 "pretrain_lr", "pretrain_recipe", "pretrain_t3", "pretrain_models", "ft_lr",
-"ft_recipe", "ft_aug", "ft_half_lr" (X5a), "ft_t3", "ft_models" with --dataset, "probe_lr",
+"ft_recipe", "ft_aug", "ft_half_lr" (the learning-rate check at half length), "ft_t3", "ft_models" with --dataset, "probe_lr",
 "probe_recipe", "probe_t3", "probe_models", "standard"). "freeze" writes
 <S>_freeze.json and "budget" only prints. A key that already holds a
 different value is never replaced (the script stops with exit code 1); with
@@ -17,20 +17,20 @@ and never reads a test result ("freeze" only checks that none exists yet).
 # SECTION 1: Imports, arguments, the recipe, the results and the decisions
 # What: reads the decision and its options; builds the recipe from config.py
 #       (with SMOKE_OVERRIDES and SMOKE_OVERRIDES_V2 for --smoke); reads every
-#       second-version results group (v2_*) except the test groups
-#       (v2_test_*), keyed by run name (first-version groups are not read);
+#       results group v2_* except the test groups (v2_test_*), keyed by run
+#       name (no other results group is read);
 #       reads the two decision files; and names the file the outcome goes to.
 #       A decision that acts on V2_HALF_LENGTH_LR, V2_SECOND_SEED,
 #       V2_PRETRAIN_SECOND_DOUBLE or V2_EVIDENCE first checks that the value
-#       is one whose code exists (extended_lists_message: X5a, X4a, the DAE's
-#       second doubling and the evidence runs only); half_lr_sup says whether V2_HALF_LENGTH_LR lists
+#       is one whose code exists (extended_lists_message: the learning-rate check at half length, the second seed,
+#       the DAE's second doubling and the evidence runs only); half_lr_sup says whether V2_HALF_LENGTH_LR lists
 #       "sup", second_double which models V2_PRETRAIN_SECOND_DOUBLE lists.
 # Why:  the thresholds come from the recipe, so the toy run uses the toy
 #       thresholds (which never stop the chain) and the real run the real
 #       ones. Leaving the test groups unread keeps every decision on the
-#       hold-out (plan section 5.10). The decision files sit beside results/,
-#       not inside it: the first version's make_tables.py reads every folder
-#       under results/ as run results, and a decision file is not one.
+#       hold-out. The decision files sit beside results/, not inside it:
+#       every folder under results/ holds run results, and a decision file
+#       is not one.
 # =============================================================================
 import argparse
 import glob
@@ -63,7 +63,7 @@ SET_DECISIONS = ["search", "pretrain_lr", "pretrain_recipe", "pretrain_t3", "pre
 DATASET_DECISIONS = ["ft_lr", "ft_recipe", "ft_aug", "ft_half_lr", "ft_t3", "ft_models"]
 # The decisions that act on V2_HALF_LENGTH_LR, V2_SECOND_SEED, V2_PRETRAIN_SECOND_DOUBLE or V2_EVIDENCE (budget).
 EXTENDED_DECISIONS = ["ft_half_lr", "ft_t3", "ft_models", "standard", "freeze", "budget", "pretrain_models"]
-parser = argparse.ArgumentParser(description="Apply one decision rule of the second version.")
+parser = argparse.ArgumentParser(description="Apply one decision rule.")
 parser.add_argument("decision", choices=PILOT_DECISIONS + SET_DECISIONS, help="which decision to apply")
 parser.add_argument("--set", dest="set_name", choices=["r18", "sm"], default=None, help="the set of a set decision")
 parser.add_argument("--dataset", choices=["tiny", "cifar"], default=None, help="the dataset of a cell decision")
@@ -85,7 +85,7 @@ if args.decision in EXTENDED_DECISIONS and extended_lists_message(recipe) is not
     print(extended_lists_message(recipe))
     sys.exit(1)
 half_lr_sup = "sup" in recipe["V2_HALF_LENGTH_LR"]
-second_double = recipe["V2_PRETRAIN_SECOND_DOUBLE"]  # amendment 18: [] or ["dae"] once the guard has passed
+second_double = recipe["V2_PRETRAIN_SECOND_DOUBLE"]  # the second doubling of the DAE: [] or ["dae"] once the guard has passed
 output_root = recipe["OUTPUT_ROOT"]
 results_dir = os.path.join(output_root, "results")
 decisions_dir = os.path.join(output_root, "v2_decisions")
@@ -131,7 +131,7 @@ outcome = {}  # key -> value, stored in Section 13
 #       the models of a set: the two autoencoders, the cells of a dataset
 #       (V2_CELLS, key <start>_<fraction>) and the probes (the rows of
 #       frozen_rows: V2_ROWS plus random_raw in a set that re-estimates
-#       batch-norm, key <dataset>_<row>), with the run names of plan section 6.1, and reads
+#       batch-norm, key <dataset>_<row>), with the run names of their configs, and reads
 #       V2_FT half_augmentations (the half runs of a 100% cell; only
 #       ["light", "strong"] and ["light"] are allowed).
 # Why:  every decision reads the same numbers the same way, so a value in
@@ -192,7 +192,7 @@ recalibrate = S is not None and recipe["V2_SETS"][S]["BN_RECALIBRATE"]  # S is N
 probe_models = [f"{dataset}_{row}" for dataset in ("tiny", "cifar")
                 for row in frozen_rows(recipe["V2_ROWS"][dataset], recalibrate)]
 reduced = recipe["V2_TRANSFER_PROCEDURE"] == "reduced"
-# The half-length runs of a 100% cell (plan 3.5 cut 5): checked by ft_aug and budget before use.
+# The half-length runs of a 100% cell (budget's cut 5): checked by ft_aug and budget before use.
 half_augmentations = recipe["V2_FT"]["half_augmentations"]
 allowed_half_augmentations = [["light", "strong"], ["light"]]
 half_augmentations_ok = half_augmentations in allowed_half_augmentations
@@ -203,7 +203,7 @@ threshold_abs, threshold_rel = recipe["STANDARD_DOUBLING_MAX_GAIN_ABS"], recipe[
 
 
 # =============================================================================
-# SECTION 3: Decision "bn" - the batch-norm experiment (plan section 5.7)
+# SECTION 3: Decision "bn" - the batch-norm experiment
 # What: for each of the four supervised arms (small or small_bn, SGD or Adam),
 #       at its selected learning rate: the best and the final hold-out top-1,
 #       the clean-training top-1 at the best hold-out epoch, the first epoch
@@ -213,14 +213,14 @@ threshold_abs, threshold_rel = recipe["STANDARD_DOUBLING_MAX_GAIN_ABS"], recipe[
 #       the two side-effect checks: the small batch-norm DAEs' hold-out k-NN
 #       with re-estimated statistics and with the statistics as trained; the
 #       untrained encoders' hold-out k-NN with re-estimated and with default
-#       statistics. Last, the classifier optimiser of the "sm" set: Adam only
+#       statistics. Last, the classifier optimiser of the set sm: Adam only
 #       if Adam's best hold-out top-1 on "small" beats SGD's by at least
 #       ALTERNATIVE_MARGIN (select_alternative without gaps).
-# Why:  the experiment answers the user's question whether batch-norm speeds
+# Why:  the experiment answers the question whether batch-norm speeds
 #       up training, on a network where a run costs minutes; the targets and
 #       the epoch times show it in epochs and in seconds. The Adam-or-SGD
 #       choice is not one of regularisation, so it keeps the rule that
-#       favours the base (plan section 5.5). The checks are reported whatever
+#       favours the base. The checks are reported whatever
 #       they show.
 # =============================================================================
 if args.decision == "bn":
@@ -268,7 +268,7 @@ if args.decision == "bn":
         checks["untrained"][encoder_name] = {"re_estimated": records[name]["summary"][headline_key],
                                              "default_statistics": records[name + "_rawbn"]["summary"][headline_key]}
 
-    # --- Step 3: the classifier optimiser of the "sm" set ------------------------------------
+    # --- Step 3: the classifier optimiser of the set sm --------------------------------------
     choice = select_alternative(experiment["bn_sup_small_sgd"]["best_val_top1"],
                                 {"adam": experiment["bn_sup_small_adam"]["best_val_top1"]}, recipe["ALTERNATIVE_MARGIN"])
     optimizer = "adam" if choice == "adam" else "sgd"
@@ -292,7 +292,7 @@ if args.decision == "bn":
     outcome = {"bn_experiment": experiment, "bn_checks": checks, "sm_classifier_optimizer": optimizer}
 
 # =============================================================================
-# SECTION 4: Decisions "variant" (A against B, plan section 5.2) and "variant_final"
+# SECTION 4: Decisions "variant" (A against B) and "variant_final"
 # What: "variant": Step 1 measures every timing run: seconds per epoch (the
 #       helper of the same name), epochs, and the driver memory. Step 2
 #       gathers, per variant, S (the better of the two learning rates' best
@@ -317,7 +317,7 @@ if args.decision == "bn":
 #       that names an encoder (source "user"), otherwise the rule's outcome
 #       (source "rule"): from this pilots.json, or with --smoke from the real
 #       v2_decisions/pilots.json, and resnet18_a while that file does not
-#       exist (plan 7.4). The scaling is V2_EPOCH_SCALING; the two epoch
+#       exist. The scaling is V2_EPOCH_SCALING; the two epoch
 #       ratios are the measured ones of variant_rule for resnet18_b at
 #       equal_time, otherwise 1.0 and 1.0. It also stores sanity_ok of that
 #       encoder (from this file's variant_rule) and prints a warning when it
@@ -325,7 +325,7 @@ if args.decision == "bn":
 # Why:  B must win its place by measurement; A is the stock network and the
 #       cheaper one. The stop rules catch a recipe that does not work at all
 #       through the real code before hours are spent on it. The final choice
-#       is the user's (Gate B, U3); once stored, it cannot change, and every
+#       is a person's (V2_ENCODER_CHOICE); once stored, it cannot change, and every
 #       later stage takes its encoder and epoch ratios from it. The toy run
 #       uses the encoder the real chain will use, so the toy chain tests the
 #       real network; the toy rule's own outcome rests on toy numbers.
@@ -432,7 +432,7 @@ elif args.decision == "variant_final":
             encoder = rule_pilots["variant_rule"]["encoder"]
         elif args.smoke:
             encoder = "resnet18_a"
-            print(f"Notice: {rule_file} has no variant_rule yet; the toy run uses resnet18_a (plan 7.4)")
+            print(f"Notice: {rule_file} has no variant_rule yet; the toy run uses resnet18_a")
         else:
             print(f"Stopped: {rule_file} has no key 'variant_rule' (decide_v2.py variant). Nothing was written.")
             sys.exit(1)
@@ -446,26 +446,26 @@ elif args.decision == "variant_final":
     print(f"variant_final: {encoder} (source {source}), scaling {scaling}, epoch ratios sup {ratio_sup}, ae {ratio_ae}, "
           f"sanity_ok {sanity}")
     if sanity is False:
-        print(f"WARNING: the recipe pilot's sanity thresholds are not met for {encoder} (plan 5.2); "
+        print(f"WARNING: the recipe pilot's sanity thresholds are not met for {encoder}; "
               "the choice stays as set")
     outcome = {"variant": {"encoder": encoder, "source": source, "scaling": scaling,
                            "epoch_ratio_sup": ratio_sup, "epoch_ratio_ae": ratio_ae, "sanity_ok": sanity}}
 
 # =============================================================================
-# SECTION 5: Decision "search" - one trial for the DAE and one for the AE (plan 5.5)
+# SECTION 5: Decision "search" - one trial for the DAE and one for the AE
 # What: reads the trials S_search_r<round>_<family>. A trial that is
 #       incomplete (Section 2) or whose numbers are missing (null) counts as
 #       diverged: it is counted, printed as diverged and left out. The DAE
 #       takes the corrupting trial with the highest best-epoch hold-out k-NN
-#       top-1 (headline vote, re-estimated statistics; amendment 12); ties go
+#       top-1 (headline vote, re-estimated statistics); ties go
 #       to the lower clean-input error at that epoch, then to the run name.
 #       Each trial also keeps its final-epoch values. The AE takes the best
 #       "none" trial by the same rule. It records whether that "none" trial
-#       ties or beats the DAE's (v1's wording, plan 5.5). A missing trial, no
+#       ties or beats the DAE's. A missing trial, no
 #       corrupting trial or no "none" trial stops the decision.
 # Why:  the rule is fixed before any trial ran, so the choice cannot follow
 #       the results. Each autoencoder gets its own trial, so neither inherits
-#       the other's learning rate (a shortfall of the first version).
+#       the other's learning rate.
 # =============================================================================
 elif args.decision == "search":
     families = sorted(recipe["V2_SEARCH_FAMILIES"])
@@ -507,14 +507,14 @@ elif args.decision == "search":
 # What: per model, its tuning run (S_bracket_M, S_fttune_D_<cell>,
 #       S_lptune_<model>) gives the selected learning rate, whether it is
 #       interior, and every rate tried with its value (best-epoch hold-out
-#       k-NN for the autoencoders, amendment 12; best hold-out top-1 for
+#       k-NN for the autoencoders; best hold-out top-1 for
 #       cells and probes). For the autoencoders it also stores the centre's
 #       difference from the search trial's best k-NN (the bracket's centre
 #       repeats the trial exactly: the run-to-run difference on this
 #       machine); for cells and probes the
 #       value and the gap at the selected rate, which the recipe decisions
 #       use as the base's.
-# Why:  T1 of the standard (plan 5.4). The run itself extended an edge of the
+# Why:  T1 of the standard. The run itself extended an edge of the
 #       grid (LR_AUTO_EXTEND), so the decision only reads what happened.
 # =============================================================================
 elif args.decision in ("pretrain_lr", "ft_lr", "probe_lr"):
@@ -557,8 +557,8 @@ elif args.decision in ("pretrain_lr", "ft_lr", "probe_lr"):
 # What: per model, the base and its alternatives, one setting changed at a
 #       time, each with its hold-out value and its gap:
 #       pretrain_recipe: base = the bracket's selected rate (best-epoch
-#         k-NN, amendment 12), alternatives S_alt_M_aug and S_alt_M_batch
-#         (both always run, amendment 10; a missing result stops the
+#         k-NN), alternatives S_alt_M_aug and S_alt_M_batch
+#         (both always run; a missing result stops the
 #         decision); the rule that favours the base (select_alternative
 #         without gaps). The gap stored beside each value is the
 #         reconstruction-error gap (hold-out minus clean training subset, at
@@ -580,7 +580,7 @@ elif args.decision in ("pretrain_lr", "ft_lr", "probe_lr"):
 #       and augmentation (read from that run's own config), the choice, and
 #       per setting its run, value, gap and whether it was a candidate (a
 #       value within ALTERNATIVE_MARGIN of the best usable one).
-# Why:  plan section 5.5: among settings that tie on the hold-out, the one
+# Why:  among settings that tie on the hold-out, the one
 #       that over-fits less is used, except for the two autoencoders, whose
 #       selection metric has no clean-training counterpart. Reading the
 #       chosen values from the run's config means the next stage uses
@@ -678,7 +678,7 @@ elif args.decision in ("pretrain_recipe", "ft_recipe", "probe_recipe", "ft_aug")
     outcome = {key: result}
 
 # =============================================================================
-# SECTION 7b: Decision "ft_half_lr" - the rate of the scratch 100% cell at half length (X5a)
+# SECTION 7b: Decision "ft_half_lr" - the rate of the scratch 100% cell at half length
 # What: only with --dataset tiny, and only when V2_HALF_LENGTH_LR lists
 #       "sup" (otherwise it prints that and stores nothing). For the scratch
 #       100% Tiny-ImageNet cell: three half-length rates. The middle one is
@@ -698,7 +698,7 @@ elif args.decision in ("pretrain_recipe", "ft_recipe", "probe_recipe", "ft_aug")
 #       selected rate is not the chosen low or high rate (a guard; with the
 #       same tie rule in train.py it cannot happen) stop the decision before
 #       anything is stored.
-# Why:  plan 8.3, X5a: for the long runs T1 rests on a rate chosen at proxy
+# Why:  the learning-rate check at half length: for the long runs T1 rests on a rate chosen at proxy
 #       length; this checks the supervised row's rate at half length. T1
 #       of that cell is then read from here: "interior, at half length" or
 #       "edge, at half length"; no further rate is added, so the price is
@@ -706,7 +706,7 @@ elif args.decision in ("pretrain_recipe", "ft_recipe", "probe_recipe", "ft_aug")
 # =============================================================================
 elif args.decision == "ft_half_lr":
     if D != "tiny":
-        print("Stopped: the decision ft_half_lr has a Tiny-ImageNet form only (X5a). Nothing was written.")
+        print("Stopped: the decision ft_half_lr has a Tiny-ImageNet form only. Nothing was written.")
         sys.exit(1)
     key = f"ft_half_lr_{D}"
     result = {}
@@ -756,7 +756,7 @@ elif args.decision == "ft_half_lr":
 #       run's value) (STANDARD_DOUBLING_MAX_GAIN_ABS and _REL). The half run
 #       of an autoencoder is S_M_half; of a 1% or 10% cell and of a probe
 #       the run of the chosen setting ("half_run" of the recipe decision);
-#       of a 100% cell the chosen half run of "ft_aug_D" (under X5a, for the
+#       of a 100% cell the chosen half run of "ft_aug_D" (with ft_half_lr, for the
 #       scratch 100% Tiny-ImageNet cell, the half run of "ft_half_lr_tiny";
 #       a missing key then stops the decision). In the reduced
 #       CIFAR-100 procedure the few-label cells take their tuning run at the
@@ -764,25 +764,25 @@ elif args.decision == "ft_half_lr":
 #       The models that fail are listed under to_double only when the
 #       matching V2_..._EXTRA_DOUBLINGS setting is at least 1 (in the
 #       reduced CIFAR-100 procedure the setting is
-#       V2_FT_TRANSFER_EXTRA_DOUBLINGS, amendment 19: a failing few-label cell
+#       V2_FT_TRANSFER_EXTRA_DOUBLINGS, the CIFAR-100 doubles: a failing few-label cell
 #       is doubled once, under the same ceiling): every failing probe; failing
-#       pretraining runs and cells in the order of plan 8.3 (DAE then AE;
+#       pretraining runs and cells in a fixed order (DAE then AE;
 #       100%, 10%, 1% cells, within a fraction scratch, dae, ae) while they
 #       fit under V2_X1_CEILING_HOURS (doubles_within_ceiling), a double
 #       priced at twice its full run's training time; the hours already
 #       spent are the x1_hours of the _t3 keys stored before it (chain order
 #       pretrain_t3, ft_t3_tiny, ft_t3_cifar). One that does not fit goes to
 #       left_out. x1_hours is the priced total of the listed pretraining and
-#       cell doubles (probe doubles are core tier and are not counted).
+#       cell doubles (probe doubles are outside the ceiling and are not counted).
 #       pretrain_t3 stops (exit code 1, nothing stored) when its half or full
 #       run is incomplete (Section 2), naming the run, its last epoch and its
 #       NUM_EPOCHS; pretrain_models does the same for the half, full and
 #       double runs it reads.
-# Why:  T3 carries the weight of the standard (plan 5.4); X1 is the remedy
+# Why:  T3 carries the weight of the standard; doubling is the remedy
 #       paid for in hours, and its ceiling gives the two pretraining runs,
-#       whose encoders every later model starts from, first claim. The user
-#       approved on 2/12 one doubling of the CIFAR-100 few-label cells that
-#       fail T3 (plan 5.5); the 100% cells there have no half-length run, so
+#       whose encoders every later model starts from, first claim. The author
+#       added on 2 December one doubling of the CIFAR-100 few-label cells that
+#       fail T3; the 100% cells there have no half-length run, so
 #       T3 stays "not applied" for them.
 # =============================================================================
 elif args.decision in ("pretrain_t3", "ft_t3", "probe_t3"):
@@ -797,8 +797,8 @@ elif args.decision in ("pretrain_t3", "ft_t3", "probe_t3"):
         key, extra, counted = f"ft_t3_{D}", recipe["V2_FT_EXTRA_DOUBLINGS"], True
         spent_keys = ["pretrain_t3"] + (["ft_t3_tiny"] if D == "cifar" else [])
         if D == "cifar" and reduced:
-            extra = recipe["V2_FT_TRANSFER_EXTRA_DOUBLINGS"]  # amendment 19: 1 = one doubling of a failing few-label cell
-        half_lr = {}  # X5a: cell -> stored entry of ft_half_lr_tiny
+            extra = recipe["V2_FT_TRANSFER_EXTRA_DOUBLINGS"]  # the CIFAR-100 doubles: 1 = one doubling of a failing few-label cell
+        half_lr = {}  # the learning-rate check at half length: cell -> stored entry of ft_half_lr_tiny
         if D == "tiny" and half_lr_sup:
             if "ft_half_lr_tiny" not in decisions:
                 print("Stopped: V2_HALF_LENGTH_LR lists 'sup', but 'ft_half_lr_tiny' is not stored. Nothing was written.")
@@ -878,23 +878,23 @@ elif args.decision in ("pretrain_t3", "ft_t3", "probe_t3"):
 #       clean-training value at that epoch with their gap (for the
 #       autoencoders the clean-input errors and their gap), and the checks:
 #       T1 (interior, and the length it was established at: "proxy" for the
-#       autoencoders and the 100% cells, "half" otherwise; under X5a the
+#       autoencoders and the 100% cells, "half" otherwise; with ft_half_lr the
 #       scratch 100% Tiny-ImageNet cell takes "interior" from ft_half_lr_tiny
 #       and the length "half"), T2 (late_rise
 #       over the last STANDARD_FLAT_WINDOW of the reported run, met when
 #       below STANDARD_FLAT_MAX_RISE), T3 on the last pair (full and double
-#       when a double exists; "not applied" where plan 5.5 says so; left_out
-#       when the ceiling of X1 left the model out) and T4 (done, or not
+#       when a double exists; "not applied" where the procedure says so; left_out
+#       when the ceiling of the doubles left the model out) and T4 (done, or not
 #       applied for the reduced CIFAR-100 cells). pretrain_models also
 #       stores shorter_run and shorter_encoder_path: the shorter run of the
 #       last pair and its encoder file (relative to OUTPUT_ROOT), with its
-#       best k-NN value, for stage pretrain_gain (amendment 8). A run that is
+#       best k-NN value, for stage pretrain_gain. A run that is
 #       not complete stops the decision with its name; when the loss of its
 #       last epoch is missing or not finite the message says so. On a set
 #       with BN_RECALIBRATE the probe rows come from frozen_rows, so
 #       random_raw (the untrained encoder with its stored statistics) is a
 #       reported probe model next to random.
-#       Amendment 18: an autoencoder that V2_PRETRAIN_SECOND_DOUBLE lists
+#       The second doubling of the DAE: an autoencoder that V2_PRETRAIN_SECOND_DOUBLE lists
 #       and "pretrain_t3": to_double lists is doubled twice. Its reported run
 #       is S_M_double2 whatever its value; T3 is read on the pair
 #       [S_M_double, S_M_double2] and carries "doubled_twice": true; the
@@ -904,8 +904,8 @@ elif args.decision in ("pretrain_t3", "ft_t3", "probe_t3"):
 #       double. A missing or incomplete S_M_double2 or S_M_double stops the
 #       decision with its name and nothing is stored. A last pair that
 #       fails T3 prints "T3 not met: lower bound". Every other entry is
-#       built as before.
-#       Amendment 19, rule R3, for ft_models and probe_models only
+#       built in the usual way.
+#       The rule for a shorter run, for ft_models and probe_models only
 #       (pretrain_models is not touched). A doubled model is reported at its
 #       full run when the full run is higher than the double by at least
 #       SHORTER_RUN_MARGIN (always written A >= B + margin - 1e-9), else at
@@ -918,21 +918,21 @@ elif args.decision in ("pretrain_t3", "ft_t3", "probe_t3"):
 #       higher than the full run by the margin, with T3 on [rerun, full
 #       run]; otherwise the full run stays. A probe that asks for a rerun
 #       stops the decision: no stage writes probe reruns. Such models get
-#       the field R3 after every other field (margin, the longest and the
+#       the field "R3" after every other field (margin, the longest and the
 #       shorter run with their epochs and values, the tuning run and its
 #       value, rerun_failed, switched), and one printed line more. A run in
 #       V2_FAILED_RUNS: a listed double leaves its cell at the full run with
 #       the stored T3 of the _t3 key and "double_failed": true; a listed
-#       rerun leaves the full run reported, with R3 rerun_failed true; a
+#       rerun leaves the full run reported, with "R3" rerun_failed true; a
 #       listed run that has a result stops the decision. An entry without
-#       R3 is stored field for field as before.
+#       "R3" is stored with the usual fields only.
 # Why:  "the reported model is always the longest run of its settings, at
-#       its best hold-out epoch" (plan 5.4); the standard table is built
+#       its best hold-out epoch"; the standard table is built
 #       from these keys. A stored key is never replaced in a real run, so
 #       storing the 60-epoch DAE while the second doubling is listed would
 #       fix the wrong encoder for every later stage: the decision stops
-#       instead of falling back. Rule R3 is the one exception the user
-#       approved on 2/12: a shorter run of the same settings that is
+#       instead of falling back. The rule for a shorter run, added by the author on
+#       2 December, is the one exception: a shorter run of the same settings that is
 #       clearly higher on the hold-out is the better model, and only a run
 #       whose weights were kept can be reported, hence the rerun; its own
 #       value decides, so a tuning value that does not repeat changes
@@ -964,8 +964,8 @@ elif args.decision in ("pretrain_models", "ft_models", "probe_models"):
         plan["doubled"] = model in t3["to_double"]
         plan["doubled_twice"] = "double2" in plan and plan["doubled"] and model in second_double
         plan["reported"] = plan["double2"] if plan["doubled_twice"] else plan["double"] if plan["doubled"] else plan["full"]
-    # Amendment 19, for cells and probes (pretrain_models is not touched): a double listed in V2_FAILED_RUNS leaves
-    # its cell at the full run; a model that was not doubled may ask rule R3 for a rerun of its half-length run.
+    # For cells and probes (pretrain_models is not touched): a double listed in V2_FAILED_RUNS leaves its cell at
+    # the full run; a model that was not doubled may ask the rule for a shorter run for a rerun of its half-length run.
     shorter_margin, failed_runs = recipe["SHORTER_RUN_MARGIN"], recipe["V2_FAILED_RUNS"]
     for model, plan in plans.items():
         plan.update({"double_failed": False, "rerun": None, "tuning_run": None, "rerun_failed": False})
@@ -976,8 +976,8 @@ elif args.decision in ("pretrain_models", "ft_models", "probe_models"):
         elif not plan["doubled"]:
             tuning_run = shorter_run_candidate(t3["models"][model], False, shorter_margin)
             if tuning_run is not None and args.decision == "probe_models":
-                print(f"Stopped: rule R3 asks for a rerun of {tuning_run} for the probe {model}, and no stage writes one "
-                      "(plan, amendment 19). Nothing was written.")
+                print(f"Stopped: the rule for a shorter run asks for a rerun of {tuning_run} for the probe {model}, and no "
+                      "stage writes one. Nothing was written.")
                 sys.exit(1)
             if tuning_run is not None:
                 plan.update({"rerun": plan["full"] + "_short", "tuning_run": tuning_run,
@@ -996,7 +996,7 @@ elif args.decision in ("pretrain_models", "ft_models", "probe_models"):
     if missing:
         print(f"Stopped: results missing for {', '.join(missing)}. Nothing was written.")
         sys.exit(1)
-    # Rule R3: which run is reported.  "A is higher than B by the margin" is always A >= B + margin - 1e-9.
+    # The rule for a shorter run: which run is reported.  "A is higher than B by the margin" is always A >= B + margin - 1e-9.
     higher = lambda a, b: a is not None and b is not None and a >= b + shorter_margin - 1e-9
     for model, plan in plans.items():
         plan["switched"] = False
@@ -1032,7 +1032,7 @@ elif args.decision in ("pretrain_models", "ft_models", "probe_models"):
         reported = measured[plan["reported"]]
         stored = t3["models"][model]
         if plan["doubled_twice"]:
-            # Amendment 18: the four lengths, each with T3's formula against the length before it; T3 is the last row.
+            # The second doubling: the four lengths, each with T3's formula against the length before; T3 is the last row.
             lengths, previous = [], None
             for name in (f"{S}_{model}_half", plan["full"], plan["double"], plan["double2"]):
                 run = measured[name]
@@ -1052,15 +1052,15 @@ elif args.decision in ("pretrain_models", "ft_models", "probe_models"):
             check_3 = {"applied": True, "pair": [stored["half_run"], stored["full_run"]], "g": stored["g"],
                        "threshold": stored["threshold"], "met": stored["met"], "left_out": False, "double_failed": True}
         elif plan["doubled"]:
-            # T3 is read on [full run, double] with the double's value as the longer one, also when rule R3
-            # reports the full run (for pretrain_models the double is always the reported run: the same number).
+            # T3 is read on [full run, double] with the double's value as the longer one, also when the rule for a
+            # shorter run reports the full run (for pretrain_models the double is always the reported run: the same number).
             longer, shorter = measured[plan["double"]]["value"], measured[plan["full"]]["value"]
             g = None if longer is None or shorter is None else longer - shorter
             threshold = None if longer is None else max(threshold_abs, threshold_rel * longer)
             check_3 = {"applied": True, "pair": [plan["full"], plan["double"]], "g": g, "threshold": threshold,
                        "met": g is not None and g < threshold, "left_out": False}
         elif plan["switched"]:
-            # Rule R3: a cell reported at its rerun; T3 on the pair of the two lengths, the full run being the longer.
+            # The rule for a shorter run: a cell reported at its rerun; T3 on the two lengths, the full run the longer.
             longer, shorter = measured[plan["full"]]["value"], reported["value"]
             g = longer - shorter
             threshold = max(threshold_abs, threshold_rel * longer)
@@ -1112,8 +1112,8 @@ elif args.decision in ("pretrain_models", "ft_models", "probe_models"):
                 entry["label_fraction"] = plan["fraction"]
                 if plan["start"] == "scratch" and plan["fraction"] == 100 and reported["encoder_path"] is not None:
                     entry["encoder_file"] = os.path.relpath(reported["encoder_path"], output_root)
-            # Rule R3 (amendment 19): the field R3, only for a doubled model reported at its full run and for a
-            # model that asked for a rerun; every other entry is stored field for field as before.
+            # The rule for a shorter run: the field "R3", only for a doubled model reported at its full run and for a
+            # model that asked for a rerun; every other entry is stored with the usual fields only.
             if (plan["doubled"] and plan["switched"]) or plan["rerun"] is not None:
                 longest = plan["double"] if plan["doubled"] else plan["full"]
                 shorter = plan["full"] if plan["doubled"] else plan["rerun"]
@@ -1148,12 +1148,12 @@ elif args.decision in ("pretrain_models", "ft_models", "probe_models"):
 
 # =============================================================================
 # SECTION 10: Decision "standard" - the standard table, over-fitting, pretrain_gain, severities
-# What: Step 1 builds the table of plan 5.4 from the _models keys: per
+# What: Step 1 builds the standard table from the _models keys: per
 #       trained model its reported value, T1 to T4 and the verdict ("met"
 #       when T1 and T2 hold, T3 holds or is not applied, and T4 was done or
 #       is not applied; the row lists under "not_applied" each check that
 #       left the verdict to the others, and a count line names the models
-#       that meet the standard with such a check), and the over-fitting table of plan 5.8 (classifiers:
+#       that meet the standard with such a check), and the over-fitting table (classifiers:
 #       clean-training and hold-out top-1 and their gap; autoencoders: the
 #       two clean-input errors). Step 2 records pretrain_gain: per
 #       autoencoder row that V2_ROWS lists for a dataset, the reported
@@ -1171,17 +1171,17 @@ elif args.decision in ("pretrain_models", "ft_models", "probe_models"):
 #       config.py is taken as the order of strength, weakest first; the
 #       numbers may rise or fall, and the decision stops only when a family's
 #       list does neither strictly throughout. A model doubled twice
-#       (amendment 18) keeps its stored T3, with "doubled_twice", in its row;
+#       (the second doubling of the DAE) keeps its stored T3, with "doubled_twice", in its row;
 #       its printed line ends with " (T3 not met: lower bound)" when the last
-#       pair fails. A model with the field R3 (amendment 19, rule R3) carries
+#       pair fails. A model with the field "R3" (the rule for a shorter run) carries
 #       it in its row, after not_applied; nothing else of the row changes.
-# Why:  Gate D reads all of it before the freeze. pretrain_gain is evidence
-#       only: no rule reads it. The severity criterion is the first
-#       version's (plan 5.9). Called again after a second severity pilot,
-#       the stored keys come out the same and severity_pilot_b is added.
-#       The lower-bound mark says that the reported DAE may still be held
-#       back by training after the one extra doubling the user approved
-#       (plan 5.4).
+# Why:  a person reads all of it before the freeze. pretrain_gain is
+#       evidence only: no rule reads it. The severity criterion is fixed in
+#       advance. Called again after a second severity pilot, the stored keys
+#       come out the same and severity_pilot_b is added. The lower-bound
+#       mark says that the reported DAE may still be held back by training
+#       after its second doubling; the g of its last
+#       pair is then a lower bound.
 # =============================================================================
 elif args.decision == "standard":
     needed_keys = ["pretrain_models", "ft_models_tiny", "ft_models_cifar", "probe_models"]
@@ -1210,7 +1210,7 @@ elif args.decision == "standard":
                           "learning_rate": entry["learning_rate"], "T1": entry["T1"], "T2": entry["T2"],
                           "T3": check_3, "T4": check_4, "met": verdict, "not_applied": not_applied})
             if "R3" in entry:
-                table[-1]["R3"] = entry["R3"]  # amendment 19: a model under rule R3 carries the field in its row
+                table[-1]["R3"] = entry["R3"]  # a model under the rule for a shorter run carries the field in its row
             if kind == "pretrain":
                 overfit.append({"kind": kind, "model": model, "train_clean_mse": entry["train_clean_mse"],
                                 "val_clean_mse": entry["val_clean_mse"], "gap": entry["recon_gap"]})
@@ -1222,7 +1222,7 @@ elif args.decision == "standard":
                   f"T4 {check_4.get('done', 'not applied')} -> {'met' if verdict else 'not met'}"
                   + (" (T3 not met: lower bound)" if check_3.get("doubled_twice") and not check_3["met"] else ""))
 
-    # --- Step 2: what doubling the pretraining added (amendment 8) -----------------------------------
+    # --- Step 2: what doubling the pretraining added ---------------------------------------------------
     gain, missing = {}, []
     for model in ("ae", "dae"):
         for dataset in ("tiny", "cifar"):
@@ -1258,7 +1258,7 @@ elif args.decision == "standard":
         print(f"Stopped: results missing for {', '.join(missing)}. Nothing was written.")
         sys.exit(1)
 
-    # --- Step 3: the severity check (plan 5.9) ---------------------------------------------------------
+    # --- Step 3: the severity check ------------------------------------------------------------------
     severity_keys = {}
     for suffix in ("", "_b"):
         run_name = f"{S}_severity_pilot{suffix}"
@@ -1302,19 +1302,19 @@ elif args.decision == "standard":
     outcome = {"standard": {"table": table, "overfit": overfit}, "pretrain_gain": gain, **severity_keys}
 
 # =============================================================================
-# SECTION 11: Decision "freeze" - the freeze file (plan 5.10)
+# SECTION 11: Decision "freeze" - the freeze file
 # What: checks that every key the test stage and the report need is stored
 #       (the set's tuning, recipe, _t3 and _models keys, standard,
-#       pretrain_gain, severity_pilot, and ft_half_lr_tiny under X5a) and that every weight file they name
+#       pretrain_gain, severity_pilot, and ft_half_lr_tiny when it ran) and that every weight file they name
 #       exists (the reported encoders and classifiers, the supervised
 #       encoders, the shorter runs' encoders of pretrain_models, and the
 #       set's untrained encoder), then writes <S>_freeze.json: the time,
 #       the SHA-256 of the decision file, of config.py and of every weight
 #       file. It also needs the result of every config in the set's folders
-#       knn, layer_check and severity_pilot (review D8); a missing one is
+#       knn, layer_check and severity_pilot; a missing one is
 #       named as "<run name> (result)". It refuses (exit code 1) when the freeze file exists or a test
 #       result of the set exists; with --smoke it replaces the toy freeze
-#       file and ignores toy test results left by an earlier smoke run.
+#       file and ignores toy test results left by an earlier quick check.
 # Why:  after the freeze nothing that a test number depends on can change
 #       unseen: make_tables_v2.py compares these sums and the start time of
 #       every test run with this file.
@@ -1340,7 +1340,7 @@ elif args.decision == "freeze":
         weight_files += [path for path in (summary["encoder_path"], summary.get("encoder_rawbn_path")) if path]
     else:
         missing.append(f"{S}_random_init (result)")
-    # Every frozen evaluation written for the set must have its result (review D8).
+    # Every frozen evaluation written for the set must have its result.
     for folder in ("knn", "layer_check", "severity_pilot"):
         for config_file in sorted(glob.glob(os.path.join(config_root, S, folder, "*.yaml"))):
             run_name = os.path.splitext(os.path.basename(config_file))[0]
@@ -1376,39 +1376,39 @@ elif args.decision == "freeze":
     print(f"Frozen {S} at {freeze['frozen_at']}: {len(weight_files)} weight files; written {freeze_path}")
 
 # =============================================================================
-# SECTION 12: Decision "budget" - the hours, projected from measured speeds (plan 3.6)
+# SECTION 12: Decision "budget" - the hours, projected from measured speeds
 # What: prints a table and stores nothing. Step 1 takes the seconds per
 #       epoch of the timing runs (pilots.json: timing). A kind of run that
 #       was timed on A only (batch 64 at 10%, batch 32 at 1%, the strong
 #       augmentation) is, for B, A's value times B's measured slowdown
 #       (tm_b_sup / tm_a_sup). CIFAR-100 runs are scaled from the
 #       Tiny-ImageNet run of the same fraction by the number of training
-#       images. Before the key "variant" exists (Gate B) it projects three
+#       images. Before the key "variant" exists it projects three
 #       options: A; B with epochs cut to A's wall-clock time (the measured
 #       ratios); B at A's epoch counts. Afterwards only the final variant,
 #       and the seconds per epoch of a kind come from the most recent
 #       finished run of that kind in the set when one exists. Step 2 lists
-#       every planned run of the core tier with its minutes,
+#       every planned run with its minutes,
 #       n_lr x epochs x seconds / 60 + 0.25 (epochs from V2_EPOCHS through
 #       scale_epochs); probes, k-NN, layer, severity and test runs, which
-#       train on cached features or not at all, take the fixed minutes of
-#       plan 3.2 (times B's slowdown on B). A 100% cell gets the half runs
-#       listed in V2_FT half_augmentations (an unknown list stops budget
+#       train on cached features or not at all, take fixed minutes per kind
+#       (the dictionary fixed, times B's slowdown on B). A 100% cell gets the
+#       half runs listed in V2_FT half_augmentations (an unknown list stops budget
 #       with exit code 1). Cut 4 is one sixth of the epochs of every half
 #       run and of the full run of each 100% Tiny-ImageNet cell; cut 5 the
 #       strong half runs of those cells (0 when "strong" is not listed).
 #       Step 3 prints the totals, the
-#       extended items and the cuts of plan 3.5: at Gate B the pilots'
+#       extended items and the cuts: before "variant" exists the pilots'
 #       numbers per variant and the three projections; afterwards the hours
 #       used since the start of the tuning chain (the set's finished runs),
 #       the hours that remain, the extended items the settings switch on
-#       (X1 at its ceiling, or its worst case without one) and the cuts that
+#       (the doubles at their ceiling, or their worst case without one) and the cuts that
 #       are still possible (cut 4 only while no Tiny-ImageNet half run and
-#       no Tiny-ImageNet full cell run has a result). For "sm" it prints the
-#       estimate of plan 3.4.
+#       no Tiny-ImageNet full cell run has a result). For "sm" it prints a
+#       fixed estimate (about 7.1 h).
 #       The seconds of a pretraining epoch are the steady epoch
 #       (steady_epoch_seconds: the median without the first and the last
-#       epoch) of ab_<variant>_dae at Gate B, or of the set's own pretraining
+#       epoch) of ab_<variant>_dae before "variant" exists, or of the set's own pretraining
 #       run afterwards; the pilots.json timing is printed next to it as "not
 #       used", and is the fallback when that run has no result or no epoch
 #       times. The frozen rows come from frozen_rows, so on a set with
@@ -1417,18 +1417,18 @@ elif args.decision == "freeze":
 #       evaluation and its test runs, plus one Tiny-ImageNet layer check;
 #       neither random row gets a _rawbn twin on Tiny-ImageNet.
 #       Missing optional data gives a notice, never a non-zero exit code.
-#       Amendment 18: the steady pretraining epoch also comes from the group
+#       The second doubling of the DAE: the steady pretraining epoch also comes from the group
 #       v2_pretrain_double2; each model that V2_PRETRAIN_SECOND_DOUBLE lists
 #       adds S_M_double2 (4 x the full epochs) to the extended items until
 #       its result exists, unless pretrain_t3 is stored without the model in
-#       to_double; and X4a prices each second seed at the reported run's
+#       to_double; and each second seed is priced at the reported run's
 #       length (4, 2 or 1 times the full epochs).
-#       Amendment 19: the probe runs and the evaluations are listed under
+#       The probe runs and the evaluations are listed under
 #       the names their records carry (S_lptune_M, S_lpalt_M_<alternative>,
 #       S_lp_M; S_knn_D_<row>, its _rawbn twin, S_layers_<row>,
 #       S_severity_pilot), so a finished one leaves "remaining"; the counts
-#       and prices are as before, and the test runs keep their priced
-#       names (no test result is among the records). Each rerun of rule R3
+#       and prices do not depend on the names, and the test runs keep their priced
+#       names (no test result is among the records). Each rerun of the rule for a shorter run
 #       (once ft_t3_<D> is stored: a cell not doubled that
 #       shorter_run_candidate names, not in V2_FAILED_RUNS) is a final run
 #       priced at the half-length run's duration_seconds divided by the
@@ -1436,23 +1436,23 @@ elif args.decision == "freeze":
 #       runs are the part "evidence" (the 100% cell's full epochs, twice
 #       that for the Tiny-ImageNet double, at the strong augmentation's
 #       seconds), added to the extended items until their results exist.
-#       The CIFAR-100 doubles get no line: X1's ceiling is counted whole,
+#       The CIFAR-100 doubles get no line: the ceiling of the doubles is counted whole,
 #       and V2_FT_TRANSFER_EXTRA_DOUBLINGS also switches it on.
-# Why:  the user approves hours that are projected from this machine's
-#       measured speeds (Gate B), and the orchestrator compares them with
-#       what the set has really used (Gate C). The second double is outside
-#       X1, so it is priced on its own line and not at X1's ceiling; and a
+# Why:  a person decides on hours that are projected from this machine's
+#       measured speeds, and the hours the set has really used are compared
+#       with them as it runs. The second doubling of the DAE is outside the
+#       ceiling of the doubles, so it is priced on its own line and not at that ceiling; and a
 #       second seed repeats the reported run, so it costs what that run
 #       cost. A run whose result exists is counted once, in the hours used,
-#       only when the budget lists it under its own name; the block H1 of
-#       the plan parses the printed lines, so their form stays.
+#       only when the budget lists it under its own name. The printed lines
+#       keep a fixed form, so that they can be read by a script.
 # =============================================================================
 elif args.decision == "budget":
     if not half_augmentations_ok:
         print(half_augmentations_message)
         sys.exit(1)
     if S == "sm":
-        print("BUDGET sm: no timing runs exist for the small-encoder set; plan 3.4 estimates about 7.1 h (X2)")
+        print("BUDGET sm: no timing runs exist for the small-encoder set; the fixed estimate is about 7.1 h")
         sys.exit(0)
     if "timing" not in pilots or "variant_rule" not in pilots:
         print(f"BUDGET {S}: pilots.json has no timing or variant_rule yet; nothing to project")
@@ -1494,7 +1494,7 @@ elif args.decision == "budget":
         variant = "a" if encoder == "resnet18_a" else "b"
         slowdown = timing["tm_b_sup"] / timing["tm_a_sup"] if variant == "b" else 1.0
         strong_factor = timing["tm_a_sup_strong"] / timing["tm_a_sup"]
-        # A pretraining epoch is priced at a steady epoch (amendment 11): of the set's most recent final
+        # A pretraining epoch is priced at a steady epoch: of the set's most recent final
         # pretraining run in the final form, otherwise of the variant pilot ab_<v>_dae; the timing run
         # of pilots.json only when neither gives one.
         prefix = "" if final_form else f"[{label}] "
@@ -1537,8 +1537,8 @@ elif args.decision == "budget":
                 runs.append(("final", f"{S}_{model}_{length}", epochs * seconds["pretrain"] / 60 + 0.25))
             runs.append(("X1", f"{S}_{model}_double", 2 * pre[2] * seconds["pretrain"] / 60 + 0.25))
             runs.append(("X5b", f"{S}_halflr_{model}", 2 * (pre[1] * seconds["pretrain"] / 60 + 0.25)))
-            # Amendment 18: the second seed has the reported run's length (4, 2 or 1 times the full length),
-            # and the second double is priced until its result exists (outside X1).
+            # The second seed has the reported run's length (4, 2 or 1 times the full length),
+            # and the second double is priced until its result exists (outside the ceiling of the doubles).
             to_double = decisions["pretrain_t3"]["to_double"] if "pretrain_t3" in decisions else None
             doubled_twice = model in second_double and (to_double is None or model in to_double)
             reported_factor = 4 if doubled_twice and to_double is not None else 2 if to_double and model in to_double else 1
@@ -1583,7 +1583,7 @@ elif args.decision == "budget":
                     runs.append(("X4b", f"{S}_ft_tiny_scratch_100_s43",
                                  ep[2] * light / 60 + 0.25 + fixed["knn"] + fixed["probe"]))
                     runs.append(("X5a", f"{S}_fthalflr_tiny_scratch_100", 2 * ep[1] * light / 60 + 0.25))
-            # Amendment 19, the reruns of rule R3: once ft_t3_<D> is stored, each cell that is not doubled and whose
+            # The reruns of the rule for a shorter run: once ft_t3_<D> is stored, each cell that is not doubled and whose
             # half-length run asks for a rerun (shorter_run_candidate), unless the rerun is in V2_FAILED_RUNS; priced
             # at one rate's share of the half-length run's measured time, with no allowance.
             t3_key = f"ft_t3_{dataset}"
@@ -1599,7 +1599,7 @@ elif args.decision == "budget":
                     continue
                 tried = len(records[half]["summary"]["tried_learning_rates"])
                 runs.append(("final", rerun, records[half]["duration_seconds"] / 60 / tried))
-            # Amendment 19, the evidence runs: from scratch with the strong augmentation, at the full length of the
+            # The evidence runs: from scratch with the strong augmentation, at the full length of the
             # 100% cell of the dataset (and on Tiny-ImageNet also at twice it).
             if "sup_strong" in recipe["V2_EVIDENCE"]:
                 ep = scale_epochs(entries[100], ratio_sup)
@@ -1648,14 +1648,15 @@ elif args.decision == "budget":
                           f"{v['seconds_per_epoch_dae']:.1f} | S {v['S']} (clean train {v['S_train']}) | K {v['K']} | "
                           f"DAE clean error train {v['dae_train_clean_mse']} hold-out {v['dae_val_clean_mse']} | "
                           f"memory {v['memory_mib']} MiB | sanity_ok {v['sanity_ok']}")
-                print("C is not computed: its rows are the estimates of plan section 3.3 (never timed)")
+                print("Only the variants A and B are projected")
             after_gate = hours.get("tuning", 0.0) + hours.get("final", 0.0) + hours.get("test", 0.0)
             print(f"[{label}] tuning chain {hours.get('tuning', 0.0):.1f} h | final queue {hours.get('final', 0.0):.1f} h"
-                  f" | test {hours.get('test', 0.0):.1f} h | after the gate {after_gate:.1f} h | with 15% {after_gate * 1.15:.1f} h")
-            print(f"[{label}] X1 worst case {hours.get('X1', 0.0):.1f} h (" + ", ".join(
-                f"{name} {h:.2f}" for name, h in x1_models) + f") | X2 about 7.1 (plan 3.4) | X3 {hours.get('X3', 0.0):.1f}"
-                f" | X4a {hours.get('X4a', 0.0):.1f} | X4b {hours.get('X4b', 0.0):.1f} | X5a {hours.get('X5a', 0.0):.1f}"
-                f" | X5b {hours.get('X5b', 0.0):.1f}")
+                  f" | test {hours.get('test', 0.0):.1f} h | together {after_gate:.1f} h | with 15% {after_gate * 1.15:.1f} h")
+            print(f"[{label}] doubles, worst case {hours.get('X1', 0.0):.1f} h (" + ", ".join(
+                f"{name} {h:.2f}" for name, h in x1_models) + f") | set sm about 7.1 | full CIFAR-100 procedure "
+                f"{hours.get('X3', 0.0):.1f} | second seed ae_dae {hours.get('X4a', 0.0):.1f} | second seed sup "
+                f"{hours.get('X4b', 0.0):.1f} | half-length rates sup {hours.get('X5a', 0.0):.1f} | half-length rates ae_dae "
+                f"{hours.get('X5b', 0.0):.1f}")
             print(f"[{label}] cuts (h): 1 {hours.get('cut1', 0.0):.2f} | 2 {cut2:.2f} | 3 {hours.get('cut3', 0.0):.2f} | "
                   f"4 {hours.get('cut4', 0.0):.2f} | 5 {hours.get('cut5', 0.0):.2f}")
         else:
@@ -1670,8 +1671,8 @@ elif args.decision == "budget":
             extended += hours.get("X4b", 0.0) if "sup" in recipe["V2_SECOND_SEED"] else 0.0
             extended += hours.get("X5a", 0.0) if "sup" in recipe["V2_HALF_LENGTH_LR"] else 0.0
             extended += hours.get("X5b", 0.0) if "ae_dae" in recipe["V2_HALF_LENGTH_LR"] else 0.0
-            extended += hours.get("double2", 0.0)  # amendment 18: outside X1, until its result exists
-            extended += hours.get("evidence", 0.0)  # amendment 19: the evidence runs, until their results exist
+            extended += hours.get("double2", 0.0)  # the second doubling of the DAE: outside the ceiling, until its result exists
+            extended += hours.get("evidence", 0.0)  # the evidence runs, until their results exist
             remaining = hours.get("final", 0.0) + hours.get("test", 0.0) + extended
             started = {prefix: any(name.startswith(prefix) for name in records)
                        for prefix in (f"{S}_ftalt_tiny", f"{S}_dae_", f"{S}_ae_", f"{S}_fthalf_tiny", f"{S}_ft_tiny")}

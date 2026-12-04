@@ -8,22 +8,19 @@ representation h.
 
 WHERE IT FITS
 train.py calls it for every config with MODE: layer_check and saves the
-summary in results/<GROUP>/<RUN_NAME>.json.
-- First version: configs/layer_check/, 4 runs (random init, plain AE, DAE,
-  supervised; all on Tiny-ImageNet), group layer_check; make_tables.py turns
-  the four files into tab_layers.tex and its macros.
-- Second version: configs/v2/r18/layer_check/, 5 runs (random init, random
-  init with default batch-norm statistics, plain AE, DAE, supervised), group
-  v2_layer_check, written by make_configs_v2.py; make_tables_v2.py turns them
-  into its tab_layers.tex.
+summary in results/<GROUP>/<RUN_NAME>.json. Its configs are
+configs/v2/r18/layer_check/, 5 runs (random init, random init with default
+batch-norm statistics, plain AE, DAE, supervised; all on Tiny-ImageNet),
+group v2_layer_check, written by make_configs_v2.py; make_tables_v2.py turns
+them into tab_layers.tex.
 It depends on datamodule.py, helpers/build_encoder.py,
 helpers/extract_features.py, helpers/knn_evaluate.py and torch.
 
 INPUTS
 - cfg: the run's settings. Read: DATASET (and the data settings the
   datamodule reads), OUTPUT_ROOT, ENCODER_PATH (relative to OUTPUT_ROOT),
-  ENCODER (which encoder to build: "small" in the first version,
-  "resnet18_a" in the second), LATENT_DIM, BATCH_SIZE, LAYER_CANDIDATES,
+  ENCODER (which encoder to build: "resnet18_a" in the layer-check
+  configs), LATENT_DIM, BATCH_SIZE, LAYER_CANDIDATES,
   FEATURE_BATCH_SIZE (images per batch of the feature extraction), KNN_K,
   KNN_TEMPERATURE, KNN_CHUNK_SIZE.
 - device: where features and similarities are computed (EVAL_DEVICE).
@@ -62,11 +59,8 @@ WHY IT IS DONE THIS WAY
   small encoder (90,000 x 1,024 floats) is 369 MB.
 
 HOW TO RUN OR CALL IT
-Through train.py, from inside midterm/:
-    python train.py --config configs/smoke/layer_check/layers_dae.yaml
-(needs smoke_outputs/encoders/dae_final.pt). The last line printed is
-"Results written to smoke_outputs/results/layer_check/layers_dae.json".
-The second version's toy config is
-configs/smoke/v2/r18/layer_check/r18_layers_dae.yaml (needs
-smoke_outputs/encoders/r18_dae_double2.pt); it writes
-smoke_outputs/results/v2_layer_check/r18_layers_dae.json.
+Through train.py, from inside midterm/, with the toy config of the quick
+check:
+    python train.py --config configs/smoke/v2/r18/layer_check/r18_layers_dae.yaml
+(needs smoke_outputs/encoders/r18_dae_double2.pt). The last line printed is
+"Results written to smoke_outputs/results/v2_layer_check/r18_layers_dae.json".

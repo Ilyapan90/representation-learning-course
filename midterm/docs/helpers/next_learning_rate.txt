@@ -32,7 +32,7 @@ Section 1:
    ratio; otherwise None.
 
 WHY IT IS DONE THIS WAY
-- Check T1 of the training standard (plan section 5.4): the chosen rate must
+- Check T1 of the training standard: the chosen rate must
   lie strictly inside the rates tried. When it is at an edge, a better rate
   may lie beyond.
 - The grid's own ratio keeps the extended grid evenly spaced on a log scale;

@@ -1,9 +1,0 @@
-# Written by make_configs.py; regenerate instead of editing by hand.
-RUN_NAME: pilot6_robust_sup
-GROUP: robustness_pilot
-MODE: robustness
-DATASET: tiny_imagenet
-CLASSIFIER_PATH: classifiers/lp_tiny_sup.pt
-SEEN_CORRUPTION: gaussian
-SEEN_STRENGTH: 0.408
-SEEN_PATCH_SIZE: 1

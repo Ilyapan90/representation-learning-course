@@ -24,13 +24,15 @@ TOLERANCE = 1e-9
 #       margin below the highest usable value. The candidate with the
 #       smallest gap is returned; equal gaps go to "base", then to the first
 #       name; "base" when no setting is usable.
-# Why:  plan section 5.5. The first rule keeps the base unless an
-#       alternative is clearly better: it is used where the choice is not one
-#       of regularisation. The second rule treats values within the margin as
-#       a tie and then prefers the setting that over-fits less (the smaller
-#       gap between clean-training and hold-out value), because the user asked
-#       that the models do not over-fit. A run without a value, or one that
-#       diverged, is passed in as None and can never be chosen.
+# Why:  a difference within the margin is a tie; the two rules are the two
+#       halves of the tie rule of the work (the report, Tuning records). The
+#       first rule gives the tie to the base. It is used for the
+#       autoencoders, whose measure, k-NN, has no clean-training counterpart,
+#       and for the optimiser of the batch-norm study, a choice that is not
+#       one of regularisation. The second rule gives the tie to the setting
+#       that over-fits less (the smaller gap between clean-training and
+#       hold-out value). A run without a value, or one that diverged, is
+#       passed in as None and can never be chosen.
 # =============================================================================
 def select_alternative(base_value: float, alternatives: dict, margin: float, base_gap: float = None,
                        gaps: dict = None) -> str:

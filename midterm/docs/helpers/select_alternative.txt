@@ -3,14 +3,14 @@ helpers/select_alternative.py
 PURPOSE
 select_alternative(base_value, alternatives, margin, base_gap=None,
 gaps=None) chooses one setting among a base and its alternatives, by one of
-the two rules of plan section 5.5, and returns "base" or the alternative's
-name.
+two fixed rules, and returns "base" or the alternative's name.
 
 WHERE IT FITS
 decide_v2.py bn uses the first rule for the classifier optimiser of the
-small-encoder set (Adam against SGD). Later decisions use it for the
-autoencoders' recipe (first rule) and for the cells, the probes and the
-augmentation of the 100% cells (second rule). It uses no other file.
+batch-norm study on the small encoders (Adam against SGD). The decisions
+pretrain_recipe (first rule, the autoencoders' recipe), ft_recipe,
+probe_recipe and ft_aug (second rule: the cells, the probes and the
+augmentation of the 100% cells) use it too. It uses no other file.
 
 INPUTS
 base_value:   the base setting's value (a hold-out accuracy), or None.
@@ -35,14 +35,15 @@ Section 2:
    "base", then to the first name; "base" when nothing is usable.
 
 WHY IT IS DONE THIS WAY
-- The first rule keeps the base unless an alternative is clearly better:
-  used where the choice is not one of regularisation.
-- The second rule treats values within the margin as a tie and then takes
-  the setting that over-fits less, because the user asked that the models do
-  not over-fit.
+- A difference within the margin is a tie; the two rules are the two halves
+  of the tie rule of the work (the report, Tuning records).
+- The first rule gives the tie to the base. It is used for the autoencoders,
+  whose measure, k-NN, has no clean-training counterpart, and for the
+  optimiser of the batch-norm study, a choice that is not one of
+  regularisation.
+- The second rule gives the tie to the setting that over-fits less.
 - The tolerance makes a value exactly at the margin count as at the margin
   (30.1 + 0.3 is not exactly 30.4 in binary).
-- Check V1.6 lists seven cases with their expected answers.
 
 HOW TO RUN OR CALL IT
 From inside midterm/:

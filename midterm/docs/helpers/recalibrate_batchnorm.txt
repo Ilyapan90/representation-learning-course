@@ -7,7 +7,8 @@ encoder from clean images, and returns how many such layers there are.
 
 WHERE IT FITS
 encoder_for_evaluation calls it on a copy of an encoder (the k-NN monitor of
-pretraining), and train.py's random_init mode calls it before saving an
+pretraining, and train.py when it saves a pretrained encoder with
+BN_RECALIBRATE), and train.py's random_init mode calls it before saving an
 untrained encoder with BN_RECALIBRATE. It depends on torch and
 helpers/preprocess_images.py.
 
@@ -23,7 +24,7 @@ OUTPUTS
 The number of batch-norm layers (20 for ResNet-18, 2 for small_bn, 0 for the
 small encoder, in which case nothing at all is done). The encoder's running
 statistics are replaced; its weights, its mode, its device and each layer's
-momentum are as before.
+momentum are left as they were when it was called.
 
 HOW IT WORKS, STEP BY STEP
 Section 1 imports torch and the preprocessing helper. Section 2:
@@ -36,14 +37,14 @@ Section 1 imports torch and the preprocessing helper. Section 2:
 4. Restores every momentum, the device and the mode.
 
 WHY IT IS DONE THIS WAY
-- Plan section 5.7: every frozen encoder is evaluated with statistics of
+- Every frozen encoder is evaluated with statistics of
   clean, un-augmented images. A denoising autoencoder collects its
   statistics on corrupted images, and an untrained encoder has none (mean 0,
   variance 1), so both would otherwise be tested on mismatched statistics.
 - Only in training mode do batch-norm layers update their statistics; with
   no gradients and no optimiser step no weight changes.
 - A cumulative average weighs every image equally, whatever the batch order.
-  10^3 to 10^4 images are enough (the plan's source, Wu and Johnson 2021).
+  10^3 to 10^4 images are enough (Wu and Johnson 2021).
 
 HOW TO RUN OR CALL IT
 From inside midterm/:

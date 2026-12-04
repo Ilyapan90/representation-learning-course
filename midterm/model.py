@@ -4,11 +4,11 @@ DenoisingAutoEncoder: the course's convolutional autoencoder (lec6/model.py,
 AutoEncoder) at 3x64x64, whose encoder sees a corrupted image and whose decoder
 must reconstruct the clean one. EncoderClassifier: a saved encoder plus a
 linear head (the course's class), for the linear probe and fine-tuning.
-The second version adds the choice of encoder (helpers/build_encoder.py), its
-matching decoder, the optimiser and schedule settings, and the clean training
-pass: a second validation loader over training images, measured without
-augmentation in evaluation mode. With the default arguments both classes are
-exactly the first version's.
+Both take the choice of encoder (helpers/build_encoder.py) with its matching
+decoder, the optimiser and schedule settings, and the clean training pass: a
+second validation loader over training images, measured without
+augmentation in evaluation mode. With the default arguments both use the
+course's small encoder and the course's plain Adam at a constant rate.
 """
 
 # =============================================================================
@@ -43,13 +43,13 @@ class DenoisingAutoEncoder(pl.LightningModule):
     # What: the encoder from build_encoder (the run's ENCODER), then the
     #       decoder that matches it from build_decoder: for the small encoders
     #       the course's mirror decoder (a linear layer back to 64x16x16 and
-    #       two transposed convolutions), for ResNet-18 the light decoder of
-    #       plan section 5.3. The optimiser settings are kept for
+    #       two transposed convolutions), for ResNet-18 a light upsampling
+    #       decoder. The optimiser settings are kept for
     #       configure_optimizers. The channel statistics are kept as buffers.
     # Why:  the encoder is built first, right after the run's seed, so it starts
-    #       from exactly the weights saved by random_init; the decoder comes
-    #       next, in the first version's layer order, so a first-version run
-    #       starts from exactly its old weights. The last layer has no
+    #       from exactly the weights saved by random_init; the decoder is built
+    #       next, so it cannot change the encoder's starting weights. The last
+    #       layer has no
     #       activation because the target is the normalised image, whose
     #       values are not limited to (0, 1).
     # =========================================================================
@@ -116,7 +116,7 @@ class DenoisingAutoEncoder(pl.LightningModule):
     #       corruption), which the required plot of reconstruction error
     #       against k-NN accuracy needs. For the plain autoencoder the two are
     #       equal. The same two numbers on training images show the gap
-    #       between training and hold-out (plan section 5.8).
+    #       between training and hold-out.
     #       add_dataloader_idx=False keeps the names plain with two loaders.
     # =========================================================================
     def validation_step(self, batch, batch_idx, dataloader_idx=0):
@@ -162,10 +162,10 @@ class DenoisingAutoEncoder(pl.LightningModule):
     #       optimiser, weight decay and schedule. With the defaults (Adam, no
     #       weight decay, constant rate, no warm-up) this is the course's plain
     #       Adam, returned without a scheduler.
-    # Why:  the second version trains with warm-up and cosine decay. The
-    #       number of optimisation steps, which the schedule needs, is read from
-    #       the trainer only when a schedule is used, so a first-version run
-    #       asks the trainer for nothing it did not ask for before.
+    # Why:  a schedule with warm-up and cosine decay needs the number of
+    #       optimisation steps. It is read from the trainer only when a schedule
+    #       is used, so a run with a constant rate and no warm-up asks the
+    #       trainer for nothing.
     # =========================================================================
     def configure_optimizers(self):
         params = [p for p in self.parameters() if p.requires_grad]
@@ -241,8 +241,8 @@ class EncoderClassifier(pl.LightningModule):
     # What: set_feature_scaling stores a fixed per-dimension mean and standard
     #       deviation of h (linear probe only); train() keeps a frozen encoder
     #       in eval mode; forward is head((encoder(x) - mean) / std). A 2-D
-    #       input is already h (cached features of a later package) and skips
-    #       the encoder.
+    #       input is already h (cached features of a linear probe with
+    #       CACHE_FEATURES) and skips the encoder.
     # Why:  the four encoders give h on very different scales (a random-init
     #       encoder gives tiny values); with one learning rate an unscaled probe
     #       would be under-trained for some of them. The classifier is still
@@ -295,9 +295,9 @@ class EncoderClassifier(pl.LightningModule):
     #       numbers are the final results; the per-image predictions feed the
     #       paired bootstrap and the per-class analysis. The clean training
     #       numbers are measured the same way as the hold-out (no augmentation,
-    #       evaluation mode), so the two can be set side by side (plan section
-    #       5.8). add_dataloader_idx=False keeps the names plain with two
-    #       loaders; train_eval_top1 is logged only when loader 1 sent batches.
+    #       evaluation mode), so the two can be set side by side.
+    #       add_dataloader_idx=False keeps the names plain with two loaders;
+    #       train_eval_top1 is logged only when loader 1 sent batches.
     # =========================================================================
     def validation_step(self, batch, batch_idx, dataloader_idx=0):
         x, y = batch

@@ -4,9 +4,8 @@ MyPrintingCallback is the course's (lec6/callbacks.py), unchanged.
 EpochMetricsCallback extends the course's idea: one point per epoch with the
 epoch on the x-axis, plus a history kept for the results file and one
 progress line per epoch. KNNValidationCallback computes the selection metric
-of the search, validation k-NN accuracy, after every validation; in the
-second version it can measure a copy of the encoder with re-estimated
-batch-norm statistics. Both keep their state in a resume checkpoint, so an
+of the search, validation k-NN accuracy, after every validation; it can
+measure a copy of the encoder with re-estimated batch-norm statistics. Both keep their state in a resume checkpoint, so an
 interrupted run continues with its history and its best epoch.
 InterruptCallback ends a toy run once, on purpose, to test the resume path.
 EarlyStopping is re-exported from Lightning, as in the course.
@@ -18,10 +17,11 @@ EarlyStopping is re-exported from Lightning, as in the course.
 #       three helpers; the metrics that go into the history.
 # Why:  the k-NN monitor reuses the same feature extraction and k-NN code as
 #       the final evaluation, so the tuning metric and the reported metric are
-#       computed in one way. The second version adds the clean training
-#       pass's three numbers, the k-NN of the encoder as trained, and the
-#       learning rate. A history row holds only the metrics a run logged, so
-#       a run without the new features gets no new metric column.
+#       computed in one way. The list also holds the clean training pass's
+#       three numbers, the k-NN of the encoder as trained, and the learning
+#       rate. A history row holds only the metrics a run logged, so a run
+#       without the clean training pass or batch-norm re-estimation has no
+#       column for them.
 # =============================================================================
 import math
 import os
@@ -70,7 +70,7 @@ class MyPrintingCallback(Callback):
 #       epoch as the x-axis, adds a row to self.history (with the learning
 #       rate "lr" of the optimiser at that moment, epoch_seconds and
 #       elapsed_seconds), and prints one line, for example
-#       [tune_r0_gaussian] epoch 3/10 | train_loss 0.4120 | val_loss 0.3981 | ... | 00:01:12
+#       [r18_search_r0_gaussian] epoch 3/5 | train_loss 0.2657 | val_loss 0.2549 | ... | 00:07:34
 # Why:  Lightning calls on_train_epoch_end after that epoch's validation, so the
 #       training and validation values of the epoch are both available. The
 #       history goes into the results file; the line is what "tail" shows of a
@@ -78,8 +78,8 @@ class MyPrintingCallback(Callback):
 #       "<name>_epoch" when it was also logged per step, as in the course.
 #       A run whose loss has become infinite or not-a-number has diverged;
 #       training on would only waste time, and the classifier modes mark such
-#       a learning rate as diverged. The learning rate is recorded because the
-#       second version's schedules change it during the run.
+#       a learning rate as diverged. The learning rate is recorded because a
+#       cosine schedule with warm-up changes it during the run.
 #       With a resume checkpoint (RESUME), state_dict and load_state_dict
 #       carry the history, the elapsed seconds so far and the divergence flag
 #       across an interruption: the resumed run goes on counting
@@ -173,11 +173,10 @@ class EpochMetricsCallback(Callback):
 #       not by reconstruction error. The labels are read only here, never by
 #       the training step. Saving at the best epoch keeps the encoder that the
 #       selection rule of the final runs points to (ties: the earliest epoch).
-#       Every frozen encoder is evaluated with statistics of clean images
-#       (plan section 5.7); the copy leaves the model being trained untouched,
-#       and the as-trained number shows what the re-estimation changes.
-#       Without recalibrate the encoder itself is measured, as in the first
-#       version. state_dict and load_state_dict carry the best value and its
+#       Every frozen encoder is evaluated with statistics of clean images;
+#       the copy leaves the model being trained untouched, and the as-trained
+#       number shows what the re-estimation changes. Without recalibrate the
+#       encoder itself is measured. state_dict and load_state_dict carry the best value and its
 #       epoch in a resume checkpoint, so a resumed run saves its encoder only
 #       when it beats the best epoch of the interrupted process too.
 # =============================================================================
@@ -253,10 +252,10 @@ class KNNValidationCallback(Callback):
 #       with exit code 75. A resumed run (resumed=True) is never stopped.
 # Why:  the toy run r18_dae_full uses it (INTERRUPT_AFTER_EPOCH, set only by
 #       the smoke stages) to prove that an interrupted run continues from its
-#       resume checkpoint (plan section 9.3, check V3.3). At that moment the
-#       checkpoint of epoch after_epoch is already written. os._exit skips
-#       every clean-up, as a killed process would; 75 is an exit code that no
-#       other part of the code uses.
+#       resume checkpoint. At that moment the checkpoint of epoch
+#       after_epoch is already written. os._exit skips every clean-up, as a
+#       killed process would; 75 is an exit code that no other part of the
+#       code uses.
 # =============================================================================
 class InterruptCallback(Callback):
     def __init__(self, after_epoch, resumed=False):

@@ -7,8 +7,8 @@ image, resized back to the full image, mirrored with probability one half.
 
 WHERE IT FITS
 datamodule.py applies it during training when AUGMENT is on and AUGMENT_KIND
-is "rrc_flip" (the strong alternative of the cells, plan section 5.6; the
-timing run tm_a_sup_strong). It depends on torch and math.
+is "rrc_flip" (the strong alternative of the cells, the evidence runs and
+the timing run tm_a_sup_strong). It depends on torch and math.
 
 INPUTS
 x:                    a normalised float batch [B, C, H, W] on any device.
@@ -38,7 +38,7 @@ WHY IT IS DONE THIS WAY
 - The random numbers are drawn on the input's device, as random_crop_flip
   does.
 - With scale and ratio fixed at 1 every box is the whole image: the output is
-  the image or its mirror (check V1.9, on the CPU and on the GPU).
+  the image or its mirror.
 
 HOW TO RUN OR CALL IT
 From inside midterm/:

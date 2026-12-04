@@ -9,9 +9,9 @@ WHERE IT FITS
 Every stage of make_configs_v2.py that writes a training run takes the
 model's entry from V2_EPOCHS in config.py and passes it through this helper,
 and decide_v2.py budget does the same for the projections. The ratio is 1.0
-for the "sm" set, for linear probes, and whenever the final encoder is A or
+for the set sm, for linear probes, and whenever the final encoder is A or
 B at equal epochs; for B at equal time it is the measured ratio stored in
-pilots.json: variant (plan section 6.2). It uses no other file.
+v2_decisions/pilots.json under variant. It uses no other file.
 
 INPUTS
 entry: a list [tune, half, full, every] of whole numbers, as in V2_EPOCHS.

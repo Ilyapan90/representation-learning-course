@@ -23,8 +23,8 @@ from helpers.recalibrate_batchnorm import recalibrate_batchnorm
 #       training. Re-estimating the statistics of the encoder being trained
 #       would change the model and therefore the rest of the training. A copy
 #       keeps training exactly as it would be without the measurement. With
-#       recalibrate False (every first-version run) nothing is copied, so
-#       nothing changes.
+#       recalibrate False (an encoder without batch-norm re-estimation)
+#       nothing is copied, so nothing changes.
 # =============================================================================
 def encoder_for_evaluation(encoder: nn.Module, recal_images_uint8: torch.Tensor, mean, std, device: str,
                            recalibrate: bool) -> nn.Module:

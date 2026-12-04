@@ -5,7 +5,7 @@ encoder_layer_output(encoder, x, layer) returns the flattened output of one
 named layer of an encoder for a batch of prepared images.
 
 WHERE IT FITS
-extract_features (from the second version on) calls it for every batch, so
+extract_features calls it for every batch, so
 the layer check, the k-NN runs, the k-NN monitor and the probe cache all
 choose layers through it. It reads the plain attribute encoder.encoder_name
 that helpers/build_encoder.py sets. It uses torch only.
@@ -37,11 +37,11 @@ HOW IT WORKS, STEP BY STEP
 WHY IT IS DONE THIS WAY
 - One place decides what a layer name means, so every caller gets the same
   features for the same name.
-- For "small" the slices are the first version's, so its layer check gives
-  the same numbers as before.
+- The small encoders are nn.Sequential stacks, so a slice of the stack is
+  exactly the network up to that layer.
 - stage4_pool2 keeps the position information of the last feature map that
   global pooling throws away; the layer check then shows what h loses by
-  pooling (plan section 5.2).
+  pooling.
 
 HOW TO RUN OR CALL IT
 From inside midterm/:

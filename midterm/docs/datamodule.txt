@@ -5,8 +5,8 @@ datamodule.py holds ImageDataModule, the one PyTorch Lightning data module of
 the project. It serves Tiny-ImageNet or CIFAR-100 at 64x64 for every mode:
 images only for pretraining, (images, labels) for classifiers. It prepares
 the data on first use and keeps the test split locked unless a run's config
-unlocks it. The second version adds a validation batch size of its own, the
-strong augmentation, the re-estimation subset of the pool, the clean
+unlocks it. It also serves a validation batch size of its own, the choice
+between two augmentations, the re-estimation subset of the pool, the clean
 training pass (a second validation loader), and the feature cache of a
 linear probe (use_feature_cache).
 
@@ -24,15 +24,17 @@ INPUTS
 - cfg: the run's settings from load_config. It reads DATASET, DATA_DIR,
   SPLITS_DIR, LABEL_FRACTION, USE_TEST_SPLIT, CLASS_LIMIT, HOLDOUT_PER_CLASS,
   LABELED_PER_CLASS, SPLIT_SEED, IMAGE_SIZE, TINY_IMAGENET_REVISION,
-  NUM_WORKERS and AUGMENT_PADDING; and of the second version EVAL_BATCH_SIZE,
-  AUGMENT_KIND, RRC_SCALE_MIN, RRC_SCALE_MAX, BN_RECALIBRATE,
-  BN_RECAL_IMAGES, TRAIN_EVAL_IMAGES and SEED.
+  NUM_WORKERS, AUGMENT_PADDING, EVAL_BATCH_SIZE, AUGMENT_KIND,
+  RRC_SCALE_MIN, RRC_SCALE_MAX, BN_RECALIBRATE, BN_RECAL_IMAGES,
+  TRAIN_EVAL_IMAGES and SEED.
 - task: "pretrain" (batches are bare image tensors) or "classify" (batches
   are images and labels).
 - batch_size: the batch size of every loader (validation and test use
   EVAL_BATCH_SIZE instead when it is set).
-- augment: True to apply the random crop and flip to training batches.
-Files read: dataset/<name>/*.npy and class_names.json, splits/<name>.npz,
+- augment: True to apply the augmentation of AUGMENT_KIND to training
+  batches.
+Files read: dataset/<name>/*.npy and dataset/<name>/class_names.json (both
+in the image cache that prepare_dataset builds), splits/<name>.npz and
 splits/channel_stats.json.
 
 OUTPUTS
@@ -70,8 +72,7 @@ HOW IT WORKS, STEP BY STEP
     split file, keeps only labels below CLASS_LIMIT if set, copies those
     images into uint8 tensors in channel-first order, loads the test split
     only if it is unlocked, and reads the statistics and class names. It then
-    makes the two fixed subsets of the second version by position
-    (evenly_spaced_subset): recal_images from the pool, and the clean
+    makes the two fixed subsets by position (evenly_spaced_subset): recal_images from the pool, and the clean
     training subset from the run's own training part, each only when used.
  5. use_feature_cache(cache) (Section 5), called by train.py right after
     setup for a linear probe with CACHE_FEATURES: keeps the cache that
@@ -112,22 +113,24 @@ WHY IT IS DONE THIS WAY
   draws one number each time it is iterated, from its own generator if it
   has one and otherwise from the global stream that also sets the order of
   the training batches. With its own generator the pass leaves that stream,
-  and so the training, exactly as without it (check V1.10).
+  and so the training, exactly as without it.
 - The two subsets are chosen by position, without labels and without random
-  numbers (v2 plan section 5.1), and only made when used, so a first-version
-  run holds nothing extra in memory.
+  numbers, and only made when used, so a run that uses neither holds nothing
+  extra in memory.
 - The feature cache keeps one row per image in the same order, so the
   shuffled training order and the clean training subset are the same as
-  without it; a cached probe therefore trains like an uncached one (check
-  V3.5), only faster.
+  without it; a cached probe therefore trains like an uncached one, only
+  faster.
 
 HOW TO RUN OR CALL IT
 From inside midterm/:
     from helpers.load_config import load_config
     from datamodule import ImageDataModule
-    cfg = load_config("configs/dev/dev_pretrain.yaml")
+    cfg = load_config("configs/smoke/v2/r18/ft_tiny/r18_ft_tiny_scratch_100.yaml")
     dm = ImageDataModule(cfg, task="classify", batch_size=64)
     dm.prepare_data(); dm.setup("fit")
     print(tuple(dm.train_images.shape), dm.num_classes)
 prints
     (4500, 3, 64, 64) 10
+(a toy config: 10 classes, LABEL_FRACTION 100, so 450 training images per
+class; prepare_data builds the image cache in dataset/ when it is missing).

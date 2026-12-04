@@ -1,4 +1,4 @@
-"""write_config_files: write a list of planned config files, with the second version's header and v1's safety rules."""
+"""write_config_files: write a list of planned config files, with a header line and safety rules."""
 
 # =============================================================================
 # SECTION 1: Imports and the header line
@@ -20,14 +20,14 @@ HEADER = "# Written by make_configs_v2.py; regenerate instead of editing by hand
 #       root ".") would change while that run's results file exists, it stops
 #       before anything is written. Then it writes the new and changed files
 #       and prints "<label>: N written, M unchanged".
-# Why:  this is v1's check-then-write step of make_configs.py, moved into a
-#       helper so that every stage of make_configs_v2.py uses the same rules:
-#       a results file must always describe the config that is on disk, so a
-#       finished real run's config is never silently rewritten. Toy and pilot
-#       configs may be rewritten, because their results are never reported.
+# Why:  one helper, so that every stage of make_configs_v2.py uses the same
+#       rules: a results file must always describe the config that is on
+#       disk, so a finished real run's config is never silently rewritten.
+#       Configs whose OUTPUT_ROOT is not "." (the toy configs) may be
+#       rewritten, because their results are never reported.
 #       No file is ever removed. PyYAML writes a config without any list or
 #       map on one line in braces, so such a config is written again in block
-#       style, one setting per line, as v1 does.
+#       style, one setting per line.
 # =============================================================================
 def write_config_files(planned: list, label: str) -> None:
     # --- Step 1: the text of every planned file ---------------------------------

@@ -1,22 +1,20 @@
-"""Write the config files of one stage of the second version:
-python make_configs_v2.py <stage> [--set S] [--dataset D] [--round n] [--variant v] [--smoke]
+"""Write the config files of one stage:
+python make_configs_v2.py <stage> [--set S] [--dataset D] [--variant v] [--smoke]
 
-The second version (v2) re-runs Part A on a ResNet-18 encoder. This script
-writes its config files and nothing else. Stages without a set: "regression"
-(copies of first-version configs, so the first version's numbers can be
-checked again after the code changes), "pilots" (the 23 pilot runs that need
-nothing but the code), "variant" (the 4 runs of the variant pilot) and
-"batch_check" (one memory measurement, with --variant a or b). Stages
-of a set (--set r18 or sm), in the order of plan section 8.2: "search",
+The project runs Part A on a ResNet-18 encoder. This script writes its
+config files and nothing else. Stages without a set: "pilots" (the 23 pilot
+runs that need nothing but the code), "variant" (the 4 runs of the variant
+pilot) and "batch_check" (one memory measurement, with --variant a or b).
+Stages of a set (--set r18 or sm), in the order they run: "search",
 "bracket", "pretrain_alt", "pretrain", "pretrain_double", "pretrain_double2"
-(amendment 18), "ft_tune", "ft_alt",
-"ft_half", "ft_half_lr" (X5a, Tiny-ImageNet only), "ft_full", "ft_double"
-"ft_short" (rule R3, amendment 19) (each with --dataset tiny or cifar),
-"probe_tune", "probe_alt", "probe_full", "probe_double", "pretrain_gain",
-"frozen", "severity_pilot", "second_seed" (X4a), "test" and "evidence"
-(amendment 19). With --smoke the same run lists are
-shrunk by SMOKE_OVERRIDES and SMOKE_OVERRIDES_V2 and written under
-configs/smoke/v2/.
+(the second doubling of the DAE), "ft_tune", "ft_alt", "ft_half",
+"ft_half_lr" (the learning-rate check at half length, Tiny-ImageNet only),
+"ft_full", "ft_double", "ft_short" (the rule for a shorter run) (each with
+--dataset tiny or cifar), "probe_tune", "probe_alt", "probe_full",
+"probe_double", "pretrain_gain", "frozen", "severity_pilot", "second_seed"
+(the second seed), "test" and "evidence" (the evidence runs). With --smoke
+the same run lists are shrunk by SMOKE_OVERRIDES and SMOKE_OVERRIDES_V2 and
+written under configs/smoke/v2/.
 """
 
 # =============================================================================
@@ -29,7 +27,7 @@ configs/smoke/v2/.
 #       the real stage, only with smaller numbers. The toy run settings send
 #       every toy run to smoke_outputs/ with 10 classes; BN_RECAL_IMAGES 500
 #       goes into every toy config, TRAIN_EVAL_IMAGES 500 only where the real
-#       config switches the clean training pass on (plan section 7.4).
+#       config switches the clean training pass on.
 # =============================================================================
 import argparse
 import glob
@@ -54,15 +52,14 @@ SET_STAGES = ["search", "bracket", "pretrain_alt", "pretrain", "pretrain_double"
 CELL_STAGES = ["ft_tune", "ft_alt", "ft_half", "ft_half_lr", "ft_full", "ft_double"]
 DATASET_STAGES = CELL_STAGES + ["ft_short"]  # the stages that need --dataset
 # The stages that act on V2_HALF_LENGTH_LR, V2_SECOND_SEED, V2_PRETRAIN_SECOND_DOUBLE or V2_EVIDENCE
-# (X5a, X4a, amendments 18 and 19).
+# (the learning-rate check at half length, the second seed, the second doubling of the DAE, the evidence runs).
 EXTENDED_STAGES = ["ft_half_lr", "ft_full", "ft_double", "second_seed", "pretrain_double2", "evidence"]
-parser = argparse.ArgumentParser(description="Write the config files of one stage of the second version.")
-parser.add_argument("stage", choices=["regression", "pilots", "variant", "batch_check"] + SET_STAGES,
+parser = argparse.ArgumentParser(description="Write the config files of one stage.")
+parser.add_argument("stage", choices=["pilots", "variant", "batch_check"] + SET_STAGES,
                     help="which stage's config files to write")
 parser.add_argument("--variant", choices=["a", "b"], default=None, help="batch_check: the encoder variant to measure")
 parser.add_argument("--set", dest="set_name", choices=["r18", "sm"], default=None, help="the set of a set stage")
 parser.add_argument("--dataset", choices=["tiny", "cifar"], default=None, help="the dataset of a cell stage")
-parser.add_argument("--round", type=int, choices=[0, 1, 2], default=None, help="regression: the round number")
 parser.add_argument("--smoke", action="store_true", help="write the toy-sized copies under configs/smoke/v2/")
 args = parser.parse_args()
 
@@ -76,16 +73,16 @@ toy_settings = {}
 if args.smoke:
     toy_settings = {name: config.SMOKE_OVERRIDES[name] for name in SMOKE_RUN_SETTINGS}
     toy_settings["BN_RECAL_IMAGES"] = config.SMOKE_OVERRIDES_V2["BN_RECAL_IMAGES"]
-# The clean training pass: 10,000 images in real runs (plan section 5.1), 500 on the toy problem.
+# The clean training pass: 10,000 images in real runs, 500 on the toy problem.
 clean_pass = {"TRAIN_EVAL_IMAGES": config.SMOKE_OVERRIDES_V2["TRAIN_EVAL_IMAGES"] if args.smoke else 10000}
-# A grid that extends itself carries the toy limit of extensions on the toy problem (plan section 7.4).
+# A grid that extends itself carries the toy limit of extensions on the toy problem.
 toy_extensions = {"LR_MAX_EXTENSIONS": recipe["LR_MAX_EXTENSIONS"]} if args.smoke else {}
 planned = []  # (path, settings) of every file this call should write
 
 # =============================================================================
 # SECTION 2: Settings shared by the pilot stages
 # What: the A and B blocks (the "r18" set's block with resnet18_a or
-#       resnet18_b), the classifier recipe of plan section 8.1, and the
+#       resnet18_b), the classifier recipe of the pilots, and the
 #       settings of the four timing runs that the variant runs copy. Every
 #       pilot file is named <config root>/pilot/<part>/<RUN_NAME>.yaml with
 #       GROUP v2_pilot_<part>.
@@ -93,7 +90,7 @@ planned = []  # (path, settings) of every file this call should write
 #       stages take the same settings from here, and the two can never
 #       drift apart. The fixed values (the Gaussian strength 0.4 and rate
 #       0.001 of the timing DAE, the rate 0.05 of the timing classifiers) are
-#       the pilot's own settings of plan section 8.1; the rest comes from
+#       the pilot's own settings; the rest comes from
 #       config.py.
 # =============================================================================
 blocks = {
@@ -154,13 +151,14 @@ for variant, block in blocks.items():
 #       v2_<folder>) and a short rounding rule for learning rates. A stage
 #       that acts on V2_HALF_LENGTH_LR, V2_SECOND_SEED,
 #       V2_PRETRAIN_SECOND_DOUBLE or V2_EVIDENCE first checks that the value
-#       is one whose code exists (extended_lists_message: X5a, X4a, the DAE's
-#       second doubling and the evidence runs only), and reads the switches: half_lr_sup ("sup" listed),
+#       is one whose code exists (extended_lists_message: the learning-rate
+#       check at half length, the second seed, the DAE's second doubling and
+#       the evidence runs only), and reads the switches: half_lr_sup ("sup" listed),
 #       second_seed_ae_dae ("ae_dae" listed) and second_double (the models
 #       V2_PRETRAIN_SECOND_DOUBLE lists).
 # Why:  every config of a set carries the set's block, and every epoch count
-#       comes from V2_EPOCHS as it stands now, scaled for the final encoder
-#       (plan section 6.2: "one mechanism"). Probes keep a ratio of 1.0: they
+#       comes from V2_EPOCHS as config.py gives it, scaled for the final
+#       encoder by one mechanism. Probes keep a ratio of 1.0: they
 #       train on cached features, so their time does not depend on the
 #       encoder. Stopping on a missing key keeps a stage from writing configs
 #       that rest on a decision not yet taken.
@@ -169,7 +167,7 @@ S, D = args.set_name, args.dataset
 decisions, pilots = {}, {}
 half_lr_sup = "sup" in recipe["V2_HALF_LENGTH_LR"]
 second_seed_ae_dae = "ae_dae" in recipe["V2_SECOND_SEED"]
-second_double = recipe["V2_PRETRAIN_SECOND_DOUBLE"]  # amendment 18: [] or ["dae"] once the guard has passed
+second_double = recipe["V2_PRETRAIN_SECOND_DOUBLE"]  # the second doubling of the DAE: [] or ["dae"] once the guard has passed
 if args.stage in EXTENDED_STAGES and extended_lists_message(recipe) is not None:
     raise SystemExit(extended_lists_message(recipe))
 if args.stage in SET_STAGES:
@@ -178,7 +176,7 @@ if args.stage in SET_STAGES:
     if args.stage in DATASET_STAGES and D is None:
         raise SystemExit(f"Stopped: the stage {args.stage} needs --dataset. Nothing was written.")
     if args.stage == "ft_half_lr" and D != "tiny":
-        raise SystemExit("Stopped: the stage ft_half_lr has a Tiny-ImageNet form only (X5a). Nothing was written.")
+        raise SystemExit("Stopped: the stage ft_half_lr has a Tiny-ImageNet form only. Nothing was written.")
     decisions_dir = os.path.join(recipe["OUTPUT_ROOT"], "v2_decisions")
     for path, target in ((os.path.join(decisions_dir, "pilots.json"), pilots),
                          (os.path.join(decisions_dir, f"{S}.json"), decisions)):
@@ -186,7 +184,7 @@ if args.stage in SET_STAGES:
             with open(path) as f:
                 target.update(json.load(f))
 
-    # --- Step 1: the freeze lock of the test stage (plan section 5.10) -------------------------
+    # --- Step 1: the freeze lock of the test stage ------------------------------------------
     freeze_file = os.path.normpath(os.path.join(decisions_dir, f"{S}_freeze.json"))
     if args.stage == "test" and not os.path.exists(freeze_file):
         raise SystemExit(f"Stopped: the test configs need the freeze file {freeze_file}, which does not exist. "
@@ -202,11 +200,12 @@ if args.stage in SET_STAGES:
         "ft_full": ["pretrain_models"] + (["ft_lr_cifar", "ft_recipe_tiny", "ft_aug_tiny"] if D == "cifar" and reduced
                                           else [f"ft_recipe_{D}", f"ft_aug_{D}"]),
     }
-    # X5a: the full run of the scratch 100% Tiny-ImageNet cell is written at the rate of ft_half_lr_tiny.
+    # The learning-rate check at half length: the full run of the scratch 100% Tiny-ImageNet cell is written at the rate
+    # of ft_half_lr_tiny.
     if D == "tiny" and half_lr_sup:
         cell_needs["ft_full"] = cell_needs["ft_full"] + ["ft_half_lr_tiny"]
     cell_needs["ft_double"] = cell_needs["ft_full"] + [f"ft_t3_{D}"]
-    cell_needs["ft_short"] = [f"ft_t3_{D}"]  # amendment 19: the reruns of rule R3 read the configs on disk
+    cell_needs["ft_short"] = [f"ft_t3_{D}"]  # the reruns of the rule for a shorter run read the configs on disk
     models_keys = ["pretrain_models", "ft_models_tiny", "ft_models_cifar"]
     needs = {
         "search": [], "bracket": ["search"], "pretrain_alt": ["search", "pretrain_lr"],
@@ -220,7 +219,7 @@ if args.stage in SET_STAGES:
         "severity_pilot": ["probe_models", "pretrain_recipe"],
         "second_seed": ["pretrain_models", "probe_models"] if second_seed_ae_dae else [],
         "test": models_keys + ["probe_models", "pretrain_recipe", "standard", "severity_pilot"],
-        "evidence": [],  # amendment 19: it copies the configs of the from-scratch 100% cells
+        "evidence": [],  # the evidence runs copy the configs of the from-scratch 100% cells
     }
     for key in needs[args.stage]:
         if key not in decisions:
@@ -254,65 +253,8 @@ if args.stage in SET_STAGES:
     datasets = {"tiny": "tiny_imagenet", "cifar": "cifar100"}
 
 # =============================================================================
-# SECTION 4: Stage "regression" - copies of first-version configs
-# What: reads configs/tuning/tune_r0_gaussian.yaml,
-#       configs/finetune/ft_tiny_dae_1.yaml and
-#       configs/linear_probe/lp_tiny_dae.yaml as they are on disk, and plans
-#       a copy of each as configs/v2/regression/regress<n>_<name>.yaml with
-#       OUTPUT_ROOT "pilot_outputs", GROUP "v2_regression", the encoder path
-#       prefixed with "../" and no USE_TEST_SPLIT. Round 1 adds a second copy
-#       of the first two with TRAIN_EVAL_IMAGES 10000 and names ending in
-#       "_cleanpass". Round 2 adds regress2_lp_tiny_dae_cached (the probe
-#       with CACHE_FEATURES true) and regress2_bn_dae_small_bn_gaussian (a
-#       copy of the pilot configs/v2/pilot/bn/bn_dae_small_bn_gaussian.yaml).
-# Why:  the copies rerun one pretraining trial, one fine-tuning cell and one
-#       probe of the first version. Comparing their histories with the first
-#       version's results shows whether the new code still trains exactly as
-#       before; the clean-pass copies show that the pass changes no training;
-#       the cached copy shows that a probe on cached features trains like one
-#       without them (check V3.5); the pilot copy shows that the code staged
-#       after the pilots still repeats a pilot run. Their results go to
-#       pilot_outputs/, so they can never be mistaken for reported results.
-#       The "../" makes the encoder path, which is read relative to
-#       OUTPUT_ROOT, point at the first version's encoders/ folder. No copy
-#       reads the test split. There is no toy version.
-# =============================================================================
-if args.stage == "regression":
-    if args.round is None or args.smoke:
-        raise SystemExit("Stopped: the stage regression needs --round and has no --smoke version. Nothing was written.")
-    sources = {
-        "tune_r0_gaussian": os.path.join("configs", "tuning", "tune_r0_gaussian.yaml"),
-        "ft_tiny_dae_1": os.path.join("configs", "finetune", "ft_tiny_dae_1.yaml"),
-        "lp_tiny_dae": os.path.join("configs", "linear_probe", "lp_tiny_dae.yaml"),
-    }
-    for name, source_path in sources.items():
-        with open(source_path) as f:
-            settings = yaml.safe_load(f)
-        settings["RUN_NAME"] = f"regress{args.round}_{name}"
-        settings["GROUP"] = "v2_regression"
-        settings["OUTPUT_ROOT"] = "pilot_outputs"
-        settings.pop("USE_TEST_SPLIT", None)
-        if "ENCODER_PATH" in settings:
-            settings["ENCODER_PATH"] = "../" + settings["ENCODER_PATH"]
-        planned.append((os.path.join("configs", "v2", "regression", f"{settings['RUN_NAME']}.yaml"), settings))
-        if args.round == 1 and name in ("tune_r0_gaussian", "ft_tiny_dae_1"):
-            copy_name = f"{settings['RUN_NAME']}_cleanpass"
-            planned.append((os.path.join("configs", "v2", "regression", f"{copy_name}.yaml"),
-                            {**settings, "RUN_NAME": copy_name, **clean_pass}))
-        if args.round == 2 and name == "lp_tiny_dae":
-            copy_name = f"{settings['RUN_NAME']}_cached"
-            planned.append((os.path.join("configs", "v2", "regression", f"{copy_name}.yaml"),
-                            {**settings, "RUN_NAME": copy_name, "CACHE_FEATURES": True}))
-    if args.round == 2:
-        with open(os.path.join("configs", "v2", "pilot", "bn", "bn_dae_small_bn_gaussian.yaml")) as f:
-            settings = yaml.safe_load(f)
-        settings.update({"RUN_NAME": "regress2_bn_dae_small_bn_gaussian", "GROUP": "v2_regression",
-                         "OUTPUT_ROOT": "pilot_outputs"})
-        planned.append((os.path.join("configs", "v2", "regression", "regress2_bn_dae_small_bn_gaussian.yaml"), settings))
-
-# =============================================================================
-# SECTION 5: Stage "pilots" - the 23 pilot runs that need only the code
-# What: plans the configs of plan section 8.1 in four folders under
+# SECTION 4: Stage "pilots" - the 23 pilot runs that need only the code
+# What: plans the configs of the pilots in four folders under
 #       <config root>/pilot/:
 #       init (4): the untrained encoders of A, B, small and small_bn, each
 #         saved under encoders/<RUN_NAME>.pt (with BN_RECALIBRATE also the
@@ -325,17 +267,18 @@ if args.stage == "regression":
 #         augmentation, batch 64 at 10% labels, batch 32 at 1% labels);
 #       bn (6): the four arms of the batch-norm experiment (small or
 #         small_bn, SGD or Adam, a learning-rate grid that extends itself at
-#         an edge) and two small batch-norm DAEs that are the first
-#         version's trial tune_r0_gaussian with batch-norm added (Gaussian,
-#         and masking with 8-pixel patches).
+#         an edge) and two small batch-norm DAEs: the DAE trial of the
+#         batch-norm study on the course's small encoder (Gaussian noise of
+#         strength 0.408 at learning rate 0.00162, batch 256), with
+#         batch-norm added, and the same with masking by 8-pixel patches.
 #       The clean training pass is on in the seven timing runs and the four
 #       supervised arms, and nowhere else.
 # Why:  these runs decide the variant and the classifier optimiser of the
-#       "sm" set, and measure what the budget needs, before the user gate.
+#       set sm, and measure what the budget needs, before the stop that follows.
 #       The queue runs the folders in this order, so every encoder file
 #       exists before a run reads it. No pilot reads the test split.
 # =============================================================================
-elif args.stage == "pilots":
+if args.stage == "pilots":
     pilot_runs = []  # (part, run name, settings)
 
     # --- Step 1: init and untrained ----------------------------------------------------
@@ -387,11 +330,9 @@ elif args.stage == "pilots":
             if args.smoke:
                 arm["LR_MAX_EXTENSIONS"] = recipe["LR_MAX_EXTENSIONS"]
             pilot_runs.append(("bn", f"bn_sup_{encoder_name}_{optimizer}", arm))
-    with open(os.path.join("configs", "tuning", "tune_r0_gaussian.yaml")) as f:
-        v1_trial = yaml.safe_load(f)
-    trial = {name: v1_trial[name] for name in ("MODE", "BATCH_SIZE", "LEARNING_RATES", "CORRUPTION",
-                                               "CORRUPTION_STRENGTH", "MASK_PATCH_SIZE")}
-    trial["NUM_EPOCHS"] = recipe["PROXY_EPOCHS"]  # 10, the first version's proxy length; 2 on the toy problem
+    trial = {"MODE": "pretrain", "BATCH_SIZE": 256, "LEARNING_RATES": [0.00162], "CORRUPTION": "gaussian",
+             "CORRUPTION_STRENGTH": 0.408, "MASK_PATCH_SIZE": 1}
+    trial["NUM_EPOCHS"] = recipe["PROXY_EPOCHS"]  # 10, the proxy length; 2 on the toy problem
     pilot_runs.append(("bn", "bn_dae_small_bn_gaussian", {**trial, **small_bn_block}))
     pilot_runs.append(("bn", "bn_dae_small_bn_mask8", {
         **trial, **small_bn_block, "CORRUPTION": "mask", "CORRUPTION_STRENGTH": 0.5, "MASK_PATCH_SIZE": 8}))
@@ -403,7 +344,7 @@ elif args.stage == "pilots":
                         {**identity, **settings, **toy_settings}))
 
 # =============================================================================
-# SECTION 6: Stage "variant" - the four runs of the variant pilot
+# SECTION 5: Stage "variant" - the four runs of the variant pilot
 # What: reads the results of the four timing runs tm_a_sup, tm_b_sup,
 #       tm_a_dae and tm_b_dae (under the recipe's output root), measures each
 #       one's seconds per epoch with seconds_per_epoch, and computes
@@ -414,7 +355,7 @@ elif args.stage == "pilots":
 #       with its computed epochs, in <config root>/pilot/variant/, and prints
 #       the numbers it used.
 # Why:  the variant pilot compares A and B at equal wall-clock time, not at
-#       equal epochs (plan section 5.2): the faster network gets more epochs
+#       equal epochs: the faster network gets more epochs
 #       in the same minutes. The timing runs go through the real code path
 #       with the clean training pass on, so their epoch time is the time the
 #       variant runs will really take. A missing timing result stops the
@@ -439,17 +380,17 @@ elif args.stage == "variant":
                             {"RUN_NAME": run_name, "GROUP": "v2_pilot_variant", **settings, **toy_settings}))
 
 # =============================================================================
-# SECTION 6b: Stage "batch_check" - the memory measurement of the larger batch
+# SECTION 5b: Stage "batch_check" - the memory measurement of the larger batch
 # What: writes one file, configs/v2/pilot/batch/bc_<v>_dae_b<n>.yaml, with n
 #       the alternative pretraining batch size of the "r18" set
 #       (V2_PRETRAIN batch_sizes r18, the second value): the settings of the
 #       timing run tm_<v>_dae with only RUN_NAME, GROUP (v2_pilot_batch),
 #       BATCH_SIZE (n) and NUM_EPOCHS (3) changed. It needs --variant and has
 #       no toy form; both stops come before anything is planned.
-# Why:  amendment 10 of the plan: the batch alternative of pretraining is
-#       always written; whether the larger batch fits in memory is measured
-#       once, by this run, which the orchestrator starts alone on the GPU
-#       (plan 9.7), instead of being inferred from the timing runs.
+# Why:  the batch alternative of pretraining is always written; whether
+#       the larger batch fits in memory is measured once, by this run, which
+#       is started alone on the GPU, instead of being inferred from the
+#       timing runs.
 # =============================================================================
 elif args.stage == "batch_check":
     if args.variant is None:
@@ -463,9 +404,9 @@ elif args.stage == "batch_check":
         "BATCH_SIZE": batch, "NUM_EPOCHS": 3}))
 
 # =============================================================================
-# SECTION 7: Stage "search" - the 12 proxy trials of the autoencoders (stage 1)
-# What: v1's seeded, stratified random search with the second version's
-#       families and ranges: for each family (sorted by name) the
+# SECTION 6: Stage "search" - the 12 proxy trials of the autoencoders (stage 1)
+# What: a seeded, stratified random search over the families and ranges
+#       of config.py: for each family (sorted by name) the
 #       learning-rate range (log scale) and the strength range are each cut
 #       into V2_SEARCH_ROUNDS strata; each round takes one stratum of each in
 #       a random pairing and draws a uniform value inside it. Each trial is a
@@ -473,10 +414,9 @@ elif args.stage == "batch_check":
 #       pretraining recipe (Adam, cosine, warm-up), no augmentation, the
 #       clean training pass, and k-NN after every epoch
 #       (KNN_EVERY_N_EPOCHS 1). Names S_search_r<round>_<family>.
-# Why:  the draw order is v1's [code make_configs.py, stage tuning], so the
-#       files can be regenerated and checked exactly. The selection reads
-#       each trial's best hold-out k-NN epoch (amendment 12), so k-NN is
-#       measured after every epoch.
+# Why:  the draws follow one seeded order (TUNING_SEED), so the files can
+#       be regenerated and checked exactly. The selection reads each trial's
+#       best hold-out k-NN epoch, so k-NN is measured after every epoch.
 # =============================================================================
 elif args.stage == "search":
     rng = np.random.default_rng(recipe["TUNING_SEED"])
@@ -509,7 +449,7 @@ elif args.stage == "search":
             }))
 
 # =============================================================================
-# SECTION 8: Stages "bracket", "pretrain_alt", "pretrain", "pretrain_double" and "pretrain_double2"
+# SECTION 7: Stages "bracket", "pretrain_alt", "pretrain", "pretrain_double" and "pretrain_double2"
 # What: one block for the five pretraining stages after the search. Per
 #       autoencoder M (dae, ae) it starts from M's trial in the decision
 #       "search" (corruption, strength, patch size, learning rate) and the
@@ -522,8 +462,8 @@ elif args.stage == "search":
 #         (AUGMENT true: crop and flip) and S_alt_M_batch (the other batch
 #         size, same rate: Adam), tuning length, k-NN after every epoch. Both
 #         alternatives are always written (4 configs); whether the larger
-#         batch fits in memory is measured beforehand by stage batch_check
-#         (amendment 10);
+#         batch fits in memory is measured beforehand by stage
+#         batch_check;
 #       pretrain (stage 4): the decided recipe of "pretrain_recipe" as
 #         S_M_half and S_M_full (half and full length), k-NN every epoch,
 #         RESUME and SAVE_ENCODER on both; and S_random_init (folder
@@ -531,19 +471,19 @@ elif args.stage == "search":
 #         encoders/S_random_init.pt;
 #       pretrain_double: for each model listed under "pretrain_t3":
 #         to_double, S_M_double, the full run at twice its length;
-#       pretrain_double2 (amendment 18): for each model that
+#       pretrain_double2 (the second doubling of the DAE): for each model that
 #         V2_PRETRAIN_SECOND_DOUBLE lists and "pretrain_t3": to_double lists
 #         (the DAE only), S_M_double2 in folder pretrain_double2, the full
 #         run at four times its length, every other setting as the double
 #         has it, in the same key order; nothing for any other model.
-# Why:  the steps of plan section 5.5 for the AE and the DAE, which go
-#       through the same procedure (T0). SAVE_ENCODER on the half runs keeps
-#       the shorter run's encoder that stage pretrain_gain evaluates
-#       (amendment 8). RESUME protects the long runs (plan 9.3). With
-#       --smoke, the toy full DAE run gets INTERRUPT_AFTER_EPOCH, so the
-#       resume path is tested (plan 9.5); no real config ever carries it.
-#       The second doubling is the user's decision of 1/12 after the DAE's
-#       double still failed T3 (plan 8.3); a setting that names the model,
+# Why:  the steps of the tuning procedure for the AE and the DAE, which go
+#       through the same procedure. SAVE_ENCODER on the half runs keeps
+#       the shorter run's encoder that stage pretrain_gain evaluates. RESUME
+#       protects the long runs. With --smoke, the toy full DAE run gets
+#       INTERRUPT_AFTER_EPOCH, so the resume path is tested; no real config
+#       ever carries it.
+#       The second doubling is the author's decision of 1 December after the DAE's
+#       double still failed T3; a setting that names the model,
 #       not a rule, so no other model can get the run. The config is built
 #       like the double's, so it equals byte for byte the file the real run
 #       was started from by hand.
@@ -607,7 +547,7 @@ elif args.stage in ("bracket", "pretrain_alt", "pretrain", "pretrain_double", "p
                 planned.append((os.path.join(config_root, S, folder, f"{run_name}.yaml"), settings))
 
 # =============================================================================
-# SECTION 9: The cell stages "ft_tune", "ft_alt", "ft_half", "ft_full", "ft_double"
+# SECTION 8: The cell stages "ft_tune", "ft_alt", "ft_half", "ft_full", "ft_double"
 # What: one block for the five stages of the fine-tuning and from-scratch
 #       cells of one dataset (--dataset). Per cell (starting encoder ST and
 #       label fraction F of V2_CELLS): the starting encoder (the reported
@@ -631,8 +571,8 @@ elif args.stage in ("bracket", "pretrain_alt", "pretrain", "pretrain_double", "p
 #         half_augmentations: S_fthalf_D_ST_100_light (crop and flip) and
 #         _strong (rrc_flip); any list other than ["light", "strong"] or
 #         ["light"] stops the stage;
-#       ft_half_lr (X5a, only when V2_HALF_LENGTH_LR lists "sup"; Tiny-
-#         ImageNet only): the scratch 100% cell's half run of the decided
+#       ft_half_lr (the learning-rate check at half length, only when
+#         V2_HALF_LENGTH_LR lists "sup"; Tiny-ImageNet only): the scratch 100% cell's half run of the decided
 #         augmentation ("ft_aug_D") once more as ONE run with two rates, a
 #         quarter and four times the decided rate: S_fthalflr_D_scratch_100
 #         in folder ft_half_lr_D, with LR_AUTO_EXTEND false (no further rate:
@@ -645,7 +585,8 @@ elif args.stage in ("bracket", "pretrain_alt", "pretrain", "pretrain_double", "p
 #       ft_full (stage 8 / 10): S_ft_D_ST_F at full length with the decided
 #         recipe ("ft_recipe_D" and, for 100% cells, "ft_aug_D"; in the
 #         reduced CIFAR-100 procedure the rate of "ft_lr_cifar" with the
-#         Tiny-ImageNet recipe of the cell; under X5a the scratch 100%
+#         Tiny-ImageNet recipe of the cell; with the learning-rate check at
+#         half length the scratch 100%
 #         Tiny-ImageNet cell at the rate of "ft_half_lr_tiny"), KEEP_WEIGHTS, RESUME on the 100%
 #         cells, and SAVE_ENCODER_AS encoders/S_ft_D_scratch_100_encoder.pt
 #         on the scratch 100% cell;
@@ -653,11 +594,11 @@ elif args.stage in ("bracket", "pretrain_alt", "pretrain", "pretrain_double", "p
 #         config at twice its length, S_ft_D_ST_F_double (the supervised
 #         encoder then under encoders/<that name>_encoder.pt); a double whose
 #         name is in V2_FAILED_RUNS is not written, with the notice
-#         "skipped <run>: listed in V2_FAILED_RUNS" (amendment 19).
+#         "skipped <run>: listed in V2_FAILED_RUNS".
 #       Tuning, alternative and half runs keep no weights.
-# Why:  the steps of plan section 5.5 for every cell of a column alike (T0).
-#       A toy CIFAR-100 cell that has no Tiny-ImageNet counterpart (the toy
-#       lists differ, plan 7.4) falls back to the base recipe with a notice,
+# Why:  the steps of the tuning procedure for every cell of a column alike.
+#       A toy CIFAR-100 cell that has no Tiny-ImageNet counterpart (the
+#       toy lists differ) falls back to the base recipe with a notice,
 #       so the toy chain can run; this fallback exists only with --smoke. In
 #       a real run such a cell stops the script, naming the cell. A run that
 #       failed at every rate would fail again in the same way, so a listed
@@ -667,7 +608,7 @@ elif args.stage in CELL_STAGES:
     if D == "cifar" and reduced and args.stage in ("ft_alt", "ft_half"):
         raise SystemExit(f"Stopped: the reduced CIFAR-100 procedure has no stage {args.stage} "
                          "(V2_TRANSFER_PROCEDURE is 'reduced'). Nothing was written.")
-    # The half-length runs of a 100% cell (plan 3.5 cut 5 and 7.2): the one place that names them.
+    # The half-length runs of a 100% cell: the one place that names them.
     half_augmentations = cell_ft["half_augmentations"]
     allowed_half_augmentations = [["light", "strong"], ["light"]]
     if args.stage == "ft_half" and half_augmentations not in allowed_half_augmentations:
@@ -739,7 +680,8 @@ elif args.stage in CELL_STAGES:
                             "LEARNING_RATES": [decided["learning_rate"]], "AUGMENT_KIND": kind,
                             "NUM_EPOCHS": epochs[1]}))
             elif args.stage == "ft_half_lr":
-                # X5a: the half run of the decided augmentation, one run at a quarter and at four times its rate.
+                # The learning-rate check at half length: the half run of the decided augmentation, one run at a
+                # quarter and at four times its rate.
                 if half_lr_sup and cell == "scratch_100":
                     decided = decisions[f"ft_recipe_{D}"][cell]
                     rate = decided["learning_rate"]
@@ -770,7 +712,7 @@ elif args.stage in CELL_STAGES:
                     run_name, folder = run_name + "_double", f"ft_double_{D}"
                 if start == "scratch" and fraction == 100:
                     final["SAVE_ENCODER_AS"] = f"encoders/{run_name}_encoder.pt"
-                # Amendment 19: a double listed in V2_FAILED_RUNS (every rate diverged) is not written again.
+                # A double listed in V2_FAILED_RUNS (every rate diverged) is not written again.
                 listed = args.stage == "ft_double" and run_name in recipe["V2_FAILED_RUNS"]
                 if listed and cell in decisions[f"ft_t3_{D}"]["to_double"]:
                     print(f"skipped {run_name}: listed in V2_FAILED_RUNS")
@@ -781,10 +723,10 @@ elif args.stage in CELL_STAGES:
                                 {"RUN_NAME": run_name, "GROUP": f"v2_{folder}", **settings, **toy_settings}))
 
 # =============================================================================
-# SECTION 9b: Stage "ft_short" - the reruns of rule R3 (amendment 19)
+# SECTION 8b: Stage "ft_short" - the reruns of the rule for a shorter run
 # What: for every cell of the dataset (--dataset) that "ft_t3_D" does not
 #       list under to_double: shorter_run_candidate on the cell's stored
-#       entry names the half-length run that rule R3 asks to be run again,
+#       entry names the half-length run that the rule asks to run again,
 #       or nothing. The rerun is <the entry's full_run>_short in folder
 #       ft_short_D (GROUP v2_ft_short_D); a name in V2_FAILED_RUNS is
 #       skipped with the notice "skipped <run>: listed in V2_FAILED_RUNS".
@@ -797,7 +739,7 @@ elif args.stage in CELL_STAGES:
 #       from-scratch 100% cell, SAVE_ENCODER_AS encoders/<rerun>_encoder.pt.
 #       No other key is added, removed or changed. With nothing to write it
 #       prints "0 written, 0 unchanged" and creates no folder.
-# Why:  rule R3 (plan 5.4): a half-length run that was higher than its full
+# Why:  the rule for a shorter run: a half-length run that was higher than its full
 #       run by SHORTER_RUN_MARGIN was a tuning run and kept no weights, so
 #       it is run once more as it was, at the cell's one rate and with its
 #       weights kept, and the rerun's own value decides in "ft_models".
@@ -847,12 +789,12 @@ elif args.stage == "ft_short":
             planned.append((os.path.join(config_root, S, f"ft_short_{D}", f"{run_name}.yaml"), settings))
 
 # =============================================================================
-# SECTION 10: The probe stages "probe_tune", "probe_alt", "probe_full", "probe_double"
+# SECTION 9: The probe stages "probe_tune", "probe_alt", "probe_full", "probe_double"
 # What: one block for the four stages of the linear probes (stage 11). Per
 #       dataset D and row E of frozen_rows(V2_ROWS, BN_RECALIBRATE): the
 #       frozen encoder (the set's untrained encoder for "random", its
 #       default-statistics file encoders/S_random_init_rawbn.pt for
-#       "random_raw", amendment 9; the reported AE or DAE encoder of
+#       "random_raw"; the reported AE or DAE encoder of
 #       "pretrain_models", the supervised encoder of the same dataset from
 #       "ft_models_D" for "sup"), the probe recipe (SGD, cosine, warm-up,
 #       CACHE_FEATURES, no early stopping, the clean training pass), and
@@ -865,9 +807,9 @@ elif args.stage == "ft_short":
 #         length, KEEP_WEIGHTS;
 #       probe_double: for each probe listed under "probe_t3": to_double,
 #         S_lp_D_E_double at twice the full length.
-# Why:  the four probes of a dataset go through the same procedure (T0). A
+# Why:  the four probes of a dataset go through the same procedure. A
 #       probe trains on cached features, so its epochs do not depend on the
-#       encoder (plan section 6.2).
+#       encoder.
 # =============================================================================
 elif args.stage in ("probe_tune", "probe_alt", "probe_full", "probe_double"):
     base_batch, other_batch = probe["batch_sizes"]
@@ -922,7 +864,7 @@ elif args.stage in ("probe_tune", "probe_alt", "probe_full", "probe_double"):
                                 {"RUN_NAME": run_name, "GROUP": f"v2_{folder}", **settings, **toy_settings}))
 
 # =============================================================================
-# SECTION 10b: Stage "second_seed" - the second seed of the AE and the DAE (X4a)
+# SECTION 9b: Stage "second_seed" - the second seed of the AE and the DAE
 # What: only when V2_SECOND_SEED lists "ae_dae" (otherwise it writes
 #       nothing). Per autoencoder M (dae, ae), with SEED 43 and names ending
 #       in _s43:
@@ -940,7 +882,7 @@ elif args.stage in ("probe_tune", "probe_alt", "probe_full", "probe_double"):
 #         full length) with only RUN_NAME, GROUP, SEED, ENCODER_PATH and
 #         KEEP_WEIGHTS (false) changed. A missing probe config stops the
 #         stage before anything is written.
-# Why:  plan 8.3, X4a: whether the difference between the AE and the DAE is
+# Why:  whether the difference between the AE and the DAE is
 #       larger than the difference between two seeds of the same model.
 #       Copying the configs of the reported runs keeps every setting of the
 #       first seed; only the seed differs. The interruption is a test of the
@@ -979,7 +921,7 @@ elif args.stage == "second_seed":
                         {"RUN_NAME": run_name, "GROUP": f"v2_{folder}", **settings, **toy_settings}))
 
 # =============================================================================
-# SECTION 10c: Stage "evidence" - the three evidence runs (amendment 19)
+# SECTION 9c: Stage "evidence" - the three evidence runs
 # What: only when V2_EVIDENCE lists "sup_strong" (otherwise it writes
 #       nothing). For tiny and for cifar the source is the config of the
 #       from-scratch 100% cell, <config root>/S/ft_D/S_ft_D_scratch_100.yaml
@@ -989,7 +931,7 @@ elif args.stage == "second_seed":
 #       S_evidence_tiny_sup_strong_double, also sets NUM_EPOCHS to twice the
 #       source's. KEEP_WEIGHTS and RESUME stay as the source has them.
 #       Folder evidence. It needs no decision and no freeze file.
-# Why:  plan 8.3: the from-scratch 100% cell has the light augmentation,
+# Why:  the from-scratch 100% cell has the light augmentation,
 #       the DAE's 100% cell the strong one (and on Tiny-ImageNet twice the
 #       length), so the reported difference could come from the recipe and
 #       not from the start. These runs are that cell with the DAE cell's
@@ -1019,7 +961,7 @@ elif args.stage == "evidence":
                 planned.append((os.path.join(config_root, S, "evidence", f"{run_name}.yaml"), settings))
 
 # =============================================================================
-# SECTION 11: The evaluation stages "pretrain_gain", "frozen", "severity_pilot", "test"
+# SECTION 10: The evaluation stages "pretrain_gain", "frozen", "severity_pilot", "test"
 # What: Step 1 names, per dataset and row, the encoder file, and per model
 #       the reported classifier file (from the decisions). Step 2 makes the
 #       k-NN template (MODE knn on the dataset, the set's block, hold-out
@@ -1035,17 +977,18 @@ elif args.stage == "evidence":
 #         S_gain_knn_cifar_M, the k-NN template with that encoder;
 #       The rows are those of frozen_rows: with BN_RECALIBRATE the row
 #         random_raw (encoders/S_random_init_rawbn.pt, the untrained encoder
-#         with default statistics) follows random (amendment 9); stage
+#         with default statistics) follows random; stage
 #         pretrain_gain and the retrieval run keep V2_ROWS.
 #       frozen (stage 12): S_knn_D_E for every row, S_knn_tiny_E_rawbn (the
 #         encoder's _rawbn file) when the set re-estimates batch-norm, for
 #         every row but random and random_raw (row random_raw is that twin), the
-#         layer check S_layers_E on Tiny-ImageNet with the candidates of plan
-#         5.2, and the severity check S_severity_pilot (the supervised
+#         layer check S_layers_E on Tiny-ImageNet with the candidate layers,
+#         and the severity check S_severity_pilot (the supervised
 #         Tiny-ImageNet probe on the hold-out);
 #       severity_pilot: S_severity_pilot_b with the current
-#         V2_ROBUSTNESS_SEVERITIES (only if Gate D asks for it);
-#       test (stage 13): only with the freeze file (Section 3), 44 configs for r18
+#         V2_ROBUSTNESS_SEVERITIES (a second severity check, written only
+#         when this stage is called);
+#       test: only with the freeze file (Section 3), 44 configs for r18
 #         that each set USE_TEST_SPLIT and REQUIRE_FREEZE_FILE:
 #         S_test_ft_D_ST_F and S_test_lp_D_E (mode test_classifier on the
 #         reported classifiers), S_test_knn_D_E, S_test_retrieval (the DAE,
@@ -1053,9 +996,9 @@ elif args.stage == "evidence":
 #         S_test_robust_E (the Tiny-ImageNet probes, with the severities
 #         stored by "standard": the second severity pilot's when it exists).
 # Why:  every number of stages 11b and 12 is measured on the hold-out, the
-#       same way as the number it is set beside (plan 5.4). The test configs
-#       are the only ones that unlock the test split, and each one refuses
-#       to start without the freeze file (plan 5.10).
+#       same way as the number it is set beside. The test configs are the
+#       only ones that unlock the test split, and each one refuses to start
+#       without the freeze file.
 # =============================================================================
 elif args.stage in ("pretrain_gain", "frozen", "severity_pilot", "test"):
     # --- Step 1: encoders and classifiers --------------------------------------------------
@@ -1147,7 +1090,7 @@ elif args.stage in ("pretrain_gain", "frozen", "severity_pilot", "test"):
                         {"RUN_NAME": run_name, "GROUP": f"v2_{folder}", **settings, **toy_settings}))
 
 # =============================================================================
-# SECTION 12: Check, then write the planned files
+# SECTION 11: Check, then write the planned files
 # What: hands the planned files to write_config_files, which writes only the
 #       new or changed ones and prints the counts. A stage with nothing to
 #       write (a double stage whose list is empty) prints "0 written".
@@ -1156,7 +1099,7 @@ elif args.stage in ("pretrain_gain", "frozen", "severity_pilot", "test"):
 #       changed.
 # =============================================================================
 label = f"make_configs_v2.py {args.stage}"
-for flag, value in (("--set", S), ("--dataset", D), ("--round", args.round), ("--variant", args.variant)):
+for flag, value in (("--set", S), ("--dataset", D), ("--variant", args.variant)):
     if value is not None:
         label += f" {flag} {value}"
 write_config_files(planned, label + (" --smoke" if args.smoke else ""))

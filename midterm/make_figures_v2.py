@@ -1,12 +1,12 @@
-"""Draw the second version's report figures from the results and decision files.
+"""Draw the report's figures from the results and decision files.
 
     python make_figures_v2.py [--set r18] [--results results] [--out report/assets_v2]
 
-Writes six figures into report/assets_v2/ (plan 10): fig_recon_vs_knn.pdf (the
+Writes six figures into report/assets_v2/: fig_recon_vs_knn.pdf (the
 required plot), fig_label_efficiency.pdf, fig_retrieval.pdf, fig_robustness.pdf,
 fig_bn_curves.pdf (the batch-norm experiment) and fig_curves.pdf (hold-out and
-clean-training curves of the T3 pairs). It started as a copy of
-make_figures.py and keeps its style. Every figure is written in every run: a
+clean-training curves of the T3 pairs), all in one plot style. Every figure
+is written in every run: a
 panel whose results do not exist yet says "no results yet", so the report
 always compiles. Every series is told apart by marker shape and line style as
 well as by colour, so the figures read in grey print.
@@ -15,13 +15,13 @@ well as by colour, so the figures read in grey print.
 # =============================================================================
 # SECTION 1: Imports, arguments, style and what exists
 # What: reads the arguments; loads the results files (keyed by group and run
-#       name, and by run name for the v2 groups) and the decision files from
-#       the folder v2_decisions beside the results folder; sets v1's plot
-#       style: white surface, near-black text, recessive hairline grid, the
-#       three categorical hues of v1 (checked there with the dataviz palette
-#       validator) plus neutral greys for the untrained encoder.
-# Why:  one style makes the figures of both versions read as one set. No new
-#       hue is added, so v1's validation still holds; a fourth or fifth series
+#       name, and by run name for the groups v2_*) and the decision files
+#       from the folder v2_decisions beside the results folder; sets the
+#       plot style: white surface, near-black text, recessive hairline grid,
+#       three categorical hues (checked with a palette validator)
+#       plus neutral greys for the untrained encoder.
+# Why:  one style makes the six figures read as one set. Three hues only, so
+#       the palette check holds for every figure; a fourth or fifth series
 #       is carried by marker and line style. Saving with CreationDate=None
 #       makes a regenerated file identical.
 # =============================================================================
@@ -40,7 +40,7 @@ import pandas as pd
 import config
 from helpers.load_results import load_results
 
-parser = argparse.ArgumentParser(description="Draw the figures of the second report.")
+parser = argparse.ArgumentParser(description="Draw the figures of the report.")
 parser.add_argument("--set", default="r18", choices=sorted(config.V2_SETS), help="the headline set")
 parser.add_argument("--results", default="results", help="folder of the results files (smoke: smoke_outputs/results)")
 parser.add_argument("--out", default=os.path.join("report", "assets_v2"), help="folder the .pdf files are written to")
@@ -77,12 +77,12 @@ written = []
 # What: one point per proxy-length pretraining run of the set: the search
 #       trials, every rate of the two brackets and the four alternatives.
 #       x: final-epoch hold-out clean-input MSE; y: final-epoch hold-out k-NN
-#       top-1 (the final-epoch pair is kept, plan 5.5). Family = colour and
-#       marker (as in v1); stage = fill: search filled, bracket hollow,
+#       top-1 (the final-epoch pair is kept). Family = colour and
+#       marker; stage = fill: search filled, bracket hollow,
 #       alternative hollow with a dark edge and a centre dot. The selected DAE trial is
 #       circled. The title prints the Spearman correlation over the search
 #       trials and over all points (ranks with pandas, numpy's correlation).
-# Why:  the required plot (plan 5.9): does better reconstruction mean a
+# Why:  the required plot: does better reconstruction mean a
 #       better representation? Diverged runs have no numbers and are left out.
 # =============================================================================
 family_style = {  # family: (label, colour, marker)
@@ -143,12 +143,12 @@ written.append(path)
 
 # =============================================================================
 # SECTION 3: Label efficiency (fig_label_efficiency.pdf)
-# What: v1's figure on the set's test runs: two panels (Tiny-ImageNet,
+# What: from the set's test runs: two panels (Tiny-ImageNet,
 #       CIFAR-100), test top-1 after fine-tuning against the label fraction
 #       (log axis) for the DAE, the plain AE and from scratch. The line names
 #       sit in a column to the right of the last points, spread so their
 #       centres are at least 10 points apart, joined by thin leader lines.
-# Why:  the label-efficiency plot of the assignment (plan 5.9).
+# Why:  the label-efficiency plot of the assignment.
 # =============================================================================
 series = (("dae", "DAE", BLUE, "o", "-"), ("ae", "Plain AE", ORANGE, "s", "--"), ("scratch", "Supervised", AQUA, "^", ":"))
 fractions = (1, 10, 100)
@@ -181,7 +181,7 @@ if handles:
     figure.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3)
 figure.tight_layout()
 
-# --- End labels, placed after the layout is fixed (as in v1) ---------------------
+# --- End labels, placed after the layout is fixed --------------------------------
 for axis, ends in ends_by_axis:
     if not ends:
         continue
@@ -206,7 +206,7 @@ written.append(path)
 
 # =============================================================================
 # SECTION 4: Retrieval grid (fig_retrieval.pdf)
-# What: v1's figure on the set's retrieval run: one row per query test image,
+# What: from the set's retrieval run: one row per query test image,
 #       then its nearest pool images under the DAE, the plain AE and the
 #       supervised encoder; a neighbour of the query's class gets a thick
 #       black frame, any other a thin light-grey one. Images are read from the
@@ -264,7 +264,7 @@ written.append(path)
 
 # =============================================================================
 # SECTION 5: Robustness (fig_robustness.pdf)
-# What: v1's figure on the set's robustness runs: one small panel per
+# What: from the set's robustness runs: one small panel per
 #       condition family (the seen control first), the probe's relative top-1
 #       (corrupted / clean) against the three severities, one line per frozen
 #       row. The two untrained lines are neutral greys told apart by marker
@@ -320,7 +320,7 @@ written.append(path)
 #       line style and marker = optimiser (SGD solid with circles, Adam dashed
 #       with squares). Thin dotted lines mark BN_TARGETS.
 # Why:  the curves behind tab_bn: does batch-norm reach the same accuracy in
-#       fewer epochs (plan 5.7)? Four series of one measure share one axis.
+#       fewer epochs? Four series of one measure share one axis.
 # =============================================================================
 bn_experiment = pilots.get("bn_experiment", {})
 figure, axis = plt.subplots(figsize=(FIGURE_WIDTH * 0.55, 2.4))
@@ -360,7 +360,7 @@ written.append(path)
 #       (orange shorter, blue longer), line style = measure (solid hold-out,
 #       dashed clean training). A run that tried several learning rates shows
 #       the rows of its selected one.
-# Why:  T2 and T3 in pictures (plan 10): where the curve ends, and what the
+# Why:  T2 and T3 in pictures: where the curve ends, and what the
 #       longer run added. Accuracy and k-NN share the percent scale; each
 #       panel has one y-axis.
 # =============================================================================

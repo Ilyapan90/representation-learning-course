@@ -9,7 +9,7 @@ WHERE IT FITS
 decide_v2.py calls it in the decisions pretrain_models, ft_models and
 probe_models, on the history of each reported run, with the window
 STANDARD_FLAT_WINDOW; T2 is met when the result is below
-STANDARD_FLAT_MAX_RISE (plan section 5.4). It uses no other file.
+STANDARD_FLAT_MAX_RISE. It uses no other file.
 
 INPUTS
 history:       the "history" list of a results file; each row has "epoch"
@@ -36,7 +36,7 @@ WHY IT IS DONE THIS WAY
   latest validated epoch at or before it is the fair comparison point.
 - Under warm-up and cosine decay the learning rate is near zero at the end,
   so this check is weak by construction; check T3 (doubling) carries the
-  weight (plan section 5.4).
+  weight.
 
 HOW TO RUN OR CALL IT
 From inside midterm/:

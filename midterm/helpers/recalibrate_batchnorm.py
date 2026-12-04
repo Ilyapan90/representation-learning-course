@@ -21,7 +21,7 @@ from helpers.preprocess_images import preprocess_images
 #       its old momentum back and the encoder its old mode and device.
 #       Returns the number of batch-norm layers (0: nothing was done).
 # Why:  a frozen encoder is evaluated with statistics of clean, un-augmented
-#       images (plan section 5.7). A denoising autoencoder collects its
+#       images. A denoising autoencoder collects its
 #       statistics on corrupted images during training, and an untrained
 #       encoder has none at all, so both would otherwise be tested on inputs
 #       whose statistics do not match. Training mode is needed because only

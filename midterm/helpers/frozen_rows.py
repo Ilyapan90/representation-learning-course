@@ -6,7 +6,7 @@
 # What: returns a new list. When recalibrate is true and "random" is among
 #       the rows, "random_raw" follows it directly; otherwise the list comes
 #       back as an unchanged copy. The list passed in is never modified.
-# Why:  amendment 9 of the plan: in a set whose encoders re-estimate their
+# Why:  in a set whose encoders re-estimate their
 #       batch-norm statistics on clean images, the untrained encoder is also
 #       measured with its default statistics (the file
 #       encoders/S_random_init_rawbn.pt), as a row of its own in every frozen

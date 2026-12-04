@@ -22,8 +22,9 @@ from model import DenoisingAutoEncoder, EncoderClassifier
 #       cache when it has one (CACHE_FEATURES), otherwise computed here (on
 #       EVAL_DEVICE, in batches of FEATURE_BATCH_SIZE). Both kinds of model get the
 #       run's ENCODER and its optimiser settings (OPTIMIZER, WEIGHT_DECAY,
-#       MOMENTUM, LR_SCHEDULE, WARMUP_FRACTION), whose defaults are the first
-#       version's.
+#       MOMENTUM, LR_SCHEDULE, WARMUP_FRACTION); the defaults in config.py
+#       are the course's small encoder and Adam at a constant learning rate
+#       without weight decay or warm-up.
 # Why:  train.py and the checks build models the same way. Each model builds
 #       its encoder first and nothing here draws random numbers before that,
 #       so under the run's seed the starting weights are always the same. The

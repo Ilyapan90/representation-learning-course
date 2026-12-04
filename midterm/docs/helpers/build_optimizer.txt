@@ -20,8 +20,8 @@ warmup_fraction: share of all optimisation steps spent on warm-up.
 total_steps:     the number of optimisation steps of the whole run.
 
 OUTPUTS
-With schedule "constant" and warmup_fraction 0: the optimiser alone, exactly
-as the first version built it. Otherwise the dictionary Lightning expects:
+With schedule "constant" and warmup_fraction 0 (the defaults of config.py):
+the optimiser alone. Otherwise the dictionary Lightning expects:
 {"optimizer": the optimiser, "lr_scheduler": {"scheduler": a LambdaLR,
 "interval": "step"}}. Unknown names raise a ValueError.
 
@@ -29,7 +29,7 @@ HOW IT WORKS, STEP BY STEP
 Section 1 imports math and torch.optim. Section 2:
 1. Builds optim.Adam(lr, weight_decay) or optim.SGD(lr, momentum,
    weight_decay).
-2. Returns it alone for the first version's settings.
+2. Returns it alone for a constant schedule without warm-up.
 3. Otherwise warmup_steps = round(warmup_fraction x total_steps), and the
    factor for optimisation step s (from 0) is (s + 1) / warmup_steps during
    the warm-up, then 1 (constant) or 0.5 x (1 + cos(pi x progress)) (cosine),
@@ -38,14 +38,14 @@ Section 1 imports math and torch.optim. Section 2:
    optimisation step.
 
 WHY IT IS DONE THIS WAY
-- Returning the bare optimiser for v1's settings keeps a v1 run exactly as it
-  was: no scheduler is attached at all.
+- With a constant learning rate there is nothing to schedule, so no
+  scheduler is attached at all.
 - Stepping every optimisation step makes the warm-up and the decay smooth
   even in runs of two epochs.
 - Cosine decay ends close to zero, which the training standard's flat-end
   check (T2) relies on.
 - Example: rate 0.2, 1,000 steps, 5% warm-up gives 0.004 at step 0, 0.2 at
-  steps 49 and 50, 0.1 at step 525 and 5.47e-07 at step 999 (check V1.5).
+  steps 49 and 50, 0.1 at step 525 and 5.47e-07 at step 999.
 
 HOW TO RUN OR CALL IT
 From inside midterm/:

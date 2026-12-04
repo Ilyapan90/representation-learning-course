@@ -2,15 +2,13 @@ helpers/write_config_files.py
 
 PURPOSE
 write_config_files(planned, label) writes the config files that one stage of
-make_configs_v2.py has planned, with the second version's header line and the
-first version's safety rules.
+make_configs_v2.py has planned, with a header line and safety rules.
 
 WHERE IT FITS
 make_configs_v2.py builds a list of (path, settings) pairs for its stage and
-hands it to this function as its last step. The files it writes are read by
-run_queue.py and train.py. It depends on PyYAML and the standard library.
-It is v1's check-then-write step of make_configs.py (its Section 6), moved
-into a helper so every v2 stage uses the same rules.
+hands it to this function as its last step, so every stage uses the same
+rules. The files it writes are read by run_queue.py and train.py. It depends
+on PyYAML and the standard library.
 
 INPUTS
 planned: a list of (path, settings) pairs; settings is a dictionary of
@@ -38,18 +36,19 @@ Section 2:
 
 WHY IT IS DONE THIS WAY
 - A results file must always describe the config that is on disk, so a
-  finished real run's config is never silently rewritten. Toy and pilot
-  configs (smoke_outputs/, pilot_outputs/) may be rewritten: their results
-  are never reported.
+  finished real run's config is never silently rewritten. Configs whose
+  OUTPUT_ROOT is not "." (the toy configs, OUTPUT_ROOT smoke_outputs) may be
+  rewritten: their results are never reported.
 - Checking every file before writing any means a stopped call leaves the
   folder exactly as it was.
 - No file is ever removed.
 - PyYAML writes a config that holds no list or map as one line in braces; such
-  a config is written again in block style, as v1 does.
+  a config is written again in block style.
 
 HOW TO RUN OR CALL IT
-From inside midterm/:
+From inside midterm/, with an invented example path (the call creates the
+file, so delete it afterwards):
     from helpers.write_config_files import write_config_files
-    write_config_files([("configs/v2/example/x.yaml", {"RUN_NAME": "x", "GROUP": "v2_example", "MODE": "knn"})], "example")
+    write_config_files([("/tmp/example_configs/x.yaml", {"RUN_NAME": "x", "GROUP": "example", "MODE": "knn"})], "example")
 prints
     example: 1 written, 0 unchanged

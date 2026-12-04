@@ -1,6 +1,0 @@
-# Written by make_configs.py; regenerate instead of editing by hand.
-RUN_NAME: layers_dae
-GROUP: layer_check
-MODE: layer_check
-DATASET: tiny_imagenet
-ENCODER_PATH: encoders/dae_final.pt

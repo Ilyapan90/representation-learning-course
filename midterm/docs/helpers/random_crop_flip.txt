@@ -1,16 +1,19 @@
 helpers/random_crop_flip.py
 
 PURPOSE
-random_crop_flip(x, padding) is the data augmentation of fine-tuning: each
-image of a batch is shifted by a random amount (pad, then crop back to the
+random_crop_flip(x, padding) is the padded random crop and flip: each image
+of a batch is shifted by a random amount (pad, then crop back to the
 original size) and mirrored left-right with probability one half.
 
 WHERE IT FITS
 ImageDataModule.on_after_batch_transfer (datamodule.py) calls it after
-preprocess_images, only when the datamodule was built with augment=True and
-the trainer is training. In this project that is fine-tuning and the
-supervised baseline (AUGMENT: true in their configs). Pretraining, the linear
-probe, validation and test never use it.
+preprocess_images, only when the datamodule was built with augment=True,
+AUGMENT_KIND is "crop_flip" and the trainer is training. In this project
+that is every fine-tuning run with the light augmentation (the from-scratch
+supervised runs among them), and the pretraining alternatives with augmentation
+(AUGMENT: true in their configs, for example
+configs/v2/r18/pretrain_alt/r18_alt_ae_aug.yaml). The linear probe,
+validation and test never use it.
 It depends only on torch.
 
 INPUTS
@@ -33,8 +36,8 @@ Section 1 imports torch. Section 2 is the function:
 
 WHY IT IS DONE THIS WAY
 - Pad 4 and crop, with a horizontal flip, is the standard augmentation for
-  classifying small images; it is used for every fine-tuned model alike, so
-  the comparison stays fair.
+  classifying small images. It is the light augmentation of the fine-tuned
+  cells; the strong one is helpers/random_resized_crop_flip.py.
 - The images are already normalised, so zero is the mean colour: the padding
   adds no new colour.
 - The offsets are drawn per image, so images in one batch get different

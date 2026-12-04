@@ -9,11 +9,13 @@ WHERE IT FITS
 Nothing runs before it: it is only read. helpers/load_config.py takes every
 upper-case name in this file as the starting point of a run's settings and then
 applies the run's own YAML file from configs/ on top. train.py and everything it
-calls read the merged settings (run settings). make_configs.py reads the recipe
-settings when it writes the config files of each stage. make_tables.py and
-make_figures.py read the k-NN headline weighting and the bootstrap settings.
-The second version's scripts make_configs_v2.py and decide_v2.py read the
-recipes, thresholds and toy values of sections 12 and 13.
+calls read the merged settings (run settings). make_configs_v2.py reads the
+recipes when it writes the config files of each stage, and decide_v2.py reads
+the thresholds when it applies a decision rule. run_chain.py and run_smoke.py
+read the settings that shape the chains; make_tables_v2.py and
+make_figures_v2.py read the k-NN headline weighting, the bootstrap settings,
+the thresholds and the lists they report. Sixteen settings of sections 7 and 8
+are read by no script (see those sections below).
 It depends on no other file and imports nothing.
 
 INPUTS
@@ -25,8 +27,9 @@ config.SEED (42) or config.LABELED_PER_CLASS ({1: 5, 10: 45, 100: 450}).
 
 HOW IT WORKS, STEP BY STEP
 The file is divided into thirteen sections, each with a short note on what it
-holds and why. Sections 1 to 10 are the first version's; 11 to 13 belong to
-the second version (v2).
+holds and why. Sections 1 to 10 hold the run settings, the general recipes and
+the general toy values; sections 11 to 13 hold more run settings and the
+recipes, thresholds and toy values of the sets r18 and sm.
  1. Identity of a run: RUN_NAME, GROUP and MODE. They have no default (None),
     so every config file has to state them.
  2. Seeds: one fixed seed per source of randomness (training, splits, search,
@@ -42,82 +45,103 @@ the second version (v2).
     strength, and the weight files a run loads or saves.
  6. k-NN evaluation: k = 20, the temperature of the exp vote, which vote is the
     headline, how often the k-NN monitor runs, and the chunk size.
- 7. Recipes for the search and pretraining: proxy and full epochs, the six
-    search families, and the ranges of learning rate and strength.
- 8. Recipes for the linear probe and fine-tuning: batch sizes, learning-rate
-    grids, epoch limits and validation intervals per label fraction.
+ 7. Recipes for the search and pretraining: PROXY_EPOCHS, the length of the
+    autoencoder runs of the batch-norm pilot (read by make_configs_v2.py),
+    and six settings that no script reads: FULL_EPOCHS, PRETRAIN_BATCH_SIZE,
+    TUNING_ROUNDS, TUNING_FAMILIES, TUNING_LR_RANGE and
+    TUNING_STRENGTH_RANGES. The search and pretraining use the recipes of
+    section 12.
+ 8. Recipes for the linear probe and fine-tuning: ten settings that no script
+    reads: PROBE_BATCH_SIZE, PROBE_LEARNING_RATES, PROBE_MAX_EPOCHS,
+    PROBE_PATIENCE, FINETUNE_BATCH_SIZE, FINETUNE_LEARNING_RATES,
+    FINETUNE_PATIENCE, FINETUNE_AUGMENT, FINETUNE_MAX_EPOCHS and
+    FINETUNE_VAL_EVERY. The probes and the cells use V2_PROBE, V2_FT and
+    V2_EPOCHS of section 12. The sixteen unread settings of sections 7 and 8
+    keep the values they had at the freeze; every results file of results/
+    records them with the run's other settings (all 268 files).
  9. Recipes for the layer check, retrieval and the robustness test.
+    SEEN_CORRUPTION and SEEN_STRENGTH stay None here: make_configs_v2.py
+    writes the DAE's values into the robustness configs it writes.
 10. Smoke overrides: the values that shrink every stage to a toy problem
-    (10 classes, 2 or 3 epochs, outputs under smoke_outputs/). They include
-    LOG_EVERY_N_STEPS 10, because a toy epoch has fewer than 50 steps and
-    would otherwise log no step points to TensorBoard.
-11. Second version - new run settings (plan section 7.1): ENCODER (small,
-    small_bn, resnet18_a, resnet18_b), FEATURE_BATCH_SIZE, EVAL_BATCH_SIZE,
-    OPTIMIZER, MOMENTUM, WEIGHT_DECAY, LR_SCHEDULE, WARMUP_FRACTION,
-    AUGMENT_KIND with RRC_SCALE_MIN / RRC_SCALE_MAX, BN_RECALIBRATE,
-    BN_RECAL_IMAGES, TRAIN_EVAL_IMAGES (the clean training pass), KEEP_WEIGHTS,
-    LR_AUTO_EXTEND (classifier modes and pretraining runs with several
-    rates), LR_MAX_EXTENSIONS, CACHE_FEATURES (cached probe features),
-    RESUME, INTERRUPT_AFTER_EPOCH (toy runs only) and REQUIRE_FREEZE_FILE
-    (the test configs). Every default reproduces the first version, and
-    EARLY_STOPPING_PATIENCE may now be None (no early stopping).
-12. Second version - recipes, thresholds and lists (plan section 7.2): the
+    (10 classes, short runs, outputs under smoke_outputs/), applied with
+    --smoke by make_configs_v2.py, decide_v2.py and run_chain.py. They
+    include LOG_EVERY_N_STEPS 10, because a toy epoch has fewer than 50
+    steps and would otherwise log no step points to TensorBoard. Six entries
+    shrink settings that no script reads (TUNING_ROUNDS, FULL_EPOCHS,
+    PROBE_MAX_EPOCHS, FINETUNE_MAX_EPOCHS, FINETUNE_VAL_EVERY,
+    FINETUNE_LEARNING_RATES).
+11. Run settings of the encoder, the optimiser and the safeguards: ENCODER
+    (small, the course's small encoder; small_bn; resnet18_a; resnet18_b),
+    FEATURE_BATCH_SIZE, EVAL_BATCH_SIZE, OPTIMIZER, MOMENTUM, WEIGHT_DECAY,
+    LR_SCHEDULE, WARMUP_FRACTION, AUGMENT_KIND with RRC_SCALE_MIN /
+    RRC_SCALE_MAX, BN_RECALIBRATE, BN_RECAL_IMAGES, TRAIN_EVAL_IMAGES (the
+    clean training pass), KEEP_WEIGHTS, LR_AUTO_EXTEND (classifier modes and
+    pretraining runs with several rates), LR_MAX_EXTENSIONS, CACHE_FEATURES
+    (cached probe features), RESUME, INTERRUPT_AFTER_EPOCH (toy runs only)
+    and REQUIRE_FREEZE_FILE (the test configs). The defaults are the plain
+    choices: the course's small encoder, Adam at a constant rate, padded
+    random crop and flip, no re-estimation and no clean training pass.
+    EARLY_STOPPING_PATIENCE (section 5) may also be None (no early stopping).
+12. Recipes, decision thresholds and lists of the sets r18 and sm: the
     blocks of the two sets (V2_SETS), the epochs per model (V2_EPOCHS, as
     [tune, half, full, validate every]), the search, the recipes of
-    pretraining, cells and probes, the cells and rows, the settings fixed at
-    the user gate (V2_ENCODER_CHOICE, V2_EPOCH_SCALING, the doublings and the
-    X1 ceiling, the transfer procedure, X4 and X5 (V2_SECOND_SEED: [] or
-    ["ae_dae"], X4a, the second seed of the AE and the DAE;
-    V2_HALF_LENGTH_LR: [] or ["sup"], X5a, the half-length rates of the
-    scratch 100% Tiny-ImageNet cell; only these values were built, and any
-    other value stops the scripts that act on it), V2_PRETRAIN_SECOND_DOUBLE
-    (amendment 18, the user's decision of 1/12: [] or ["dae"]; a listed
-    autoencoder whose double still failed T3 gets one more run at four times
-    the full length, S_M_double2, which is then reported whatever its
-    value; outside X1's ceiling, which stays 6 h; any other value stops the
-    scripts that act on it), and V2_UNTRAINED_HEADLINE:
-    "both", "re_estimated" or "default", which line of the untrained row the
-    tables use as headline, read only by make_tables_v2.py), the variant pilot and the
+    pretraining, cells and probes, the cells and rows, the choices of scope
+    and procedure (V2_ENCODER_CHOICE, V2_EPOCH_SCALING, the extra doublings
+    of a model that fails T3: those of autoencoders and cells within a
+    ceiling of 6 hours, those of probes outside it,
+    V2_TRANSFER_PROCEDURE, V2_SECOND_SEED: [] or ["ae_dae"], the second seed
+    of the AE and the DAE; V2_HALF_LENGTH_LR: [] or ["sup"], the
+    learning-rate check at half length of the scratch 100% Tiny-ImageNet
+    cell; any other value of these two has no code and stops the scripts
+    that act on it), V2_PRETRAIN_SECOND_DOUBLE ([] or ["dae"]: a listed
+    autoencoder whose double still failed T3 gets one more run at four
+    times the full length, S_M_double2, which is then reported whatever its
+    value; outside the ceiling of the doubles; any other value stops the
+    scripts that act on it), V2_UNTRAINED_HEADLINE ("both", "re_estimated"
+    or "default", which line of the untrained row the tables use as
+    headline, read only by make_tables_v2.py), the variant pilot and the
     batch-norm experiment, a copy of the robustness severities, the training
     standard's thresholds, ALTERNATIVE_MARGIN, and the variant and stop
-    rules. Many are marked PROVISIONAL: they may still change before the
-    stage that first uses them, never after.
-    After ALTERNATIVE_MARGIN come the four settings of amendment 19 (the
-    user's "Yes, all three" of 2/12):
+    rules. Every value is the one in force at the freeze
+    (v2_decisions/r18_freeze.json).
+    After ALTERNATIVE_MARGIN come the four settings of the decision of
+    2 December that the report's Compute section states:
     - V2_FT_TRANSFER_EXTRA_DOUBLINGS = 1: under the reduced CIFAR-100
       procedure a few-label cell (1% or 10%) that fails T3 is doubled once
       (0 = never);
-    - SHORTER_RUN_MARGIN = ALTERNATIVE_MARGIN (0.3): rule R3; a shorter run
-      that is higher than the longer one by at least this margin is the
-      reported run (a doubled model at its full run; a model that was not
-      doubled at the rerun of its half-length run, <full run>_short);
+    - SHORTER_RUN_MARGIN = ALTERNATIVE_MARGIN (0.3): the rule for a shorter
+      run; a shorter run that is higher than the longer one by at least this
+      margin is the reported run (a doubled model at its full run; a model
+      that was not doubled at the rerun of its half-length run,
+      <full run>_short);
     - V2_EVIDENCE: [] or ["sup_strong"]; with "sup_strong", three
       hold-out-only runs from scratch with the strong augmentation (two on
       Tiny-ImageNet, one of them at double length, one on CIFAR-100); any
       other value stops the scripts that act on it;
     - V2_FAILED_RUNS = []: the reruns and cells' doubles whose every
-      learning rate diverged; set on the user's word only (a listed double
-      leaves its cell at its full run; a listed rerun leaves the full run
-      reported).
-13. Second version - smoke overrides (SMOKE_OVERRIDES_V2, plan section 7.4),
-    applied on top of SMOKE_OVERRIDES for the toy path: toy epochs and grids,
-    toy cells and rows (Tiny-ImageNet cells dae 1 and 100, ae 10, scratch
-    100; CIFAR-100 cells dae 1 and scratch 100; rows random, ae, dae, sup on
-    Tiny-ImageNet and dae, sup on CIFAR-100; every kind of cell and probe
-    alternative appears at least once), thresholds set to -1000 so toy numbers never stop the
-    toy chain, BN_RECAL_IMAGES and TRAIN_EVAL_IMAGES of 500, and the toy run
-    that interrupts itself. V2_ENCODER_CHOICE, V2_PRETRAIN_EXTRA_DOUBLINGS,
-    V2_TRANSFER_PROCEDURE, V2_HALF_LENGTH_LR, V2_SECOND_SEED and
-    V2_PRETRAIN_SECOND_DOUBLE are deliberately not overridden, so the toy
-    run takes the paths of X5a, X4a and the DAE's second doubling exactly
-    when the real chains will (the toy DAE is doubled twice, to 16 epochs;
-    the toy AE once). Since amendment 19 two values are overridden for
-    rule R3: V2_FT_EXTRA_DOUBLINGS 0 (no toy Tiny-ImageNet cell is doubled,
-    so each takes the path of a rerun) and SHORTER_RUN_MARGIN -1000.0
-    (every comparison of rule R3 goes to the shorter run, so the toy doubles
-    are reported at their full runs); V2_FT_TRANSFER_EXTRA_DOUBLINGS and
-    V2_EVIDENCE are not overridden, so the toy CIFAR-100 cell takes the path
-    of a double and the toy evidence runs are written and trained.
+      learning rate diverged; set by hand only (a listed double leaves its
+      cell at its full run; a listed rerun leaves the full run reported).
+13. Smoke overrides of the recipes and thresholds of section 12
+    (SMOKE_OVERRIDES_V2), applied on top of SMOKE_OVERRIDES for the toy
+    path: toy epochs and grids, toy cells and rows (Tiny-ImageNet cells dae 1
+    and 100, ae 10, scratch 100; CIFAR-100 cells dae 1 and scratch 100; rows
+    random, ae, dae, sup on Tiny-ImageNet and dae, sup on CIFAR-100; every
+    kind of cell and probe alternative appears at least once), thresholds
+    set to -1000 so toy numbers never stop the toy chain, BN_RECAL_IMAGES
+    and TRAIN_EVAL_IMAGES of 500, and the toy run that interrupts itself.
+    V2_ENCODER_CHOICE, V2_PRETRAIN_EXTRA_DOUBLINGS, V2_TRANSFER_PROCEDURE,
+    V2_HALF_LENGTH_LR, V2_SECOND_SEED and V2_PRETRAIN_SECOND_DOUBLE are
+    deliberately not overridden, so the toy run takes the paths of the
+    learning-rate check at half length, the second seed and the second
+    doubling of the DAE exactly when the real chains do (the toy DAE is
+    doubled twice, to 16 epochs; the toy AE once). For the rule for a
+    shorter run two values are overridden: V2_FT_EXTRA_DOUBLINGS 0 (no toy
+    Tiny-ImageNet cell is doubled, so each takes the path of a rerun) and
+    SHORTER_RUN_MARGIN -1000.0 (every comparison goes to the shorter run, so
+    the toy doubles are reported at their full runs);
+    V2_FT_TRANSFER_EXTRA_DOUBLINGS and V2_EVIDENCE are not overridden, so
+    the toy CIFAR-100 cell takes the path of a double and the toy evidence
+    runs are written and trained.
 
 WHY IT IS DONE THIS WAY
 - One file of constants is the course's own way of holding settings, so a
@@ -126,18 +150,22 @@ WHY IT IS DONE THIS WAY
   defaults, which keeps each config file short and makes "one config file per
   run" literal.
 - Run settings and recipe settings are kept apart. A recipe (for example the
-  fine-tuning learning-rate grid) is changed here and the configs are then
-  regenerated, so each run's own file always states the exact values it used.
+  fine-tuning learning-rate grid V2_FT) is changed here and the configs are
+  then written again, so each run's own file always states the exact values
+  it used.
 - Every setting has a default, so load_config can treat any key that is not
-  here as a typing mistake. That is also why every v2 setting is defined
-  here at once: this file must not
-  change while a chain of runs is going (plan section 9.4).
-- The second version's run settings default to the first version's
-  behaviour, so a first-version config gives the first version's numbers
-  (checks V1.10 and V1.2).
+  here as a typing mistake. That is also why every setting a config may
+  name is defined here, and why this file must not change while a chain of
+  runs is going.
+- The run settings of section 11 default to the plain choices, so a config
+  names only what it changes.
+- The sixteen settings that no script reads are kept with their values of
+  the freeze, so every setting has the value it had when the reported runs
+  were made; they cost nothing at run time.
 - Note: JSON turns the integer keys of LABELED_PER_CLASS, FINETUNE_MAX_EPOCHS
-  and FINETUNE_VAL_EVERY into text ("1", "10", "100"). Code reads these
-  settings from this file or from YAML, never back from a results file.
+  and FINETUNE_VAL_EVERY into text ("1", "10", "100"). Code reads
+  LABELED_PER_CLASS from this file or from YAML, never back from a results
+  file; the other two are read by no script.
 
 HOW TO RUN OR CALL IT
 It is not run. From inside midterm/:

@@ -9,9 +9,11 @@ query image is classified by a vote of its k most similar bank images.
 WHERE IT FITS
 The k-NN monitor in callbacks.py calls it after every validation of a
 pretraining run (bank = the pool, queries = the hold-out); its top-1 is the
-metric the hyperparameter search selects by. Later packages call it for the
-final k-NN numbers (queries = the test split), the layer check and the
-retrieval grid (which uses its neighbours).
+metric the hyperparameter search selects by. It is also called for the
+final k-NN numbers (helpers/run_knn_evaluation.py; queries = the hold-out
+and, when unlocked, the test split), the layer check
+(helpers/run_layer_check.py) and the retrieval grid
+(helpers/run_retrieval.py, which uses its neighbours).
 It depends only on torch.
 
 INPUTS

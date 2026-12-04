@@ -6,9 +6,9 @@ sample of total items out of count, chosen without labels and without random
 numbers.
 
 WHERE IT FITS
-datamodule.py uses it for the two fixed subsets of the second version (plan
-section 5.1): the re-estimation subset of the pool (BN_RECAL_IMAGES) and the
-clean training subset (TRAIN_EVAL_IMAGES). It depends only on torch.
+datamodule.py uses it for two fixed subsets: the re-estimation subset of the
+pool (BN_RECAL_IMAGES) and the clean training subset (TRAIN_EVAL_IMAGES). It
+depends only on torch.
 
 INPUTS
 count: how many items there are, in stored order.

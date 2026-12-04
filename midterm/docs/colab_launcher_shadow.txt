@@ -3,8 +3,8 @@ colab_launcher_shadow.ipynb
 PURPOSE
 colab_launcher_shadow.ipynb is a thin launcher for Google Colab. It clones
 this repository on a Colab machine, installs the pinned packages and runs
-train.py with one toy config file of the second version. Two optional cells
-run the second version's quick check and open TensorBoard. It holds no
+train.py with one toy config file. Two optional cells run the quick check
+and open TensorBoard. It holds no
 experiment code: every command in it is one of the README's commands.
 
 WHERE IT FITS
@@ -13,18 +13,19 @@ notebooks only as thin launchers that clone the repository, install it and
 run train.py, and this notebook does exactly that. It calls git, pip,
 train.py, run_smoke.py and TensorBoard; nothing in midterm/ calls it. The
 results in this repository were produced on an Apple M1 Pro, not on Colab, so
-no reported number depends on this notebook. The second version's code was
-run on Apple's MPS back end and, for one toy run, on the CPU; it was not run
-on a CUDA GPU, and this notebook was not run on Colab in its present form.
+no reported number depends on this notebook. The project's code was run on
+Apple's MPS back end and, for one toy run, on the CPU; it was not run on a
+CUDA GPU, and this notebook, as it stands in this folder, was not run on
+Colab.
 
 INPUTS
 - A Colab GPU runtime (Runtime -> Change runtime type -> T4 GPU), chosen
   before the first cell is run, and Python 3.12 or newer (numpy's pinned
   version asks for it).
 - CONFIG in code cell 4: the config file train.py is started with. The
-  default is configs/smoke/v2/pilot/variant/ab_a_dae.yaml, a toy run of the
-  second version: a denoising autoencoder with the ResNet-18 encoder, on 10
-  classes, for 2 epochs. It needs no earlier run.
+  default is configs/smoke/v2/pilot/variant/ab_a_dae.yaml, a toy run: a
+  denoising autoencoder with the ResNet-18 encoder, on 10 classes, for 2
+  epochs. It needs no earlier run.
 - The repository address in code cell 2.
 
 OUTPUTS
@@ -32,7 +33,7 @@ OUTPUTS
   the image caches in midterm/dataset/ (built by the first run), and whatever
   the chosen run writes. The default toy run writes one results file and its
   TensorBoard folder under midterm/smoke_outputs/. The quick check writes the
-  toy configs under midterm/configs/smoke/v2/ again, and its toy results,
+  toy configs under midterm/configs/smoke/v2/ once more, and its toy results,
   weights, logs, tables and figures under midterm/smoke_outputs/.
 - On screen: the Python version, torch's version and whether a GPU is
   available, the lines train.py prints (ending with "Results written to
@@ -55,12 +56,12 @@ After an opening text cell there are six code cells.
     listed ones.
  4. Code cell 4 sets CONFIG and runs "python train.py --config <CONFIG>".
     The first run downloads Tiny-ImageNet and builds the image cache.
- 5. Code cell 5 (optional) runs "python run_smoke.py --v2", the quick check
-    of the second version (README, section 13). Where latexmk is not
-    installed, the script prints "NOTICE: latexmk is not installed; the
-    second report was not compiled" in place of compiling the report.
+ 5. Code cell 5 (optional) runs "python run_smoke.py", the quick check
+    (README, section 5). Where latexmk is not installed, the script prints
+    "NOTICE: latexmk is not installed; the report was not compiled" in place
+    of compiling the report.
  6. Code cell 6 (optional) opens TensorBoard on tb_logs/, which holds the
-    logs committed with the repository, of both versions.
+    TensorBoard logs committed with the repository.
 
 WHY IT IS DONE THIS WAY
 - Thin: the notebook only starts commands. All logic stays in the .py files,
@@ -74,11 +75,11 @@ WHY IT IS DONE THIS WAY
 - The clone takes the latest commit only (--depth 1), which is all a run
   needs.
 - No time is given for Colab, because none was measured: the quick check's
-  41 minutes 18 seconds and its 5 to 6 GB of toy weights were measured on
+  time (about 41 minutes) and its 5 to 6 GB of toy weights were measured on
   the Apple M1 Pro.
 
 HOW TO RUN OR CALL IT
-Open the notebook in Colab (the link is in README.md, section 11), choose a
+Open the notebook in Colab (the link is in README.md, section 13), choose a
 GPU runtime, and run the cells from top to bottom. To start another run, set
 CONFIG in code cell 4 to another file under configs/ and run that cell again;
 a run that builds on an earlier one needs that one first. After a session

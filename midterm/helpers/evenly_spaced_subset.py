@@ -13,8 +13,8 @@ import torch
 # What: of count items in stored order, the positions floor(i * count / total)
 #       for i = 0 to total - 1; all positions 0 to count - 1 when count is
 #       not larger than total.
-# Why:  the re-estimation subset and the clean training subset (plan
-#       section 5.1) must be fixed, repeatable and free of labels: the
+# Why:  the re-estimation subset and the clean training subset must be
+#       fixed, repeatable and free of labels: the
 #       re-estimated statistics end up inside the autoencoders' encoder
 #       files, and pretraining may not use labels. The pools are
 #       class-balanced, so an evenly spaced sample is close to balanced

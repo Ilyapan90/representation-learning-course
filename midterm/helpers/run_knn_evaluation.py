@@ -30,11 +30,11 @@ from helpers.knn_evaluate import knn_evaluate
 #       it does the same for the test split and saves the five best classes
 #       of the headline vote for every test image as
 #       <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>_test_top5.npy.
-#       Returns the summary of plan section 5.4 (plain Python numbers).
+#       Returns the summary (plain Python numbers).
 # Why:  the k-NN evaluation of the assignment needs no training, so it runs
 #       outside the Trainer. The hold-out number is computed too, so it can be
 #       compared with the pretraining monitor. The saved predictions feed the
-#       paired bootstrap in make_tables.py.
+#       paired bootstrap in make_tables_v2.py.
 # =============================================================================
 def run_knn_evaluation(cfg, device) -> dict:
     # --- Step 1: data and encoder ---------------------------------------------
@@ -65,7 +65,8 @@ def run_knn_evaluation(cfg, device) -> dict:
     # What: the same for the test split; the headline vote's top-5 classes are
     #       saved for the bootstrap. Without the test split the test numbers
     #       are None (null in the results file).
-    # Why:  the test split is used once, for final numbers only.
+    # Why:  the test split is read only by a run whose config unlocks it
+    #       (USE_TEST_SPLIT); a hold-out run never sees it.
     test_predictions_path = None
     for vote in ("cosine", "exp"):
         summary[f"test_{vote}_top1"] = None

@@ -10,7 +10,7 @@ from torch import nn
 
 # =============================================================================
 # SECTION 2: The decoder for each encoder
-# What: for "small" and "small_bn", the first version's mirror decoder: a
+# What: for "small" and "small_bn", a mirror decoder of the small encoder: a
 #       linear layer back to 64x16x16 and two transposed convolutions
 #       (16 -> 32 -> 64 pixels). For "resnet18_a" and "resnet18_b", a light
 #       decoder that reads the 512 numbers of h: a linear layer to 256x4x4,
@@ -18,11 +18,10 @@ from torch import nn
 #       without bias, batch-norm, ReLU] with 128, 64, 32 and 32 channels
 #       (4 -> 8 -> 16 -> 32 -> 64 pixels), then a 3x3 convolution to the
 #       3 colour channels.
-# Why:  the small decoder is created with exactly the first version's layers
-#       in the first version's order, so under the same seed its random
-#       starting weights are unchanged and a first-version run trains as
-#       before. The ResNet decoder reads h itself, so the loss trains the very
-#       vector every evaluation measures (plan section 5.3); it is the decoder
+# Why:  the small decoder mirrors the small encoder: a linear layer undoes
+#       its linear layer and two transposed convolutions undo its two
+#       stride-2 convolutions. The ResNet decoder reads h itself, so the loss
+#       trains the very vector every evaluation measures; it is the decoder
 #       whose speed was measured on this Mac. The last layer has no
 #       activation, because the target is the normalised image, whose values
 #       are not limited to (0, 1).

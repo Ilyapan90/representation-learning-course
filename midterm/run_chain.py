@@ -1,27 +1,30 @@
-"""Run a fixed list of steps from one gate to the next: python run_chain.py <chain> [--set S] [--smoke]
+"""Run a fixed list of steps from one stop to the next: python run_chain.py <chain> [--set S] [--smoke]
 
 A chain is a list of steps, each a call of make_configs_v2.py, run_queue.py or
-decide_v2.py with this same Python interpreter. There are six chains (plan
-section 9.1):
+decide_v2.py with this same Python interpreter. At the end of a chain the
+decisions are read by hand before the next chain is started. There are six
+chains:
 - "pilots": the pilot configs, the four pilot folders, the batch-norm
   decision, the variant runs and the variant rule (no --set);
 - "tuning" (--set S): the final variant, the search, the learning-rate
   bracket and the one-setting alternatives of the two autoencoders, up to the
-  configs of their final runs (Gate C follows);
+  configs of their final runs;
 - "finals" (--set S): the final pretraining runs and their doubles, the
   fine-tuning cells of Tiny-ImageNet and of CIFAR-100 (with the reruns of
-  rule R3 after the doubles of each dataset, amendment 19), the linear probes,
-  the shorter-encoder evaluations, the frozen-encoder evaluations, the
-  severity pilot and the decision "standard" (Gate D follows);
+  the rule for a shorter run after the doubles of each dataset), the linear
+  probes, the shorter-encoder evaluations, the frozen-encoder evaluations,
+  the severity pilot and the decision "standard" (after it, decide_v2.py
+  freeze is called by hand);
 - "test" (--set S): the test configs and the four test folders (after the
   freeze);
-- "second_seed" (--set S): X4a, the second seed of the AE and the DAE and
-  their evaluations (after the finals chain; it feeds no decision);
-- "evidence" (--set S): the three hold-out-only evidence runs of amendment 19
-  (after the test chain; it feeds no decision).
-With V2_HALF_LENGTH_LR ["sup"] (X5a) the finals chain also runs the
-half-length rates of the scratch 100% Tiny-ImageNet cell, and with
-V2_PRETRAIN_SECOND_DOUBLE ["dae"] (amendment 18) the DAE's second doubling.
+- "second_seed" (--set S): the second seed of the AE and the DAE and their
+  evaluations (after the finals chain; it feeds no decision);
+- "evidence" (--set S): the three hold-out-only evidence runs (after the
+  test chain; it feeds no decision).
+With V2_HALF_LENGTH_LR ["sup"] (the learning-rate check at half length) the
+finals chain also runs the half-length rates of the scratch 100%
+Tiny-ImageNet cell, and with V2_PRETRAIN_SECOND_DOUBLE ["dae"] the second
+doubling of the DAE.
 It prints one line per step with the clock time, stops at the first step
 that fails, and ends with "CHAIN <name> OK".
 """
@@ -34,13 +37,15 @@ that fails, and ends with "CHAIN <name> OK".
 #       the configs are in. The chains finals, second_seed and evidence first
 #       check that V2_HALF_LENGTH_LR, V2_SECOND_SEED,
 #       V2_PRETRAIN_SECOND_DOUBLE and V2_EVIDENCE hold values whose code
-#       exists (extended_lists_message: X5a, X4a, the DAE's second doubling
-#       and the evidence runs only) and stop with exit code 1 before any
-#       step otherwise.
+#       exists (extended_lists_message: the learning-rate check at half
+#       length, the second seed, the second doubling of the DAE and the
+#       evidence runs only) and stop with exit code 1 before any step
+#       otherwise.
 # Why:  the CIFAR-100 cells run their middle steps (alternatives, half runs,
-#       augmentation choice) only in the "full" procedure (plan 5.5), and the
-#       scratch 100% Tiny-ImageNet cell its half-length rates only under X5a;
-#       the chain must ask for exactly the configs make_configs_v2.py writes.
+#       augmentation choice) only in the "full" procedure, and the scratch
+#       100% Tiny-ImageNet cell its half-length rates only with
+#       V2_HALF_LENGTH_LR ["sup"]; the chain must ask for exactly the
+#       configs make_configs_v2.py writes.
 # =============================================================================
 import argparse
 import glob
@@ -52,7 +57,7 @@ import time
 import config
 from helpers.extended_lists_message import extended_lists_message
 
-parser = argparse.ArgumentParser(description="Run a fixed list of steps from one gate to the next.")
+parser = argparse.ArgumentParser(description="Run a fixed list of steps from one stop to the next.")
 parser.add_argument("chain", choices=["pilots", "tuning", "finals", "test", "second_seed", "evidence"],
                     help="which chain to run")
 parser.add_argument("--set", dest="set_name", choices=["r18", "sm"], default=None, help="the set of a set chain")
@@ -81,21 +86,21 @@ config_root = os.path.join("configs", "smoke", "v2") if args.smoke else os.path.
 #       cell steps also --dataset D. The cell part is the same for both
 #       datasets, except that CIFAR-100 in the "reduced" procedure skips the
 #       alternatives, the half runs and the augmentation choice. With
-#       V2_HALF_LENGTH_LR ["sup"] (X5a) three steps follow decide ft_aug of
-#       tiny: make ft_half_lr, queue ft_half_lr_tiny, decide ft_half_lr.
-#       With V2_PRETRAIN_SECOND_DOUBLE listing a model (amendment 18) two
-#       steps follow queue pretrain_double: make pretrain_double2, queue
-#       pretrain_double2 (55 steps instead of 53).
-#       Amendment 19: in the cell part of each dataset, between queue
-#       ft_double_<D> and decide ft_models, two steps: make ft_short, queue
-#       ft_short_<D> (the reruns of rule R3); 59 steps with the settings of
-#       2/12.
-#       The chain second_seed (X4a) writes its configs and runs its two
-#       folders in order. The chain evidence (amendment 19) writes the
-#       configs of the evidence runs and runs their folder.
-# Why:  the steps are fixed in plan section 9.1, so the order cannot be
-#       changed by hand at run time. One list in one place is also what
-#       docs/run_chain.txt describes step by step.
+#       V2_HALF_LENGTH_LR ["sup"] three steps follow decide ft_aug of tiny:
+#       make ft_half_lr, queue ft_half_lr_tiny, decide ft_half_lr.
+#       With V2_PRETRAIN_SECOND_DOUBLE listing a model two steps follow
+#       queue pretrain_double: make pretrain_double2, queue pretrain_double2.
+#       In the cell part of each dataset, between queue ft_double_<D> and
+#       decide ft_models, two steps: make ft_short, queue ft_short_<D> (the
+#       reruns of the rule for a shorter run). With the settings of
+#       config.py the finals chain has 59 steps (57 with
+#       V2_PRETRAIN_SECOND_DOUBLE []).
+#       The chain second_seed writes its configs and runs its two folders in
+#       order. The chain evidence writes the configs of the evidence runs and
+#       runs their folder.
+# Why:  the steps are fixed here, so the order cannot be changed by hand at
+#       run time. One list in one place is also what docs/run_chain.txt
+#       describes step by step.
 # =============================================================================
 set_flag = ["--set", S] if S is not None else []
 if args.chain == "pilots":
@@ -227,9 +232,8 @@ smoke_flag = ["--smoke"] if args.smoke else []
 #       "CHAIN <name> STOPPED at step <k>: <command>" and exit code 1.
 # Why:  a later step needs the files of the earlier ones, so going on after a
 #       failure would only add confusing follow-up errors. --force is passed
-#       only to toy queues, so that a toy chain reruns its toy runs, as the
-#       first version's smoke run does; a real queue never reruns a finished
-#       run. A chain that stopped is started again with the same command:
+#       only to toy queues, so that a toy chain reruns its toy runs; a real
+#       queue never reruns a finished run. A chain that stopped is started again with the same command:
 #       config stages rewrite nothing unchanged, the queue skips finished
 #       runs, and a decision stored with the same value is accepted.
 # =============================================================================

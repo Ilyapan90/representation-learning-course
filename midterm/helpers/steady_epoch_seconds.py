@@ -14,7 +14,7 @@ import statistics
 #       learning_rate when one is given). With three or more such rows it
 #       returns the median of them without the first and the last row; with
 #       one or two the median of all; with none, None.
-# Why:  amendment 11 of the plan: the first epoch carries start-up work and
+# Why:  the first epoch carries start-up work and
 #       the last one the final evaluation, so a short timing run overstates
 #       the price of an epoch. The budget prices a pretraining epoch at the
 #       steady epochs of a long run instead.

@@ -22,9 +22,8 @@ from helpers.preprocess_images import preprocess_images
 #       "stage2_gap", "stage3_gap", "stage4_pool2" and "latent".
 # Why:  k-NN, the linear probe's scaling and cache, and the layer check all
 #       need features of thousands of images. Batches keep memory small: only
-#       one batch is ever held as floats. For "small" the layers are the first
-#       version's slices of the encoder, so its numbers are unchanged. The
-#       features are returned raw; whoever uses them normalises them.
+#       one batch is ever held as floats. The features are returned raw;
+#       whoever uses them normalises them.
 # =============================================================================
 def extract_features(encoder, images_uint8, mean, std, device, layer="latent", batch_size=1024) -> torch.Tensor:
     # --- Step 1: remember the encoder's state, then prepare it ----------------

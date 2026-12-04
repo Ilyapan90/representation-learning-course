@@ -1,8 +1,8 @@
-"""shorter_run_candidate: does rule R3 ask for a rerun of a model's half-length run."""
+"""shorter_run_candidate: does the rule for a shorter run ask for a rerun of a model's half-length run."""
 
 
 # =============================================================================
-# SECTION 1: The half-length run that rule R3 asks to be run again
+# SECTION 1: The half-length run that the rule for a shorter run asks to be run again
 # What: t3_entry is a model's stored entry of its "_t3" decision (it holds
 #       applied, half_run, half_value and full_value). Returns the name of
 #       the half-length run when that run was higher than the full run by at
@@ -10,7 +10,7 @@
 #       1e-9 of select_alternative); None when the model was doubled, when T3
 #       was not applied to it, when a value is missing, or when the
 #       half-length run is not higher by the margin.
-# Why:  rule R3 (plan 5.4, amendment 19): a model that was not doubled is
+# Why:  the rule for a shorter run: a model that was not doubled is
 #       compared with its half-length run. That run was a tuning run and kept
 #       no weights, so when it is higher it is trained once more, with its
 #       weights kept, and the rerun's own value decides. A doubled model is

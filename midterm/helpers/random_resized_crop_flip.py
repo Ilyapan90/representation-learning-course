@@ -24,14 +24,14 @@ import torch.nn.functional as F
 #       (s is +1 or -1) and one bilinear grid_sample read the box back at the
 #       input's size.
 # Why:  this is the "random resized crop and flip" of standard ImageNet
-#       training, used as the strong alternative to crop-and-flip (plan
-#       section 5.6). In grid coordinates the image spans -1 to 1, so a box
+#       training, used as the strong alternative to crop-and-flip. In grid
+#       coordinates the image spans -1 to 1, so a box
 #       of width share w has half-width w and its centre may lie anywhere in
 #       [-(1 - w), 1 - w]. A box wider than the image is clipped to it, not
 #       drawn again (simpler than torchvision's retry loop). The random
 #       numbers are drawn on the input's device, as random_crop_flip does.
 #       With scale and ratio fixed at 1 every box is the whole image, and the
-#       output is the image itself or its mirror (check V1.9).
+#       output is the image itself or its mirror.
 # =============================================================================
 def random_resized_crop_flip(x: torch.Tensor, scale_min: float, scale_max: float,
                              ratio_min: float = 0.75, ratio_max: float = 4 / 3) -> torch.Tensor:

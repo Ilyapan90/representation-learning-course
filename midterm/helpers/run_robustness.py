@@ -22,7 +22,7 @@ from model import EncoderClassifier
 # What: loads the linear-probe classifier saved at CLASSIFIER_PATH (relative
 #       to OUTPUT_ROOT); takes the test images when USE_TEST_SPLIT is true and
 #       the hold-out otherwise; measures top-1 and top-5 on the clean images
-#       and under 15 conditions (plan section 4.9):
+#       and under 15 conditions:
 #       "seen":   the final DAE's own training corruption (SEEN_CORRUPTION,
 #                 SEEN_PATCH_SIZE) at SEEN_STRENGTH times each of
 #                 SEEN_STRENGTH_FACTORS (capped at 0.95 for mask and
@@ -46,14 +46,14 @@ def run_robustness(cfg, device) -> dict:
     #       classifier of the run's ENCODER built without loading an encoder
     #       file, then its whole saved state (encoder, head, feature scaling)
     #       loaded strictly.
-    # Why:  the images are still classified in batches of BATCH_SIZE, as in
-    #       the first version: the seen corruption draws its random numbers
-    #       batch by batch, so another batch size could change the corrupted
-    #       images of a first-version run. The second version's robustness
-    #       configs set BATCH_SIZE to the set's FEATURE_BATCH_SIZE instead.
+    # Why:  the images are classified in batches of BATCH_SIZE: the seen
+    #       corruption draws its random numbers batch by batch, so the batch
+    #       size fixes which corrupted images are made. The robustness configs
+    #       set BATCH_SIZE to the set's FEATURE_BATCH_SIZE, the same for every
+    #       encoder.
     if cfg["SEEN_CORRUPTION"] is None or cfg["SEEN_STRENGTH"] is None:
-        raise ValueError("robustness needs SEEN_CORRUPTION and SEEN_STRENGTH (written by make_configs.py bonus "
-                         "or by make_configs_v2.py stages frozen, severity_pilot and test)")
+        raise ValueError("robustness needs SEEN_CORRUPTION and SEEN_STRENGTH (written by make_configs_v2.py "
+                         "stages frozen, severity_pilot and test)")
     dm = ImageDataModule(cfg, task="classify", batch_size=cfg["BATCH_SIZE"])
     dm.prepare_data()
     dm.setup("fit")

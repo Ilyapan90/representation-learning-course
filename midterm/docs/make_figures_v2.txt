@@ -1,16 +1,14 @@
 make_figures_v2.py
 
 PURPOSE
-make_figures_v2.py draws the six figures of the second report from the
+make_figures_v2.py draws the six figures of the report from the
 results files and the decision files.
     python make_figures_v2.py [--set r18] [--results results] [--out report/assets_v2]
 
 WHERE IT FITS
 It runs beside make_tables_v2.py, after the test chain of a set; its PDF files
 are read by report/part_a_report_v2.tex through \includegraphics.
-run_smoke.py --v2 runs it on the toy results in its step 7. It started as a
-copy of make_figures.py and keeps its style; the first version's figures in
-report/assets/ stay as they are.
+run_smoke.py runs it on the toy results in its step 7.
 It depends on config.py (V2_SETS, KNN_HEADLINE_WEIGHTING, BN_TARGETS),
 helpers/load_results.py, matplotlib, numpy and pandas. It defines no function.
 
@@ -21,7 +19,7 @@ INPUTS
 - --out: the folder for the PDF files (default "report/assets_v2").
 - For the retrieval grid: the dataset caches train_images.npy and
   test_images.npy named in the retrieval result's config (the query images
-  are test images, as in the first version; only when that result exists).
+  are test images; only when that result exists).
 
 OUTPUTS
 Always the same six files in --out; a panel without results says "no
@@ -47,13 +45,13 @@ On the screen: the list of files written.
 
 HOW IT WORKS, STEP BY STEP
  1. Section 1: read the arguments; load the results and the decision files;
-    set the first version's plot style and hues.
+    set the plot style and the three hues.
  2. Section 2: collect the final-epoch pairs of the search trials (from the
     decision key "search" and their results), of each bracket rate
     (per_learning_rate of S_bracket_<model>) and of the alternatives
     (S_alt_<model>_<aug|batch>); draw them; compute the two Spearman values.
  3. Sections 3 to 5: the label-efficiency plot, the retrieval grid and the
-    robustness panels, as in the first version, on the set's test runs.
+    robustness panels, on the set's test runs.
  4. Section 6: the batch-norm curves from the v2_pilot_bn histories, the
     rows of the rate pilots.json names as selected.
  5. Section 7: the T3 pairs from pretrain_models and ft_models_tiny; a run
@@ -61,13 +59,13 @@ HOW IT WORKS, STEP BY STEP
  6. Section 8: print the files written.
 
 WHY IT IS DONE THIS WAY
-- No new hue: the first version's three hues were checked with the dataviz
-  palette validator; further series (the two untrained lines, the four
+- Three hues only, checked with a palette validator; further
+  series (the two untrained lines, the four
   batch-norm arms, the four curves of a T3 pair) are told apart by marker and
   line style, so the figures also read in grey print.
 - One y-axis per panel; accuracy and k-NN share the percent scale.
 - Every figure is written in every run, so the report compiles at every
-  stage and the asset check of run_smoke.py --v2 always finds all six.
+  stage and the asset check of run_smoke.py always finds all six.
 - Saving with CreationDate=None makes a regenerated file identical.
 
 HOW TO RUN OR CALL IT

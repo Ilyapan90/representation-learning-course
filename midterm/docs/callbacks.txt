@@ -4,8 +4,8 @@ PURPOSE
 callbacks.py holds the Lightning callbacks the runs use: MyPrintingCallback
 (the course's, unchanged), EpochMetricsCallback (one point per epoch, a
 history and a progress line), KNNValidationCallback (validation k-NN, the
-selection metric of the search; in the second version optionally on a copy
-with re-estimated batch-norm statistics), InterruptCallback (testing only:
+selection metric of the search, optionally measured on a copy with
+re-estimated batch-norm statistics), InterruptCallback (testing only:
 ends a toy run once to test resuming), and EarlyStopping (re-exported from
 Lightning, as in the course). EpochMetricsCallback and KNNValidationCallback
 keep their state in a resume checkpoint, so an interrupted run continues
@@ -42,7 +42,8 @@ OUTPUTS
   on the x-axis; self.history, one row per validated epoch (epoch, the
   metrics the run logged, lr, epoch_seconds, elapsed_seconds); the flag
   self.diverged; one printed line per epoch, e.g.
-  [dev_pretrain] epoch 1/2 | train_loss 0.7569 | val_loss 0.6988 | val_clean_mse 0.7918 | val_knn_top1 19.80 | 00:00:02
+  [r18_search_r0_gaussian] epoch 1/5 | train_loss 0.3903 | val_loss 0.3454 | val_clean_mse 0.3361 | val_knn_top1 7.57 | 00:02:32
+  (the first line of logs/r18_search_r0_gaussian.log that the callback wrote)
 - KNNValidationCallback: logged val_knn_top1 and val_knn_top5 (headline vote)
   and val_knn_top1_cosine, _exp, val_knn_top5_cosine, _exp; the attributes
   best_value and best_epoch; the encoder file at encoder_path, rewritten each
@@ -60,10 +61,11 @@ OUTPUTS
 
 HOW IT WORKS, STEP BY STEP
  1. Imports, and the lists of metric names that are copied per epoch and
-    printed. The second version adds train_eval_top1, train_eval_loss,
-    train_eval_clean_mse (the clean training pass), val_knn_top1_rawbn and
-    lr. A row holds only the metrics the run logged, so a first-version run
-    gets no new metric column (only lr, which every run now records).
+    printed. Among them are train_eval_top1, train_eval_loss and
+    train_eval_clean_mse (the clean training pass), val_knn_top1_rawbn (the
+    encoder as trained) and lr. A row holds only the metrics the run logged,
+    so a run without the clean training pass has no column for its numbers;
+    lr is in every row.
  2. MyPrintingCallback prints when training starts and ends.
  3. EpochMetricsCallback notes the time at the start of training and of each
     epoch, and which epoch was validated. At the end of every epoch it stops
@@ -100,14 +102,14 @@ WHY IT IS DONE THIS WAY
 - The assignment selects hyperparameters by validation k-NN accuracy. The
   labels are read only here, never by the autoencoder's training step.
 - Saving at the best epoch keeps the encoder the final runs' selection rule
-  points to (plan section 4.5).
-- Second version: every frozen encoder is evaluated with statistics of clean
-  images (v2 plan section 5.7); measuring a copy leaves the model being
-  trained untouched, and the as-trained number shows what the re-estimation
-  changes. A diverged run is stopped because training on would only waste
-  time; the classifier modes then mark that learning rate as diverged.
-- Resume (v2 plan section 9.3): Lightning saves and restores the state of
-  every callback with the resume checkpoint. Lightning runs the callbacks
+  points to.
+- Every frozen encoder is evaluated with statistics of clean images;
+  measuring a copy leaves the model being trained untouched, and the
+  as-trained number shows what the re-estimation changes. A diverged run is
+  stopped because training on would only waste time; the classifier modes
+  then mark that learning rate as diverged.
+- Resume: Lightning saves and restores the state of every callback with the
+  resume checkpoint. Lightning runs the callbacks
   without a monitor before its checkpoint callbacks at the end of an epoch,
   so the history row of an epoch is inside the checkpoint of that epoch.
   Carrying the best k-NN value means a resumed run does not overwrite the
@@ -118,6 +120,7 @@ WHY IT IS DONE THIS WAY
 
 HOW TO RUN OR CALL IT
 The callbacks are used by train.py, for example:
-    knn = KNNValidationCallback(1, 20, 0.07, "cosine", 1000, "smoke_outputs/encoders/dev_pretrain.pt")
-    epochs = EpochMetricsCallback("dev_pretrain", 2)
+    knn = KNNValidationCallback(1, 20, 0.07, "cosine", 1000, "smoke_outputs/encoders/r18_ae_full.pt",
+                                recalibrate=True, feature_batch_size=512)
+    epochs = EpochMetricsCallback("r18_ae_full", 4)
     trainer = pl.Trainer(callbacks=[MyPrintingCallback(), knn, epochs], ...)

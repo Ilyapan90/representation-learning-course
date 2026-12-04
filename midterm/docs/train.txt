@@ -2,14 +2,16 @@ train.py
 
 PURPOSE
 train.py is the only launcher of Part A. One call runs one config file:
-    python train.py --config configs/<group>/<run>.yaml
+    python train.py --config configs/v2/<folders>/<run>.yaml
+(for example configs/v2/r18/pretrain/r18_dae_full.yaml; the toy configs
+are under configs/smoke/v2/)
 and writes one results file, <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>.json.
-The last line it prints is "Results written to <path>". The second version's
-settings (ENCODER, the optimiser and schedule, BN_RECALIBRATE, the clean
+The last line it prints is "Results written to <path>". The config also
+chooses ENCODER, the optimiser and schedule, BN_RECALIBRATE, the clean
 training pass TRAIN_EVAL_IMAGES, KEEP_WEIGHTS, LR_AUTO_EXTEND,
 EARLY_STOPPING_PATIENCE None, several learning rates in pretraining,
 CACHE_FEATURES, RESUME, INTERRUPT_AFTER_EPOCH, REQUIRE_FREEZE_FILE and the
-mode test_classifier) all default to the first version's behaviour.
+mode test_classifier; config.py holds the default of each.
 
 WHERE IT FITS
 Every experiment starts here, by hand or through run_queue.py, which starts
@@ -37,7 +39,7 @@ when they exist.
 OUTPUTS
 Always: the results file. By mode:
 - pretrain: TensorBoard logs in <OUTPUT_ROOT>/tb_logs/<GROUP>/<RUN_NAME>/
-  (with several learning rates one version per rate, <RUN_NAME>/lr_<value>),
+  (with several learning rates one sub-folder per rate, <RUN_NAME>/lr_<value>),
   and with SAVE_ENCODER the best-validation-k-NN encoder as
   <OUTPUT_ROOT>/encoders/<RUN_NAME>.pt (with BN_RECALIBRATE: re-estimated
   statistics, and the statistics as trained in <RUN_NAME>_rawbn.pt);
@@ -67,7 +69,7 @@ Every path stored in the results file is relative to midterm/ and includes
 the output root, so it can be opened as written.
 Every summary also holds mps_driver_memory_mib: the memory Apple's GPU driver
 holds at the end of the run, in MiB (None off that GPU).
-Further summary fields of the second version:
+Further summary fields, where they apply:
 - pretrain with several rates: per_learning_rate (per rate: learning_rate;
   val_knn_top1 (None if the rate diverged), val_loss, val_clean_mse,
   val_knn_top1_rawbn and train_eval_clean_mse of the final epoch;
@@ -101,9 +103,9 @@ HOW IT WORKS, STEP BY STEP
     files, nothing changed. Without resume.ckpt, settings.json is written
     (under a temporary name, then renamed). A second ModelCheckpoint
     (monitor None, every epoch, at the end of the training epoch, full state,
-    filename "resume", no version counter) rewrites resume.ckpt. Lightning
-    puts checkpoint callbacks last, so the epoch's history row is inside the
-    checkpoint of that epoch. INTERRUPT_AFTER_EPOCH adds InterruptCallback.
+    filename "resume", enable_version_counter=False) rewrites resume.ckpt.
+    Lightning puts checkpoint callbacks last, so the epoch's history row is
+    inside the checkpoint of that epoch. INTERRUPT_AFTER_EPOCH adds InterruptCallback.
     Checkpointing is on for classifiers, and for pretraining only with
     RESUME.
  3. Read --config with load_config. If REQUIRE_FREEZE_FILE is set and the
@@ -115,8 +117,7 @@ HOW IT WORKS, STEP BY STEP
     rate, LR_AUTO_EXTEND off and, for a classifier, KEEP_WEIGHTS on;
     otherwise ValueError.
  4. pretrain:
-    a. With one rate and no LR_AUTO_EXTEND: one run, exactly as in the first
-       version.
+    a. With one rate and no LR_AUTO_EXTEND: one run.
     b. With several rates or LR_AUTO_EXTEND: SAVE_ENCODER and RESUME must be
        off and KNN_EVERY_N_EPOCHS must divide NUM_EPOCHS. Every rate is run
        from the same seed; with LR_AUTO_EXTEND, next_learning_rate adds rates
@@ -129,7 +130,7 @@ HOW IT WORKS, STEP BY STEP
        seconds per epoch (for a resumed run: seconds divided by the epochs
        trained in this process, epochs_run - resumed_from_epoch), the clean
        pass numbers, with BN_RECALIBRATE val_knn_top1_rawbn and
-       encoder_rawbn_path, and the new fields listed under OUTPUTS.
+       encoder_rawbn_path, and the further fields listed under OUTPUTS.
  5. linear_probe, finetune:
     a. CACHE_FEATURES (linear probe only, ValueError otherwise): a datamodule
        is set up once, cache_probe_features computes h of the training and
@@ -153,7 +154,10 @@ HOW IT WORKS, STEP BY STEP
        KEEP_WEIGHTS remove the temporary checkpoints. Save the top-5 test
        predictions.
     e. The history holds the rows of every learning rate, each with a
-       learning_rate column; the summary has the first version's fields plus
+       learning_rate column; the summary holds per_learning_rate,
+       selected_learning_rate, the hold-out and test top-1 and top-5,
+       num_train_images, the paths of the saved files, tried_learning_rates,
+       lr_interior and the clean training pass's numbers, plus
        encoder_rawbn_path and resumed_from_epoch when they apply.
  6. random_init: seed, build_encoder(LATENT_DIM, ENCODER), save it
     untrained; with BN_RECALIBRATE load the dataset, keep the untrained
@@ -184,33 +188,34 @@ WHY IT IS DONE THIS WAY
 - No progress bar (logs are read with tail; the callbacks print one line per
   epoch) and no sanity validation (it would add a k-NN pass that counts for
   nothing).
-- The helpers of later modes are imported inside their branch, so a
-  missing or unfinished later file cannot break pretraining.
-- Second version: tuning runs keep no weights (KEEP_WEIGHTS false), which
-  saves disk space; a grid that extends itself at an edge makes the chosen
-  learning rate interior when possible (check T1 of the training standard);
-  under a cosine schedule a run cut short never reaches its low learning
-  rates, so the second version keeps the best epoch of a complete schedule
+- The helpers of the evaluation-only modes are imported inside their
+  branch, so pretraining does not depend on them.
+- Tuning runs keep no weights (KEEP_WEIGHTS false), which saves disk space;
+  a grid that extends itself at an edge makes the chosen learning rate
+  interior when possible (check T1 of the training standard); under a
+  cosine schedule a run cut short never reaches its low learning rates, so
+  such a run keeps the best epoch of a complete schedule
   (EARLY_STOPPING_PATIENCE None) instead of stopping early.
 - The pretraining bracket (check T1) needs a learning-rate grid in
   pretraining. Those runs keep no encoder, so no choice between saved files
   is needed. Tuning runs measure k-NN every epoch and compare rates at
-  their best epoch, the same way final runs keep their best epoch
-  (amendment 12); the final epoch's values stay in per_learning_rate.
+  their best epoch, the same way final runs keep their best epoch; the
+  final epoch's values stay in per_learning_rate.
 - The freeze lock is checked before anything else, so a test config can
-  never read the test split before every choice is frozen (plan 5.10).
-- Resume (plan 9.3): a long run loses at most one epoch when it is
+  never read the test split before every choice is frozen.
+- Resume: a long run loses at most one epoch when it is
   interrupted. The settings check makes sure a resume file is never
   continued under other settings. The rename after the results file means a
   finished run is never taken for an interrupted one; a crash between the
   two steps still leaves a results file, so the queue skips the run.
 - A probe's frozen encoder gives the same h in every epoch, so the cached
   features change nothing but the time.
-- Every saved frozen encoder holds statistics of clean images (plan 5.7);
-  the classifier file keeps the statistics as trained.
+- Every saved frozen encoder holds statistics of clean images; the
+  classifier file keeps the statistics as trained.
 
 HOW TO RUN OR CALL IT
 From inside midterm/:
-    python train.py --config configs/dev/dev_pretrain.yaml
-ends with
-    Results written to smoke_outputs/results/dev/dev_pretrain.json
+    python train.py --config configs/smoke/v2/pilot/variant/ab_a_dae.yaml
+(a toy run: a denoising autoencoder with the ResNet-18 encoder, on 10
+classes, for 2 epochs; it needs no earlier run) ends with
+    Results written to smoke_outputs/results/v2_pilot_variant/ab_a_dae.json

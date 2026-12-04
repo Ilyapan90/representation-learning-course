@@ -12,7 +12,7 @@
 #       rates below the grid have been tried, it is that rate divided by the
 #       ratio. Otherwise, and for a grid of one rate, the answer is None.
 #       Rates are rounded to 6 significant digits.
-# Why:  check T1 of the training standard (plan section 5.4) asks that the
+# Why:  check T1 of the training standard asks that the
 #       chosen learning rate lie strictly inside the rates tried. When the
 #       best is at an edge, a better rate may lie beyond it, so the run adds
 #       the next rate in the grid's own ratio, at most max_extensions times per

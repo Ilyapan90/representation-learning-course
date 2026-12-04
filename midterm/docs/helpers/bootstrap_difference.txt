@@ -7,10 +7,9 @@ images could change if a different set of test images had been drawn: a
 paired bootstrap with a 95% interval.
 
 WHERE IT FITS
-make_tables.py calls it for tab_bootstrap.tex and its macros: DAE against
-plain AE, random init and supervised (k-NN and linear probe, both datasets),
-and fine-tuned DAE and plain AE against from scratch at each label fraction.
-The per-image correctness comes from the *_test_top5.npy prediction files.
+make_tables_v2.py calls it for tab_bootstrap.tex and its macros. The
+per-image correctness comes from the *_test_top5.npy prediction files of the
+test runs (results/v2_test_knn/ and results/v2_test_classifier/).
 It depends only on numpy.
 
 INPUTS
@@ -41,7 +40,7 @@ WHY IT IS DONE THIS WAY
 - One resample at a time keeps memory small (10,000 indices at once).
 
 HOW TO RUN OR CALL IT
-From inside midterm/ (check WP8.1):
+From inside midterm/:
     import numpy as np
     from helpers.bootstrap_difference import bootstrap_difference
     rng = np.random.default_rng(0); a = rng.random(10000) < 0.30; b = rng.random(10000) < 0.25

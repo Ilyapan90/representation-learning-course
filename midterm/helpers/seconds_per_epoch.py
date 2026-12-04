@@ -12,7 +12,7 @@
 #       with their validation, the clean training pass and the k-NN monitor
 #       included, but without the start-up of the first epoch (data on the
 #       device, first compilation of the kernels). This is the epoch time
-#       that the variant pilot and the budget use (plan sections 5.2 and 3.6).
+#       that the variant pilot and the budget use.
 # =============================================================================
 def seconds_per_epoch(history: list, learning_rate: float = None) -> float:
     rows = [row for row in history if learning_rate is None or row.get("learning_rate") == learning_rate]

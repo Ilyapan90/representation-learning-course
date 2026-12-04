@@ -7,16 +7,12 @@ each of several encoders, for the retrieval grid of the report.
 
 WHERE IT FITS
 train.py calls it for every config with MODE: retrieval and saves the
-summary in results/<GROUP>/<RUN_NAME>.json.
-- First version: configs/retrieval/retrieval_tiny.yaml (one run, three
-  encoders: DAE, plain AE, supervised), saved in
-  results/retrieval/retrieval_tiny.json; make_figures.py draws
-  fig_retrieval.pdf from it.
-- Second version: configs/v2/r18/test_retrieval/r18_test_retrieval.yaml (one
-  run, the same three encoders as ResNet-18s), written by make_configs_v2.py
-  in its test stage, saved in results/v2_test_retrieval/r18_test_retrieval.json;
-  make_figures_v2.py draws its fig_retrieval.pdf from it.
-Both figure scripts read the images straight from the caches.
+summary in results/<GROUP>/<RUN_NAME>.json. Its config is
+configs/v2/r18/test_retrieval/r18_test_retrieval.yaml (one run, three
+ResNet-18 encoders: DAE, plain AE, supervised), written by make_configs_v2.py
+in its test stage, saved in results/v2_test_retrieval/r18_test_retrieval.json;
+make_figures_v2.py draws fig_retrieval.pdf from it and reads the images
+straight from the caches.
 It depends on datamodule.py, helpers/build_encoder.py,
 helpers/extract_features.py, helpers/knn_evaluate.py, torch and numpy.
 
@@ -24,8 +20,8 @@ INPUTS
 - cfg: the run's settings. Read: DATASET, DATA_DIR, SPLITS_DIR, CLASS_LIMIT
   (and the other data settings the datamodule reads), OUTPUT_ROOT,
   ENCODER_PATHS (display name -> encoder file, relative to OUTPUT_ROOT),
-  ENCODER (the encoder every file of ENCODER_PATHS is loaded into: "small"
-  in the first version, "resnet18_a" in the second), LATENT_DIM, BATCH_SIZE,
+  ENCODER (the encoder every file of ENCODER_PATHS is loaded into:
+  "resnet18_a" in the retrieval config), LATENT_DIM, BATCH_SIZE,
   FEATURE_BATCH_SIZE (images per batch of the feature extraction),
   RETRIEVAL_NUM_QUERIES, RETRIEVAL_NUM_NEIGHBORS, RETRIEVAL_SEED,
   KNN_TEMPERATURE, KNN_CHUNK_SIZE. USE_TEST_SPLIT must be true (the queries
@@ -65,11 +61,9 @@ WHY IT IS DONE THIS WAY
   caches, with or without CLASS_LIMIT.
 
 HOW TO RUN OR CALL IT
-Through train.py, from inside midterm/:
-    python train.py --config configs/smoke/retrieval/retrieval_tiny.yaml
+Through train.py, from inside midterm/, with the toy config of the quick
+check:
+    python train.py --config configs/smoke/v2/r18/test_retrieval/r18_test_retrieval.yaml
 (needs the toy DAE, plain-AE and supervised encoders in smoke_outputs/encoders/).
 The last line printed is
-"Results written to smoke_outputs/results/retrieval/retrieval_tiny.json".
-The second version's toy config is
-configs/smoke/v2/r18/test_retrieval/r18_test_retrieval.yaml; it writes
-smoke_outputs/results/v2_test_retrieval/r18_test_retrieval.json.
+"Results written to smoke_outputs/results/v2_test_retrieval/r18_test_retrieval.json".

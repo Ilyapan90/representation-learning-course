@@ -20,8 +20,8 @@ from helpers.knn_evaluate import knn_evaluate
 # SECTION 2: k-NN on every layer in LAYER_CANDIDATES
 # What: loads the dataset, builds the encoder of ENCODER and loads the file
 #       named by ENCODER_PATH (relative to OUTPUT_ROOT); for each candidate
-#       layer of LAYER_CANDIDATES (the first version's names for the small
-#       encoders, the ResNet-18 names of plan section 5.2 otherwise) extracts
+#       layer of LAYER_CANDIDATES (the names of helpers/encoder_layer_output.py
+#       for the small encoders or for ResNet-18) extracts
 #       the features of the pool and the hold-out, in batches of
 #       FEATURE_BATCH_SIZE, and runs k-NN with both votes.
 #       Returns {"layers": {name: {"dimension", "val_cosine_top1",

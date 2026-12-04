@@ -3,11 +3,11 @@
 It builds the image caches, the split files and the channel statistics when
 they are missing, holds the images in memory as uint8 tensors, serves them in
 batches, and converts each batch to normalised floats on the device. The test
-split stays locked unless the run's config sets USE_TEST_SPLIT. The second
-version adds the validation batch size EVAL_BATCH_SIZE, the strong
-augmentation (AUGMENT_KIND), the re-estimation subset of the pool
-(recal_images), the clean training pass (a second validation loader) and
-the feature cache of a linear probe (use_feature_cache).
+split stays locked unless the run's config sets USE_TEST_SPLIT. It also
+holds the validation batch size EVAL_BATCH_SIZE, the choice of augmentation
+(AUGMENT_KIND), the re-estimation subset of the pool (recal_images), the
+clean training pass (a second validation loader) and the feature cache of a
+linear probe (use_feature_cache).
 """
 
 # =============================================================================
@@ -198,7 +198,7 @@ class ImageDataModule(pl.LightningDataModule):
         self.num_classes = cfg["CLASS_LIMIT"] if cfg["CLASS_LIMIT"] is not None else len(all_names)
         self.class_names = all_names[: self.num_classes]
 
-        # --- Step 5: the two fixed subsets of the second version ---------------------
+        # --- Step 5: the two fixed subsets ----------------------------------------
         # What: recal_images, every (pool / BN_RECAL_IMAGES)-th image of the
         #       pool, when BN_RECALIBRATE is on (otherwise None); and, when
         #       TRAIN_EVAL_IMAGES is above 0, the clean training subset: the
@@ -206,9 +206,9 @@ class ImageDataModule(pl.LightningDataModule):
         #       evenly_spaced_subset(len(train_images), TRAIN_EVAL_IMAGES), all
         #       of them when there are fewer.
         # Why:  both are chosen by position alone, with no label read and no
-        #       random number drawn (plan section 5.1), so a run seeded before
-        #       setup still builds exactly the same encoder. They are made only
-        #       when used, so a first-version run holds nothing extra in memory.
+        #       random number drawn, so a run seeded before setup still builds
+        #       exactly the same encoder. They are made only when used, so a
+        #       run that uses neither holds nothing extra in memory.
         self.recal_images = None
         if cfg["BN_RECALIBRATE"]:
             self.recal_images = self.bank_images[evenly_spaced_subset(len(self.bank_images), cfg["BN_RECAL_IMAGES"])]
@@ -252,8 +252,7 @@ class ImageDataModule(pl.LightningDataModule):
     #       clean training pass on, val_dataloader returns a list: the
     #       hold-out loader, then a loader over the clean training subset,
     #       created with a random generator of its own seeded with SEED.
-    #       Without it, it returns the hold-out loader alone, as in the first
-    #       version.
+    #       Without it, it returns the hold-out loader alone.
     # Why:  a bare image tensor means no label can reach an autoencoder's
     #       training step. The test loader refuses to run while the test split
     #       is locked, so no run can read test data by mistake. Each time a
@@ -261,7 +260,7 @@ class ImageDataModule(pl.LightningDataModule):
     #       when it has one and otherwise from the global stream that also
     #       sets the order of the training batches; the extra loader's own
     #       generator keeps that stream, and so the training, exactly as it is
-    #       without the pass (plan section 7.3).
+    #       without the pass.
     # =========================================================================
     def _dataset(self, images, labels):
         return images if self.task == "pretrain" else TensorDataset(images, labels)
@@ -296,9 +295,9 @@ class ImageDataModule(pl.LightningDataModule):
     # SECTION 7: Preprocess each batch on the device
     # What: after Lightning has moved a batch to the device, converts the
     #       uint8 images to normalised floats and, when augmenting during
-    #       training, applies the augmentation of AUGMENT_KIND: the random crop
-    #       and flip ("crop_flip", the first version's) or the random resized
-    #       crop and flip ("rrc_flip"). A 2-D batch holds cached features
+    #       training, applies the augmentation of AUGMENT_KIND: the padded
+    #       random crop and flip ("crop_flip") or the random resized crop and
+    #       flip ("rrc_flip"). A 2-D batch holds cached features
     #       (use_feature_cache) and is passed through untouched.
     # Why:  the conversion is cheap on the GPU and keeps the data in memory as
     #       bytes. Augmentation is applied only while the trainer is training,

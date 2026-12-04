@@ -1,12 +1,12 @@
 helpers/build_encoder.py
 
 PURPOSE
-build_encoder(latent_dim, name="small") returns the encoder of a run. "small"
-is the backbone of the first version: the course's small convolutional
-encoder, adapted to 3-channel 64x64 images. The second version adds
-"small_bn" (the same with batch-norm), and two ResNet-18 variants,
-"resnet18_a" and "resnet18_b". The output is h, the representation every
-evaluation measures.
+build_encoder(latent_dim, name="small") returns the encoder of a run: the
+course's small convolutional encoder ("small"), adapted to 3-channel 64x64
+images; the same with batch-norm ("small_bn"); or one of two ResNet-18
+variants, "resnet18_a" and "resnet18_b". The reported results use ResNet-18;
+the batch-norm study uses the two small encoders. The output is h, the
+representation every evaluation measures.
 
 WHERE IT FITS
 DenoisingAutoEncoder and EncoderClassifier (model.py) build their encoder
@@ -50,16 +50,14 @@ The weights are drawn from torch's random generator when the layers are made,
 so the same seed just before the call gives the same starting encoder.
 
 WHY IT IS DONE THIS WAY
-- The assignment fixes the first version's backbone as the small encoder of
-  the course's SimCLR class (lec4/model.py, lines 394 to 401). Only the
-  input is adapted: 3 colour channels instead of 1, and 64x64 pixels, so the
-  two stride-2 convolutions end at 16x16 and the linear layer reads 64*16*16
-  numbers. "small" is unchanged layer for layer, so every first-version
-  weight file still loads (check V1.3).
+- The assignment names the small encoder of the course's SimCLR class
+  (lec4/model.py, lines 394 to 401) as the backbone and allows other
+  architectures. In "small" only the input is adapted: 3 colour channels
+  instead of 1, and 64x64 pixels, so the two stride-2 convolutions end at
+  16x16 and the linear layer reads 64*16*16 numbers.
 - h is the output of the last layer, as in the course, where the probe head
   and the SimCLR projector both read it; Part B compares on the same vector.
-  For ResNet-18 h is the 512 numbers after global average pooling (v2 plan
-  section 5.2).
+  For ResNet-18 h is the 512 numbers after global average pooling.
 - Batch-norm layers draw no random numbers, so under one seed "small" and
   "small_bn" start from identical convolution and linear weights, and the
   batch-norm experiment compares the same network with and without it.

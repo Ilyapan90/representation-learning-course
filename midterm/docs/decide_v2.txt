@@ -1,16 +1,17 @@
 decide_v2.py
 
 PURPOSE
-Applies one decision rule of the second version to results files, prints a
+Applies one decision rule to results files, prints a
 table a person can read, and stores the outcome under its keys in a decision
 file in <OUTPUT_ROOT>/v2_decisions/. It never starts a run and never reads a
 test result ("freeze" only checks that none exists yet).
 
 WHERE IT FITS
 Every "decide" step of run_chain.py (chains pilots, tuning and finals) calls
-it; "freeze" and "budget" are called by hand at the gates. Its stored keys are
-what the user gates read and what make_configs_v2.py builds the next stage's
-configs from. It reads config.py, every results group except the test groups
+it; "freeze" and "budget" are called by hand at the stops between the chains
+(docs/run_chain.txt). Its stored keys are what is read at the stops and what
+make_configs_v2.py builds the next stage's configs from. It reads config.py,
+every results group except the test groups
 (v2_test_*), and the two decision files; it uses helpers/load_results.py,
 best_history_row.py, seconds_per_epoch.py, select_alternative.py,
 update_decisions.py, late_rise.py, scale_epochs.py,
@@ -62,7 +63,7 @@ untrained encoder with its stored batch-norm statistics). Values are best
 hold-out top-1 at the selected learning rate for classifiers and best
 hold-out k-NN top-1 for the autoencoders unless said otherwise: the
 pretraining tuning runs (search, bracket, alternatives) measure k-NN after
-every epoch and are compared at their best epoch (amendment 12), with the
+every epoch and are compared at their best epoch, with the
 clean-input errors of that epoch.
 
 bn (pilot groups v2_pilot_bn and v2_pilot_untrained)
@@ -130,7 +131,7 @@ pretrain_recipe, ft_recipe, probe_recipe, ft_aug - one setting each
     clean-input error), candidate}), learning_rate, weight_decay,
     batch_size, augment, corruption, strength, patch_size, t4_done (the
     batch alternative's result is among the settings; make_configs_v2.py
-    always writes it now). Every value is the best k-NN over the epochs and
+    always writes it). Every value is the best k-NN over the epochs and
     every gap is taken at that best epoch (for the base from its
     per_learning_rate entry, for an alternative from its history).
     Each setting also carries "diverged". An incomplete alternative has its
@@ -150,7 +151,7 @@ pretrain_recipe, ft_recipe, probe_recipe, ft_aug - one setting each
     not_run (the half runs the list leaves out; with ["light"] the choice is
     light and not_run is ["strong"]). No t4_done. A list other than
     ["light", "strong"] or ["light"] stops the decision (exit code 1).
-ft_half_lr (X5a; --dataset tiny only)
+ft_half_lr (the learning-rate check at half length; --dataset tiny only)
   - With V2_HALF_LENGTH_LR [] it prints "... does not list 'sup'; nothing to
     decide" and stores nothing (exit code 0).
   - Otherwise, for the scratch 100% Tiny-ImageNet cell: three half-length
@@ -179,40 +180,41 @@ pretrain_t3, ft_t3, probe_t3 - T3 and the doubles
     value); met = g < threshold.
   - Half runs: <S>_<M>_half; a 1%/10% cell's or a probe's recipe half_run;
     a 100% cell's ft_aug half_run (the ft_half_lr_tiny half_run for the
-    scratch 100% Tiny-ImageNet cell under X5a). Reduced CIFAR-100: a few-label cell's
-    half run is its tuning run, and the 100% cells are "not applied".
+    scratch 100% Tiny-ImageNet cell when ft_half_lr ran). Reduced CIFAR-100: a
+    few-label cell's half run is its tuning run, and the 100% cells are "not
+    applied".
   - Stored per key: models ({applied, half_run, full_run, half_value,
     full_value, g, threshold, met, double_hours} or {applied false,
     reason}), to_double, left_out, x1_hours, spent_before.
   - to_double: only when the matching V2_*_EXTRA_DOUBLINGS is at least 1.
-    In reduced CIFAR-100 the setting is V2_FT_TRANSFER_EXTRA_DOUBLINGS
-    (amendment 19, approved by the user on 2/12): a failing few-label cell
-    is doubled once, under the same ceiling; the 100% cells there stay "not
-    applied". Probes: every failing probe. Pretraining
-    and cells: failing models in the order DAE, AE; cells 100, 10, 1, within
-    a fraction scratch, dae, ae; while they fit under V2_X1_CEILING_HOURS
-    (doubles_within_ceiling), with the hours already spent by the _t3 keys
-    stored before (pretrain_t3, ft_t3_tiny). A double is priced at twice
-    the full run's elapsed seconds.
+    In reduced CIFAR-100 the setting is V2_FT_TRANSFER_EXTRA_DOUBLINGS (the
+    CIFAR-100 doubles, added by the author on 2 December): a failing few-label
+    cell is doubled once, under the same ceiling; the 100% cells there stay
+    "not applied". Probes: every failing probe. Pretraining and cells: failing
+    models in the order DAE, AE; cells 100, 10, 1, within a fraction scratch,
+    dae, ae; while they fit under V2_X1_CEILING_HOURS (doubles_within_ceiling),
+    with the hours already spent by the _t3 keys stored before (pretrain_t3,
+    ft_t3_tiny). A double is priced at twice the full run's elapsed seconds.
   - pretrain_t3 stops (exit code 1, nothing stored) when a half or full run
     is incomplete, naming the run, its last epoch and its NUM_EPOCHS, and
     adding "; the loss of the last epoch was not finite" when that is why.
 pretrain_models, ft_models, probe_models - the reported models
   - The reported run is the double when to_double lists the model, else the
-    full run; for ft_models and probe_models rule R3 (below, amendment 19)
-    can report a shorter run instead.
+    full run; for ft_models and probe_models the rule for a shorter run
+    (below) can report a shorter run instead.
   - Stored: run, doubled, config_file, weight_files, learning_rate,
     best_epoch, value; T1 {interior, length: "proxy" for the autoencoders and
-    100% cells, "half" otherwise; under X5a the scratch 100% Tiny-ImageNet
-    cell takes ft_half_lr_tiny's interior, length "half"}; T2 {rise (late_rise over the last
-    STANDARD_FLAT_WINDOW), met: rise < STANDARD_FLAT_MAX_RISE}; T3 (the last
-    pair: full and double, or the _t3 entry, with left_out; or not applied);
-    T4 {applied, done} (not applied for the reduced CIFAR-100 cells).
+    100% cells, "half" otherwise; with ft_half_lr the scratch 100%
+    Tiny-ImageNet cell takes ft_half_lr_tiny's interior, length "half"}; T2
+    {rise (late_rise over the last STANDARD_FLAT_WINDOW), met: rise <
+    STANDARD_FLAT_MAX_RISE}; T3 (the last pair: full and double, or the _t3
+    entry, with left_out; or not applied); T4 {applied, done} (not applied for
+    the reduced CIFAR-100 cells).
   - pretrain_models also: encoder_file, val_clean_mse, train_clean_mse,
     recon_gap, shorter_run, shorter_encoder_path, shorter_value,
     shorter_weight_files. It stops like pretrain_t3 when a half, full or
     double run it reads is incomplete.
-  - Doubled twice (amendment 18): an autoencoder that
+  - Doubled twice (the second doubling of the DAE): an autoencoder that
     V2_PRETRAIN_SECOND_DOUBLE lists and pretrain_t3 doubled. Its reported
     run is <S>_<M>_double2 whatever its value; T3 is read on the pair
     [<S>_<M>_double, <S>_<M>_double2] (T3's formula: g = longer best minus
@@ -226,13 +228,13 @@ pretrain_models, ft_models, probe_models - the reported models
     run's name and nothing is stored: it never falls back to the double.
     It prints one line per length and, when the last pair fails,
     "pretrain_models dae: T3 not met: lower bound (doubled twice; nothing
-    is doubled again without the user's word)". Every other entry is the
-    same as without the amendment.
+    is doubled again without the user's word)". Every other entry is built
+    in the usual way.
   - ft_models_<D> and probe_models also: classifier_file
     (classifiers/<run>.pt), train_eval_top1, gap; ft_models label_fraction,
     and encoder_file for scratch_100.
-  - Rule R3 (amendment 19), ft_models and probe_models only; pretrain_models
-    is not touched. "A higher than B by the margin" is always
+  - The rule for a shorter run, ft_models and probe_models only;
+    pretrain_models is not touched. "A higher than B by the margin" is always
     A >= B + SHORTER_RUN_MARGIN - 1e-9.
     * A doubled model is reported at its full run when the full run is
       higher than the double by the margin, else at the double. T3 is
@@ -245,10 +247,10 @@ pretrain_models, ft_models, probe_models - the reported models
       decision. The rerun is reported when it is itself higher than the
       full run by the margin; T3 is then read on [rerun, full run], with the
       threshold max(ABS, REL x full value). Otherwise the full run stays.
-    * A probe that asks for a rerun stops the decision ("Stopped: rule R3
-      asks for a rerun of ... and no stage writes one"): no stage writes
-      probe reruns.
-    * Such a model's entry gets the field R3, after every other field:
+    * A probe that asks for a rerun stops the decision ("Stopped: the rule
+      for a shorter run asks for a rerun of ... and no stage writes one.
+      Nothing was written."): no stage writes probe reruns.
+    * Such a model's entry gets the field "R3", after every other field:
       margin, longest_run, longest_epochs, longest_value, shorter_run,
       shorter_epochs, shorter_value, tuning_run, tuning_value,
       rerun_failed, switched. It is stored for a doubled model reported at
@@ -256,12 +258,12 @@ pretrain_models, ft_models, probe_models - the reported models
       line is printed: "<key> <model>: R3 longest <run> <value> | shorter
       <run> <value> | tuning run <value> | reported at the shorter run" (or
       "the longest run stays").
-    * V2_FAILED_RUNS (set on the user's word only): a listed double leaves
+    * V2_FAILED_RUNS (set by hand only): a listed double leaves
       its cell at the full run, with the stored T3 of the _t3 key and
       "double_failed": true; a listed rerun leaves the full run reported,
-      with R3 rerun_failed true; a listed run that has a result stops the
+      with "R3" rerun_failed true; a listed run that has a result stops the
       decision.
-    * An entry without R3 is stored field for field as before.
+    * An entry without "R3" is stored with the usual fields only.
 standard
   - standard: table (per model: kind, model, run, value, learning_rate, T1 to
     T4, met = T1 interior and T2 met and (T3 met or not applied) and (T4
@@ -282,14 +284,14 @@ standard
     family's list neither rises nor falls strictly throughout.
   - Printed at the end: how many models meet the standard, and how many of
     those have a check not applied or not done, with their names.
-  - A model doubled twice (amendment 18) keeps its stored T3, with
-    doubled_twice, in its row; its printed line ends with
+  - A model doubled twice (the second doubling of the DAE) keeps its
+    stored T3, with doubled_twice, in its row; its printed line ends with
     " (T3 not met: lower bound)" when the last pair fails.
-  - A model with the field R3 (amendment 19) carries it in its row of the
-    table, so make_tables_v2.py can mark it and print both values.
+  - A model with the field "R3" (the rule for a shorter run) carries it in its
+    row of the table, so make_tables_v2.py can mark it and print both values.
 freeze
   - Needs every tuning, recipe, _t3 and _models key (and ft_half_lr_tiny
-    under X5a), standard,
+    when it ran), standard,
     pretrain_gain, severity_pilot, the result of <S>_random_init, the result
     of every config file in configs/v2/<S>/knn, layer_check and
     severity_pilot (each missing one is listed as "<run> (result)"), and
@@ -301,18 +303,24 @@ freeze
 budget
   - A V2_FT half_augmentations list other than ["light", "strong"] or
     ["light"] stops budget with exit code 1 (for every set).
-  - sm: prints the plan 3.4 estimate. Without timing or variant_rule: a
-    notice. Both end with exit code 0.
+  - sm: prints a fixed estimate (about 7.1 h). Without timing or
+    variant_rule: a notice. Both end with exit code 0.
+  - Cuts 1 to 3. Cut 1: the wdlow alternative of each Tiny-ImageNet cell,
+    offered while no S_ftalt_tiny... result exists. Cut 2: one round of the
+    search, one proxy trial per family; it is printed only before "variant"
+    exists. Cut 3: one fifth of the epochs of the half and the full run of
+    each autoencoder, offered while no S_dae_... and no S_ae_... result
+    exists and V2_HALF_LENGTH_LR does not list "ae_dae".
   - Half runs: those listed in half_augmentations. Cut 4: one sixth of the
     epochs of every half run and of the full run of each 100% Tiny-ImageNet
     cell, (half epochs x (light + strong seconds) + full epochs x light
     seconds) / 6 / 60 minutes with both half runs; offered while no
     S_fthalf_tiny... and no S_ft_tiny... result exists. Cut 5: the strong
     half runs of those cells, 0.00 when "strong" is not listed.
-  - Before "variant" exists (Gate B): the pilots' numbers per encoder and
+  - Before "variant" exists: the pilots' numbers per encoder and
     three projections (A; B equal_time; B equal_epochs). Last line
     "BUDGET r18: 3 projections (A, B equal_time, B equal_epochs)".
-  - After: hours used (the set's finished v2 runs), hours remaining (final
+  - After: hours used (the set's finished runs), hours remaining (final
     queue, test, the extended items switched on), the cuts still possible.
     Last line "BUDGET r18: final variant <encoder>, <scaling>".
   - A run costs n_lr x epochs x seconds per epoch / 60 + 0.25 minutes;
@@ -322,42 +330,43 @@ budget
     Probes, k-NN, evaluation and test runs take fixed minutes.
   - A pretraining epoch is the steady epoch (steady_epoch_seconds: the
     median of epoch_seconds without the first and the last epoch) of
-    ab_<variant>_dae at Gate B, or of the set's own pretraining run in the
-    final form. Each projection prints, for example,
+    ab_<variant>_dae before "variant" exists, or of the set's own
+    pretraining run in the final form. Each projection prints, for example,
     "[A] pretraining epoch resnet18_a: 148.5 s (ab_a_dae, steady median) |
     pilots.json timing tm_a_dae: 168.3 s (not used)". When that run has no
     result or no epoch times, the pilots.json timing is used and the line
     says why. The set's pretraining runs are those of the groups
     v2_pretrain, v2_pretrain_double and v2_pretrain_double2.
-  - Amendment 18: per model that V2_PRETRAIN_SECOND_DOUBLE lists, one run
-    <S>_<M>_double2 at 4 x the full epochs plus 0.25 minutes, added to the
-    extended items (it is outside X1's ceiling) until its result exists,
-    and left out when pretrain_t3 is stored without the model in
-    to_double. X4a prices each second seed at the reported run's length:
-    4 x the full epochs for a model doubled twice, 2 x for another doubled
-    model, 1 x otherwise and while pretrain_t3 is not stored.
+  - The second doubling of the DAE: per model that V2_PRETRAIN_SECOND_DOUBLE
+    lists, one run <S>_<M>_double2 at 4 x the full epochs plus 0.25 minutes,
+    added to the extended items (it is outside the ceiling of the doubles)
+    until its result exists, and left out when pretrain_t3 is stored without
+    the model in to_double. Each second seed is priced at the reported run's
+    length: 4 x the full epochs for a model doubled twice, 2 x for another
+    doubled model, 1 x otherwise and while pretrain_t3 is not stored.
   - The frozen rows come from frozen_rows: on r18 random_raw adds, on both
     datasets (each lists random in V2_ROWS), its probe runs, one k-NN
     evaluation and its test runs, plus one Tiny-ImageNet layer check;
     random and random_raw get no _rawbn twin.
-  - Amendment 19:
+  - Names and the extra runs:
     * The probe runs and the evaluations are listed under the names their
       records carry (S_lptune_M, S_lpalt_M_<alternative>, S_lp_M;
       S_knn_D_<row>, its _rawbn twin, S_layers_<row>, S_severity_pilot),
-      so a finished one leaves "remaining". The counts and prices are as
-      before; the test runs keep their priced names.
-    * Each rerun of rule R3 (once ft_t3_<D> is stored: a cell not doubled
-      that shorter_run_candidate names, not in V2_FAILED_RUNS) is a final
-      run, priced at the half-length run's duration_seconds divided by the
-      number of rates it tried. A missing half-length result gives a notice.
+      so a finished one leaves "remaining". The counts and prices do not
+      depend on the names; the test runs keep their priced names.
+    * Each rerun of the rule for a shorter run (once ft_t3_<D> is stored: a
+      cell not doubled that shorter_run_candidate names, not in V2_FAILED_RUNS)
+      is a final run, priced at the half-length run's duration_seconds divided
+      by the number of rates it tried. A missing half-length result gives a
+      notice.
     * With "sup_strong" in V2_EVIDENCE the three evidence runs are the part
       "evidence": the 100% cell's full epochs (twice that for the
       Tiny-ImageNet double) at the strong augmentation's seconds, plus 0.25
       minutes each; they are added to the extended items until their
       results exist.
-    * The CIFAR-100 doubles get no line of their own: X1's ceiling is
-      counted whole, and V2_FT_TRANSFER_EXTRA_DOUBLINGS also switches it
-      on.
+    * The CIFAR-100 doubles get no line of their own: the ceiling of the
+      doubles is counted whole, and V2_FT_TRANSFER_EXTRA_DOUBLINGS also
+      switches it on.
 
 HOW IT WORKS, STEP BY STEP
 1. Section 1 reads the arguments (stopping when --set or --dataset is
@@ -375,22 +384,22 @@ HOW IT WORKS, STEP BY STEP
    --smoke) and prints what it stored.
 
 WHY IT IS DONE THIS WAY
-- The rules and thresholds were fixed before any run (plan sections 5.2 to
-  5.10), so no result can bend them.
+- The rules and their thresholds are written down, in the code and in
+  config.py, so the script computes every stored key.
 - A stored key never changes; storing the same value again is accepted, so a
   stopped chain is restarted with the same command.
 - Test groups are never read, so no decision rests on the test split; every
   decision uses the hold-out (validation) numbers only.
-- The decision files sit beside results/, not inside it: the first version's
-  make_tables.py reads every folder under results/ as run results.
+- The decision files sit beside results/, not inside it: every folder under
+  results/ holds run results, and a decision file is not one.
 - The toy thresholds make sure toy numbers never stop the toy chain.
-- Rule R3 is the one exception to "the longest run is reported" that the
-  user approved (2/12): a shorter run of the same settings that is clearly
-  higher on the hold-out is the better model. Only a run whose weights were
-  kept can be reported, hence the rerun of a tuning run; the rerun's own
-  value decides, so a tuning value that does not repeat changes nothing.
-  The outcome of a failed run is fixed in advance, so no code changes after
-  the freeze.
+- The rule for a shorter run is the one exception to "the longest run is
+  reported", added by the author on 2 December: a shorter run of the same
+  settings that is clearly higher on the hold-out is the better model. Only a
+  run whose weights were kept can be reported, hence the rerun of a tuning run;
+  the rerun's own value decides, so a tuning value that does not repeat changes
+  nothing. The outcome of a failed run is fixed in advance, so no code changes
+  after the freeze.
 
 HOW TO RUN OR CALL IT
 From inside midterm/, after the search trials have run:

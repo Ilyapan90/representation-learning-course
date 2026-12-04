@@ -12,13 +12,13 @@ It is also used for the final k-NN evaluation (helpers/run_knn_evaluation.py),
 the linear probe's feature scaling (helpers/build_model.py) and feature cache
 (helpers/cache_probe_features.py), the layer check
 (helpers/run_layer_check.py) and the retrieval grid
-(helpers/run_retrieval.py), in both versions.
+(helpers/run_retrieval.py).
 It depends on torch, on helpers/preprocess_images.py and on
 helpers/encoder_layer_output.py, which decides what each layer name means.
 
 INPUTS
 - encoder: an encoder made by build_encoder, on any device and in any mode:
-  one of the two small encoders ("small", the first version's, or
+  one of the two small encoders ("small", the course's small encoder, or
   "small_bn", the same with batch norm) or a ResNet-18 ("resnet18_a" or
   "resnet18_b").
 - images_uint8: uint8 images [N, 3, 64, 64] on the CPU (for example the
@@ -66,9 +66,8 @@ WHY IT IS DONE THIS WAY
   encoder is restored because the k-NN monitor calls this in the middle of
   training.
 - What a layer name means is decided in one place, encoder_layer_output, so
-  every caller gets the same layer for the same name. For "small" the layers
-  are the first version's slices of the encoder, so its numbers are
-  unchanged. The earlier layers need no second model, and pooling keeps
+  every caller gets the same layer for the same name. The earlier layers
+  need no second model, and pooling keeps
   their k-NN bank small (90,000 x 1,024 floats is 369 MB).
 - The features are returned raw because the users differ: k-NN normalises
   them, the probe standardises them.

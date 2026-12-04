@@ -6,8 +6,7 @@ of a results file with the highest value of one metric.
 
 WHERE IT FITS
 decide_v2.py bn reads the clean-training top-1 at an arm's best hold-out
-epoch with it; later decisions read the reported epoch of a run the same
-way. It uses no other file.
+epoch with it. It uses no other file.
 
 INPUTS
 history:       the "history" list of a results file (one row per validated

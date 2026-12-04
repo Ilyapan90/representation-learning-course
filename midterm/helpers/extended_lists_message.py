@@ -1,21 +1,20 @@
 """extended_lists_message: the stop message for a value of V2_SECOND_SEED, V2_HALF_LENGTH_LR,
-V2_PRETRAIN_SECOND_DOUBLE or V2_EVIDENCE that is not built."""
+V2_PRETRAIN_SECOND_DOUBLE or V2_EVIDENCE that has no code."""
 
 # =============================================================================
 # SECTION 1: The allowed values and the message
 # What: compares the four settings of the recipe with the values whose code
-#       exists: V2_SECOND_SEED [] or ["ae_dae"] (X4a), V2_HALF_LENGTH_LR [] or
-#       ["sup"] (X5a), V2_PRETRAIN_SECOND_DOUBLE [] or ["dae"] (the DAE's
-#       second doubling, amendment 18), V2_EVIDENCE [] or ["sup_strong"] (the
-#       evidence runs, amendment 19). Returns None when all four are
-#       allowed, otherwise the
+#       exists: V2_SECOND_SEED [] or ["ae_dae"] (the second seed),
+#       V2_HALF_LENGTH_LR [] or ["sup"] (the learning-rate check at half
+#       length), V2_PRETRAIN_SECOND_DOUBLE [] or ["dae"] (the second doubling
+#       of the DAE), V2_EVIDENCE [] or ["sup_strong"] (the evidence runs).
+#       Returns None when all four are allowed, otherwise the
 #       message for the first one that is not, in the form
 #       "Stopped: <name> is <value>; allowed values are <list>. Nothing was written."
-# Why:  only the parts the user chose at Gate B were built (X4a and X5a);
-#       X4b and X5b have no code. A script that would act on another value
+# Why:  only these values have code. A script that would act on another value
 #       stops before it writes anything, instead of silently doing nothing
-#       for the part that is not built. The second doubling was approved for
-#       the DAE alone, so ["ae"], ["dae", "ae"] and the string "dae" (in
+#       for a run that has no code. The second doubling is for the DAE
+#       alone, so ["ae"], ["dae", "ae"] and the string "dae" (in
 #       which "ae" in ... would be true) stop too. The evidence runs exist for
 #       "sup_strong" alone. One function holds the allowed values,
 #       so make_configs_v2.py, decide_v2.py, run_chain.py and

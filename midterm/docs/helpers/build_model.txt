@@ -6,14 +6,14 @@ a run's MODE trains, like the course's utils.build_model.
 
 WHERE IT FITS
 train.py's run calls it right after the datamodule is set up, and again when
-it reloads the best classifier; the acceptance checks call it the same way.
-It is the one place that maps a mode to a model.
+it reloads the best classifier. It is the one place that maps a mode to a
+model.
 It depends on model.py (DenoisingAutoEncoder, EncoderClassifier),
 helpers/extract_features.py, and a set-up ImageDataModule from datamodule.py.
 
 INPUTS
-- cfg: the run's settings from load_config. It reads MODE and LATENT_DIM,
-  and of the second version ENCODER, OPTIMIZER, WEIGHT_DECAY, MOMENTUM,
+- cfg: the run's settings from load_config. It reads MODE, LATENT_DIM,
+  ENCODER, OPTIMIZER, WEIGHT_DECAY, MOMENTUM,
   LR_SCHEDULE, WARMUP_FRACTION (for both kinds of model) and
   FEATURE_BATCH_SIZE (the probe's feature extraction);
   for "pretrain" also CORRUPTION, CORRUPTION_STRENGTH, MASK_PATCH_SIZE,
@@ -45,12 +45,13 @@ Section 1 imports os, extract_features and the model classes. Section 2:
     standard deviation; a
     standard deviation below 1e-6 is raised to 1e-6 so nothing divides by 0.
  3. Any other mode: ValueError.
- Both kinds of model get the run's encoder name and optimiser settings; with
- their defaults the models are exactly the first version's.
+ Both kinds of model get the run's encoder name and optimiser settings; the
+ defaults in config.py are the course's small encoder and Adam at a constant
+ learning rate without weight decay or warm-up.
 
 WHY IT IS DONE THIS WAY
-- One mapping from mode to model, as in the course, so train.py and the
-  checks build exactly the same model.
+- One mapping from mode to model, as in the course, so every run of a mode
+  builds its model the same way.
 - Each model's first act is to build its encoder, and this function draws
   no random numbers before that, so under the run's seed the starting
   weights are always the same; the feature extraction uses no random numbers.
@@ -65,7 +66,7 @@ From inside midterm/:
     from helpers.load_config import load_config
     from helpers.build_model import build_model
     from datamodule import ImageDataModule
-    cfg = load_config("configs/dev/dev_pretrain.yaml"); cfg["EVAL_DEVICE"] = "cpu"
+    cfg = load_config("configs/v2/r18/pretrain/r18_dae_full.yaml"); cfg["EVAL_DEVICE"] = "cpu"
     dm = ImageDataModule(cfg, task="pretrain", batch_size=256); dm.prepare_data(); dm.setup("fit")
     model = build_model(cfg, 0.001, dm)
     print(type(model).__name__)

@@ -2,13 +2,12 @@ helpers/run_test_classifier.py
 
 PURPOSE
 run_test_classifier(cfg, device) is the mode "test_classifier": the single
-test read of one saved classifier (a fine-tuning cell or a linear probe of
-the second version).
+test read of one saved classifier (a fine-tuning cell or a linear probe).
 
 WHERE IT FITS
 train.py calls it for MODE: test_classifier. The configs are written by
 make_configs_v2.py test only after the freeze file exists, and each carries
-USE_TEST_SPLIT: true and REQUIRE_FREEZE_FILE (plan section 5.10). The
+USE_TEST_SPLIT: true and REQUIRE_FREEZE_FILE. The
 classifier files come from the classifier runs of the finals chain. It
 depends on datamodule.py, model.py (EncoderClassifier) and
 helpers/preprocess_images.py.
@@ -36,15 +35,15 @@ HOW IT WORKS, STEP BY STEP
 3. Step 3: save the test predictions and return the summary.
 
 WHY IT IS DONE THIS WAY
-- No second-version training run can read the test split; the test numbers
+- No training run reads the test split; the test numbers
   of cells and probes come from this separate run, after every choice is
   frozen.
 - The hold-out is measured again beside the test split, so the results file
   shows that the loaded classifier is the one that was validated.
 - Evaluation mode keeps a fine-tuned classifier's own batch-norm statistics
-  and a probe's frozen encoder exactly as trained (plan section 5.7).
-- The predictions feed the paired bootstrap and the per-class table, as in
-  the first version.
+  and a probe's frozen encoder exactly as trained.
+- The predictions feed the paired bootstrap and the per-class table of
+  make_tables_v2.py.
 
 HOW TO RUN OR CALL IT
 Through train.py, from inside midterm/, after the freeze:

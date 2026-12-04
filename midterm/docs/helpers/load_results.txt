@@ -5,20 +5,22 @@ load_results(results_dir, group=None) reads the results files of one group
 of runs, or of all groups, and returns them as a list of dictionaries.
 
 WHERE IT FITS
-make_configs.py (stage "final") uses it to read the tuning results;
-make_tables.py and make_figures.py use it to read everything they report.
+decide_v2.py uses it to read the results its decisions are made from;
+make_tables_v2.py and make_figures_v2.py use it to read everything they
+report.
 Every results file is written by helpers/save_results.py at the end of a run.
 It depends only on the standard library (glob, json, os).
 
 INPUTS
 - results_dir: the results folder, e.g. "results" or "smoke_outputs/results".
-- group: a group name such as "tuning" or "knn"; None means every group.
+- group: a group name such as "v2_pretrain" or "v2_knn"; None means every
+  group.
 
 OUTPUTS
 A list of results records (the JSON content of each
 <results_dir>/<group>/<RUN_NAME>.json), sorted by file path. An empty list if
 the folder does not exist. Files that are not results files are not read:
-selection.json (it sits in results_dir itself, not in a group folder), the
+a file directly in results_dir (not in a group folder), the
 *_test_top5.npy prediction files and half-written *.json.tmp files.
 
 HOW IT WORKS, STEP BY STEP
@@ -35,7 +37,7 @@ WHY IT IS DONE THIS WAY
 HOW TO RUN OR CALL IT
 From inside midterm/:
     from helpers.load_results import load_results
-    records = load_results("smoke_outputs/results", "tuning")
+    records = load_results("results", "v2_pretrain")
     print(len(records), records[0]["run_name"])
-prints, after the toy tuning runs,
-    6 tune_r0_gaussian
+prints
+    4 r18_ae_full

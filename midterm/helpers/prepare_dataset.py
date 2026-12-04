@@ -23,7 +23,7 @@ CACHE_FILES = ("train_images.npy", "train_labels.npy", "test_images.npy", "test_
 # What: decodes every image of the dataset once and stores the training and
 #       test images as uint8 arrays [N, 64, 64, 3], the labels as int64
 #       arrays, and the class names as a JSON list, in data_dir/<name>/.
-# Why:  decoding takes several seconds and about 80 runs need the same
+# Why:  decoding takes several seconds and every run needs the same
 #       arrays; reading a cache is almost instant. Each file is written under
 #       a temporary name and then renamed, so an interrupted preparation never
 #       leaves a half-written file, and an existing file is never rewritten.

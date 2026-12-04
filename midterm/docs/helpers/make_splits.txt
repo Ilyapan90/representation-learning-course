@@ -9,8 +9,7 @@ WHERE IT FITS
 ImageDataModule.prepare_data (datamodule.py) calls it once per dataset, when
 the split file splits/<dataset>.npz does not exist yet, and saves the result
 there. Every later run reads that file, so every model sees exactly the same
-hold-out and the same label subsets. Acceptance check WP2.2 calls it again to
-show that the rule gives the same file every time.
+hold-out and the same label subsets.
 It depends only on numpy.
 
 INPUTS

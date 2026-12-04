@@ -2,7 +2,7 @@
 # kept, so the TensorBoard logs of the midterm can be shared with the fork.
 !tb_logs/
 
-# Everything written by smoke, pilot and timing runs: toy numbers, never reported.
+# Outputs of the quick check and of trial runs: toy numbers, never reported.
 smoke_outputs/
 pilot_outputs/
 

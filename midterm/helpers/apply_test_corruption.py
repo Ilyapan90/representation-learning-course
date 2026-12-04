@@ -4,7 +4,8 @@
 # SECTION 1: Imports
 # What: math and torchvision's functional image transforms.
 # Why:  blur, contrast, JPEG and resizing are standard operations; using the
-#       library's versions keeps them correct and comparable with other work.
+#       library's own functions keeps them correct and comparable with other
+#       work.
 # =============================================================================
 import math
 
@@ -21,7 +22,7 @@ import torchvision.transforms.v2.functional as TF
 #       "pixelate"       severity = side length the image is shrunk to (antialiased
 #                        bilinear), then enlarged back with nearest neighbour
 #       Any other family raises ValueError.
-# Why:  the robustness test (plan section 4.9) asks whether the representation
+# Why:  the robustness test asks whether the representation
 #       copes with damage it was never trained on. None of these four is a
 #       training corruption of any model. All four are deterministic, so every
 #       encoder sees exactly the same corrupted images and no seed is needed.

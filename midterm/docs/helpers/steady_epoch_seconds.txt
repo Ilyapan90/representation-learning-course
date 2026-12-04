@@ -5,10 +5,12 @@ steady_epoch_seconds(history, learning_rate=None) gives the time of a steady
 epoch of a run: the median epoch time without the first and the last epoch.
 
 WHERE IT FITS
-decide_v2.py budget prices a pretraining epoch with it (amendment 11 of the
-plan): from the set's most recent final pretraining run, or from the variant
-pilot run ab_<v>_dae; only when neither gives a value does it fall back to
-the timing run in pilots.json. It uses the standard statistics module.
+decide_v2.py budget prices a pretraining epoch with it: from the set's most
+recent final pretraining run, or from the variant pilot run ab_<v>_dae; only
+when neither gives a value does it fall back to the timing run in
+pilots.json. make_tables_v2.py uses it for the steady epoch of the DAE pilot
+run and of the batch measurement in tab_variant.tex. It uses the standard
+statistics module.
 
 INPUTS
 history:       the "history" list of a results file; rows carry

@@ -26,15 +26,15 @@ from model import EncoderClassifier
 #       on the hold-out and on the test split, in batches of
 #       FEATURE_BATCH_SIZE. Saves the five best classes of every test image,
 #       in the test split's order, as
-#       <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>_test_top5.npy (as the first
-#       version's train.py does). Returns val_top1, val_top5, test_top1,
-#       test_top5 (in percent), classifier_path and test_predictions_path.
-# Why:  in the second version no training run reads the test split (plan
-#       section 5.10): the cells and probes end on the hold-out, and their
-#       test numbers come from this separate run after the freeze. The
-#       hold-out is measured again beside the test split, so the results file
-#       shows that the loaded classifier is the one that was validated.
-#       Fine-tuned classifiers keep their own batch-norm statistics (5.7).
+#       <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>_test_top5.npy. Returns
+#       val_top1, val_top5, test_top1, test_top5 (in percent),
+#       classifier_path and test_predictions_path.
+# Why:  no training run reads the test split: the cells and probes end on
+#       the hold-out, and their test numbers come from this separate run
+#       after the freeze. The hold-out is measured again beside the test
+#       split, so the results file shows that the loaded classifier is the
+#       one that was validated. Fine-tuned classifiers keep their own
+#       batch-norm statistics.
 # =============================================================================
 def run_test_classifier(cfg: dict, device: str) -> dict:
     # --- Step 1: data and the saved classifier ----------------------------------

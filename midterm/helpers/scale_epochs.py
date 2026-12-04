@@ -11,8 +11,8 @@
 #         tune  = half where the entry tunes at half length (tune_A equals
 #                 half_A), otherwise max(2, round(tune_A x ratio))
 # Why:  at equal wall-clock time a slower encoder (variant B) gets fewer
-#       epochs; the ratio is A's measured seconds per epoch divided by B's
-#       (plan section 6.2, "where epoch counts come from"). The half run is a
+#       epochs; the ratio is A's measured seconds per epoch divided by B's.
+#       The half run is a
 #       whole number of validation intervals, so its last epoch is validated;
 #       the full run stays twice the half run, as check T3 needs; a model that
 #       tunes at half length keeps doing so; a proxy run keeps at least two

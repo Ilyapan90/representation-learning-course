@@ -15,18 +15,18 @@ from torch import optim
 # SECTION 2: Optimiser and schedule
 # What: "adam" gives optim.Adam, "sgd" gives optim.SGD with momentum; both
 #       with the run's weight decay on every parameter passed in. With a
-#       constant schedule and no warm-up the optimiser is returned alone, as
-#       in the first version. Otherwise it returns the dictionary Lightning
+#       constant schedule and no warm-up (the defaults of config.py) the
+#       optimiser is returned alone. Otherwise it returns the dictionary Lightning
 #       expects, {"optimizer", "lr_scheduler": {"scheduler", "interval":
 #       "step"}}, with this factor for optimisation step s (counted from 0):
 #       (s + 1) / warmup_steps during the warm-up; afterwards 1 for
 #       "constant" and 0.5 * (1 + cos(pi * progress)) for "cosine", where
 #       progress runs from 0 to 1 over the steps after the warm-up.
-# Why:  returning the bare optimiser for the first version's settings keeps
-#       a first-version run exactly as it was (no scheduler is attached at
-#       all). The schedule is stepped every optimisation step, so the warm-up
-#       and the decay are smooth even in short runs. Cosine decay ends near
-#       zero, which the second version's training standard relies on.
+# Why:  with a constant learning rate there is nothing to schedule, so no
+#       scheduler is attached at all. The schedule is stepped every
+#       optimisation step, so the warm-up and the decay are smooth even in
+#       short runs. Cosine decay ends near zero, which the training standard
+#       relies on.
 # =============================================================================
 def build_optimizer(parameters, optimizer: str, learning_rate: float, weight_decay: float, momentum: float,
                     schedule: str, warmup_fraction: float, total_steps: int):

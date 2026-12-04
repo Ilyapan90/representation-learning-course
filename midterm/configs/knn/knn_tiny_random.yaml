@@ -1,7 +1,0 @@
-# Written by make_configs.py; regenerate instead of editing by hand.
-RUN_NAME: knn_tiny_random
-GROUP: knn
-MODE: knn
-DATASET: tiny_imagenet
-ENCODER_PATH: encoders/random_init.pt
-USE_TEST_SPLIT: true

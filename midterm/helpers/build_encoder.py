@@ -1,4 +1,4 @@
-"""build_encoder: the encoder of a run - the course's small encoder (v1), its batch-norm twin, or a ResNet-18."""
+"""build_encoder: the encoder of a run - the course's small encoder, its batch-norm twin, or a ResNet-18."""
 
 # =============================================================================
 # SECTION 1: Imports
@@ -13,7 +13,7 @@ from torch import nn
 
 # =============================================================================
 # SECTION 2: The encoder of the given name
-# What: "small": the first version's encoder, unchanged layer for layer: two
+# What: "small": the course's small encoder, layer for layer: two
 #       stride-2 convolutions (64 -> 32 -> 16 pixels) with ReLU, then a linear
 #       layer that compresses 64*16*16 numbers into h.
 #       "small_bn": the same with BatchNorm2d after each convolution.
@@ -26,14 +26,13 @@ from torch import nn
 #       Every encoder gets two plain attributes: feature_dim (the width of h)
 #       and encoder_name.
 # Why:  "small" is the encoder of the course's SimCLR class (lec4/model.py
-#       lines 394 to 401), adapted to 3 colour channels and 64x64 pixels; kept
-#       exactly, so every first-version weight file still loads. In
+#       lines 394 to 401), adapted to 3 colour channels and 64x64 pixels. In
 #       "small_bn", batch-norm layers draw no random numbers, so under one
 #       seed both small encoders start from identical convolution and linear
-#       weights (check V1.3), and the batch-norm experiment compares the
-#       same network with and without batch-norm. The ResNet-18 is the second
-#       version's backbone (plan section 5.2); its h is its own output, so a
-#       ResNet name with a latent_dim other than 512 is an error. The two
+#       weights, and the batch-norm experiment compares the same network with
+#       and without batch-norm. The ResNet-18 is the backbone of the reported
+#       results; its h is its own output, so a ResNet name with a latent_dim
+#       other than 512 is an error. The two
 #       attributes tell the decoder, the classifier head and the evaluations
 #       what they are working with, without changing any saved weight file.
 # =============================================================================

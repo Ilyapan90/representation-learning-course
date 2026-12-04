@@ -7,7 +7,9 @@ normalised float32 images. It is the only preprocessing in the project.
 WHERE IT FITS
 ImageDataModule.on_after_batch_transfer (datamodule.py) calls it on every
 batch, after Lightning has moved the batch to the device. The feature
-extraction for k-NN (helpers/extract_features.py) and the robustness test
+extraction (helpers/extract_features.py), the batch-norm re-estimation
+(helpers/recalibrate_batchnorm.py), the test read of a saved classifier
+(helpers/run_test_classifier.py) and the robustness test
 (helpers/run_robustness.py) call it too, so the encoder always sees images
 prepared in exactly the same way.
 It depends only on torch.

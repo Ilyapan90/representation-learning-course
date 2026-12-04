@@ -1,26 +1,25 @@
-"""The only launcher of Part A: python train.py --config configs/<group>/<run>.yaml
+"""The only launcher of Part A: python train.py --config configs/v2/<folders>/<run>.yaml
 
 Modelled on the course's lec6/train.py. One call runs one config file, which
 names the run, its group and its mode, and writes one results file:
 <OUTPUT_ROOT>/results/<GROUP>/<RUN_NAME>.json. Its last line says where.
-The second version's settings (the encoder, the optimiser and schedule,
-batch-norm re-estimation, the clean training pass, KEEP_WEIGHTS,
-LR_AUTO_EXTEND, several learning rates in pretraining, cached probe
-features, resume, the freeze lock and the test mode test_classifier) all
-default to the first version's behaviour.
+The config also chooses the encoder, the optimiser and schedule, batch-norm
+re-estimation, the clean training pass, KEEP_WEIGHTS, LR_AUTO_EXTEND,
+several learning rates in pretraining, cached probe features, resume, the
+freeze lock and the test mode test_classifier; config.py holds the default
+of each.
 """
 
 # =============================================================================
 # SECTION 1: Imports and global settings
 # What: the standard library, torch, Lightning, and the project's own modules
-#       (among them the second version's next_learning_rate,
-#       recalibrate_batchnorm, cache_probe_features, encoder_for_evaluation
-#       and InterruptCallback).
+#       (among them next_learning_rate, recalibrate_batchnorm,
+#       cache_probe_features, encoder_for_evaluation and InterruptCallback).
 # Why:  the course sets the float32 matrix-multiplication precision once at
-#       the top, "to make lightning happy"; that line is kept. Helpers of later
-#       stages (k-NN, layer check, retrieval, robustness, the test read) are
-#       imported inside their branch below, so a missing later file cannot
-#       break pretraining.
+#       the top, "to make lightning happy"; that line is kept. The helpers of
+#       the evaluation-only modes (k-NN, layer check, retrieval, robustness,
+#       the test read) are imported inside their branch below, so
+#       pretraining does not depend on them.
 # =============================================================================
 import argparse
 import json
@@ -59,11 +58,10 @@ torch.set_float32_matmul_precision("medium")  # to make lightning happy (the cou
 #       given, replaces the folder checkpoints/<RUN_NAME>/ of the best
 #       checkpoints (a temporary folder when KEEP_WEIGHTS is false).
 #       feature_cache, when given, switches the datamodule to cached probe
-#       features right after setup. With RESUME it adds the resume checkpoint
-#       of plan section 9.3 and continues from it when one is there.
-# Why:  pretraining calls it once per learning rate (once in the first
-#       version); the classifier modes call it once per learning rate, each
-#       starting from the same seed. Nothing draws from torch's random
+#       features right after setup. With RESUME it adds a resume checkpoint
+#       and continues from it when one is there.
+# Why:  pretraining and the classifier modes call it once per learning
+#       rate, each run starting from the same seed. Nothing draws from torch's random
 #       generator between the seed and the encoder's construction, so a
 #       pretraining run starts from exactly the encoder that random_init
 #       saves. Two deliberate differences from the course's train.py:
@@ -105,10 +103,10 @@ def run(cfg: dict, learning_rate: float, checkpoint_root: str = None, feature_ca
     #       stopping on it.
     # Why:  pretraining is judged by validation k-NN, classifiers by hold-out
     #       accuracy. enable_version_counter=False makes a restarted run replace
-    #       its own checkpoint instead of adding best-v1. Under a cosine
-    #       schedule a run cut short never reaches its low learning rates, so
-    #       the second version keeps the best epoch of a complete schedule
-    #       instead of stopping early.
+    #       its own checkpoint instead of adding a numbered copy. Under a cosine
+    #       schedule a run cut short never reaches its low learning rates, so a
+    #       run with such a schedule can set EARLY_STOPPING_PATIENCE None and
+    #       keep the best epoch of a complete schedule instead of stopping early.
     epoch_metrics = EpochMetricsCallback(cfg["RUN_NAME"], cfg["NUM_EPOCHS"])
     if is_pretrain:
         encoder_path = None
@@ -144,9 +142,8 @@ def run(cfg: dict, learning_rate: float, checkpoint_root: str = None, feature_ca
     #       schedule position, and the state of the history and k-NN
     #       callbacks). INTERRUPT_AFTER_EPOCH adds InterruptCallback, which
     #       ends a run that was not resumed after that epoch, with exit code 75.
-    # Why:  a long run that is interrupted loses at most one epoch (plan
-    #       section 9.3), and a resume file can never be continued under other
-    #       settings. The interruption is the toy test of exactly this path.
+    # Why:  a long run that is interrupted loses at most one epoch, and a
+    #       resume file can never be continued under other settings. The interruption is the toy test of exactly this path.
     resume_path = None
     if cfg["RESUME"]:
         resume_folder = os.path.join(cfg["OUTPUT_ROOT"], "checkpoints", cfg["RUN_NAME"], "resume")
@@ -243,15 +240,15 @@ def run(cfg: dict, learning_rate: float, checkpoint_root: str = None, feature_ca
 #       run with RESUME is refused unless it has exactly one learning rate,
 #       LR_AUTO_EXTEND off and, for a classifier, KEEP_WEIGHTS on.
 # Why:  every test config carries the freeze file's path, so no test run can
-#       start before every choice is frozen (plan section 5.10). The resolved
-#       device is stored in the settings, so the results file records the
-#       device the run really used. A resume file belongs to one run of one
-#       learning rate whose weights are kept (plan section 7.3).
+#       start before every choice is frozen. The resolved device is stored in
+#       the settings, so the results file records the device the run really
+#       used. A resume file belongs to one run of one learning rate whose
+#       weights are kept.
 # =============================================================================
 if __name__ == "__main__":
     started_at = time.time()
     parser = argparse.ArgumentParser(description="Run one Part A experiment from its config file.")
-    parser.add_argument("--config", required=True, help="path of the run's YAML file, e.g. configs/dev/dev_pretrain.yaml")
+    parser.add_argument("--config", required=True, help="the run's YAML file, e.g. configs/smoke/v2/pilot/variant/ab_a_dae.yaml")
     args = parser.parse_args()
     cfg = load_config(args.config)
     if cfg["REQUIRE_FREEZE_FILE"] is not None and not os.path.exists(cfg["REQUIRE_FREEZE_FILE"]):
@@ -275,7 +272,7 @@ if __name__ == "__main__":
     # =========================================================================
     # SECTION 4: Pretraining
     # What: one run per learning rate. With one rate (and no LR_AUTO_EXTEND)
-    #       this is the first version's single run. With several, or with
+    #       this is a single run. With several, or with
     #       LR_AUTO_EXTEND, the rates are trained one after the other from the
     #       same seed (SAVE_ENCODER and RESUME must be off, and
     #       KNN_EVERY_N_EPOCHS must divide NUM_EPOCHS), more rates are added
@@ -294,11 +291,11 @@ if __name__ == "__main__":
     #       tried_learning_rates and lr_interior, and the history rows carry
     #       learning_rate. With RESUME it records resumed_from_epoch.
     # Why:  tuning runs measure k-NN every epoch and are compared at their
-    #       best epoch, as final runs keep their best epoch (amendment 12);
-    #       the final epoch's values are recorded as well. The
-    #       bracket of the second version needs a learning-rate grid in
-    #       pretraining (check T1 of the standard); its runs keep no encoder,
-    #       so nothing has to be chosen between saved files.
+    #       best epoch, as final runs keep their best epoch; the final epoch's
+    #       values are recorded as well. The learning-rate bracket needs a
+    #       learning-rate grid in pretraining (check T1 of the standard); its
+    #       runs keep no encoder, so nothing has to be chosen between saved
+    #       files.
     # =========================================================================
     if mode == "pretrain":
         rates = cfg["LEARNING_RATES"]
@@ -312,8 +309,8 @@ if __name__ == "__main__":
         # --- Step 1: the runs, and the extension at an edge -------------------------
         # What: the best validation k-NN of each rate over its epochs (None
         #       when it diverged) is what the grid extension and the selection
-        #       read (amendment 12: tuning runs measure k-NN every epoch and
-        #       are compared at their best epoch).
+        #       read (tuning runs measure k-NN every epoch and are compared at
+        #       their best epoch).
         outcomes = [run(cfg, rate) for rate in rates]
         best_values = [None if o["diverged"] else o["best_value"] for o in outcomes]
         while cfg["LR_AUTO_EXTEND"]:
@@ -344,7 +341,7 @@ if __name__ == "__main__":
         else:
             history, tb_log_dir = outcome["history"], outcome["tb_log_dir"]
 
-        # --- Step 3: the summary of the selected run (the first version's fields) ----
+        # --- Step 3: the summary of the selected run -------------------------------
         rows = outcome["history"]
         last = rows[-1]
         best_row = next((row for row in rows if row["epoch"] == outcome["best_epoch"]), {})
@@ -371,7 +368,7 @@ if __name__ == "__main__":
             encoder_path = outcome["best_weights_path"]
             summary["encoder_rawbn_path"] = None if encoder_path is None else encoder_path[: -len(".pt")] + "_rawbn.pt"
 
-        # --- Step 4: the second version's fields ---------------------------------------
+        # --- Step 4: the fields of several rates and of a resumed run ------------------
         if several:
             tried_rates = [o["learning_rate"] for o in outcomes]
             # Per rate: the final epoch's values, then the best epoch's (the
@@ -424,8 +421,8 @@ if __name__ == "__main__":
     #       afterwards, and keeping them would fill the disk. A probe's frozen
     #       encoder gives the same h in every epoch, so computing it once
     #       changes nothing but the time. Every saved frozen encoder holds
-    #       statistics of clean images (plan section 5.7); the classifier
-    #       itself keeps its own statistics, as trained.
+    #       statistics of clean images; the classifier itself keeps its own
+    #       statistics, as trained.
     # =========================================================================
     elif mode in ("linear_probe", "finetune"):
         # --- Step 1: the feature cache of a linear probe ------------------------------
@@ -552,9 +549,9 @@ if __name__ == "__main__":
     # Why:  it is the frozen random-init baseline and the starting point of the
     #       supervised from-scratch runs. Under the same seed it equals the
     #       encoder every pretraining run starts from. An untrained encoder
-    #       has no collected statistics (mean 0, variance 1), so the second
-    #       version evaluates it with re-estimated ones and keeps both files,
-    #       for side-effect check 2 of plan section 5.7.
+    #       has no collected statistics (mean 0, variance 1), so with
+    #       BN_RECALIBRATE it is evaluated with re-estimated ones; both files
+    #       are kept, so that both can be evaluated.
     # =========================================================================
     elif mode == "random_init":
         pl.seed_everything(cfg["SEED"])
@@ -580,7 +577,7 @@ if __name__ == "__main__":
     #       a saved classifier (test_classifier) each call the helper of the
     #       same name, which returns the summary.
     # Why:  they train nothing, so they need no Trainer; importing inside the
-    #       branch keeps pretraining independent of these later files.
+    #       branch keeps pretraining independent of these files.
     # =========================================================================
     elif mode == "knn":
         from helpers.run_knn_evaluation import run_knn_evaluation
@@ -608,7 +605,7 @@ if __name__ == "__main__":
     #       resume_done.ckpt (os.replace).
     # Why:  the results file is the run's only lasting record; its existence
     #       tells the queue that the run is finished. The memory reading lets
-    #       the pilots check that a batch size fits this machine (plan 9.7).
+    #       the pilots check that a batch size fits this machine.
     #       The rename comes after the results file, so a finished run is never
     #       taken for an interrupted one, and a crash between the two steps
     #       still leaves a results file (the queue then skips the run).

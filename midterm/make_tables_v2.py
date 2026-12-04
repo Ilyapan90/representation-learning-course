@@ -1,18 +1,17 @@
-"""Write the second version's report tables and number macros from the results and decision files.
+"""Write the report's tables and number macros from the results and decision files.
 
-    python make_tables_v2.py [--set r18] [--second-set sm|v1] [--results results] [--out report/assets_v2]
+    python make_tables_v2.py [--set r18] [--results results] [--out report/assets_v2]
 
-Every table of the second report and every number quoted in its text comes
-from here (plus make_figures_v2.py): nothing is typed in by hand. The script
-started as a copy of make_tables.py; its sources are the v2 result groups and
-the decision files that decide_v2.py writes into the folder v2_decisions beside
-the results folder (plan 6.1). A result or a decision that does not exist yet
-is printed as a dash, so the script works on partial results and always writes
-the same 23 files (22 tables and numbers.tex), plus tab_seeds.tex when
-V2_SECOND_SEED lists "ae_dae" and tab_evidence.tex when V2_EVIDENCE lists
-"sup_strong" (the evidence runs, amendment 19). Last, it checks the test
-discipline of plan 5.10: "TEST DISCIPLINE: OK", or the list of problems and
-exit code 1.
+Every table of the report and every number quoted in its text comes from
+here (plus make_figures_v2.py): nothing is typed in by hand. Its sources are
+the result groups v2_* and the decision files that decide_v2.py writes into
+the folder v2_decisions beside the results folder. A result or a decision
+that does not exist yet is printed as a dash, so the script works on partial
+results and always writes the same 21 files (20 tables and numbers.tex),
+plus tab_seeds.tex when V2_SECOND_SEED lists "ae_dae" and tab_evidence.tex
+when V2_EVIDENCE lists "sup_strong" (the evidence runs). Last, it checks the
+test discipline: "TEST DISCIPLINE: OK", or the list of problems and exit
+code 1.
 """
 
 # =============================================================================
@@ -22,16 +21,14 @@ exit code 1.
 #       name; loads the set's decision file and pilots.json from the folder
 #       v2_decisions beside the results folder; fixes the names, labels and
 #       macro names that several tables share.
-# Why:  run names of the second version are unique (they start with the set
-#       or with a pilot prefix), so a run is looked up by its name; the v1
-#       results stay under their own groups and are read only for the second
-#       set's table when that set is the first version (--second-set v1).
-#       The decision files hold the outcome of every rule, so the tables print
+# Why:  run names are unique (they start with the set or with a pilot
+#       prefix), so a run is looked up by its name. The decision files hold the outcome of every rule, so the tables print
 #       what was decided instead of deciding again. A value of
 #       V2_SECOND_SEED, V2_HALF_LENGTH_LR, V2_PRETRAIN_SECOND_DOUBLE or
-#       V2_EVIDENCE whose code does not exist (only X4a, X5a, the DAE's
-#       second doubling and the evidence runs were built) stops the script
-#       before it writes anything.
+#       V2_EVIDENCE whose code does not exist (code exists only for the
+#       second seed, the learning-rate check at half length, the DAE's
+#       second doubling and the evidence runs) stops the script before it
+#       writes anything.
 # =============================================================================
 import argparse
 import datetime
@@ -51,10 +48,8 @@ from helpers.load_results import load_results
 from helpers.steady_epoch_seconds import steady_epoch_seconds
 from helpers.write_latex_table import write_latex_table
 
-parser = argparse.ArgumentParser(description="Write the LaTeX tables and number macros of the second report.")
+parser = argparse.ArgumentParser(description="Write the LaTeX tables and number macros of the report.")
 parser.add_argument("--set", default="r18", choices=sorted(config.V2_SETS), help="the headline set")
-parser.add_argument("--second-set", choices=["sm", "v1"], default=None,
-                    help="the set of the second-set tables; default: sm if it is frozen and tested, otherwise v1")
 parser.add_argument("--results", default="results", help="folder of the results files (smoke: smoke_outputs/results)")
 parser.add_argument("--out", default=os.path.join("report", "assets_v2"), help="folder the .tex files are written to")
 args = parser.parse_args()
@@ -64,7 +59,6 @@ if extended_lists_message(vars(config)) is not None:
 
 S = args.set
 records = {(r["group"], r["run_name"]): r for r in load_results(args.results)}
-summaries = {key: record["summary"] for key, record in records.items()}
 by_name = {run_name: record for (group, run_name), record in records.items() if group.startswith("v2_")}
 decisions_dir = os.path.join(os.path.dirname(os.path.abspath(args.results)), "v2_decisions")
 decision_path = os.path.join(decisions_dir, f"{S}.json")
@@ -83,7 +77,7 @@ FRACTIONS = ((1, "One"), (10, "Ten"), (100, "Hundred"))
 MODEL_RUN_START = {"dae": "dae", "ae": "ae", "sup": "scratch"}  # the cell that fills a row's fine-tuning columns
 standard_rows = {(row["kind"], row["model"]): row for row in decisions.get("standard", {}).get("table", [])}
 variant = pilots.get("variant", {})
-# The encoder in play: the final choice once it is stored, before that the rule's outcome (plan 9.7).
+# The encoder in play: the final choice once it is stored, before that the rule's outcome.
 variant_letter = {"resnet18_a": "a", "resnet18_b": "b"}.get(variant.get("encoder") or pilots.get("variant_rule", {}).get("encoder"))
 
 # Labels of every trained model, in the order of the standard's tables.
@@ -97,7 +91,7 @@ for short, dataset_label, _ in DATASETS:
         standard_order.append(("probe", f"{short}_{row}", f"{dataset_label}: probe on {ROW_LABELS[row][0]}"))
 model_labels = {(kind, model): label for kind, model, label in standard_order}
 
-# The lines of the untrained row in the frozen columns of the main tables (amendment 9, decision U8).
+# The lines of the untrained row in the frozen columns of the main tables (V2_UNTRAINED_HEADLINE).
 if not recalibrate:
     untrained_lines = ["random"]
 elif config.V2_UNTRAINED_HEADLINE == "re_estimated":
@@ -112,38 +106,23 @@ written = []
 missing = []
 
 # =============================================================================
-# SECTION 2: Main comparison tables and the second set (tab_main_tiny,
-#            tab_main_cifar, tab_second_set_tiny, tab_second_set_cifar)
-# What: v1's layout: one row per encoder and the test top-1 and top-5 of
+# SECTION 2: Main comparison tables (tab_main_tiny, tab_main_cifar)
+# What: one row per encoder and the test top-1 and top-5 of
 #       k-NN (headline vote), the linear probe and fine-tuning at 1%, 10% and
 #       100%. The supervised row's fine-tuning cells are the from-scratch
 #       cells. The untrained row has one line per statistic in the two frozen
 #       columns ("re-estimated statistics" first, then "default statistics"),
 #       unless V2_UNTRAINED_HEADLINE names one; its fine-tuning columns are
-#       dashes on its first line only. In the headline set a dagger marks a
+#       dashes on its first line only. A dagger marks a
 #       number whose model did not meet the standard: for k-NN the encoder's
 #       own model (the pretraining run; the 100% from-scratch cell for the
 #       supervised row), for the probe the probe, for fine-tuning the cell.
-#       The second set is the sm set when it is frozen and tested (or named
-#       with --second-set sm), otherwise the first version's results.
 #       The headline set's top-1 values also become macros, e.g. \TinyDaeKnn;
-#       both untrained lines get their macros even when U8 shows only one.
-# Why:  the two main tables of the report, and the same layout for the second
-#       set in the appendix (plan 10, 11.2).
+#       both untrained lines get their macros even when the tables show only
+#       one.
+# Why:  the two main tables of the report.
 # =============================================================================
-second_set = args.second_set
-if second_set is None:
-    sm_tested = any(group.startswith("v2_test_") and run_name.startswith("sm_") for group, run_name in records)
-    second_set = "sm" if os.path.exists(os.path.join(decisions_dir, "sm_freeze.json")) and sm_tested else "v1"
-sm_decision_path = os.path.join(decisions_dir, "sm.json")
-sm_standard = {}
-if second_set == "sm" and os.path.exists(sm_decision_path):
-    sm_standard = {(row["kind"], row["model"]): row for row in json.load(open(sm_decision_path)).get("standard", {}).get("table", [])}
-numbers += [("SecondSet", "the small encoder (sm)" if second_set == "sm" else "the first version", None),
-            ("SecondSetIsVOne", "yes" if second_set == "v1" else "no", None)]
-
-table_specs = (("tab_main", S, untrained_lines, standard_rows, True),
-               ("tab_second_set", second_set, ["random"], sm_standard, False))
+table_specs = (("tab_main", S, untrained_lines, standard_rows, True),)
 for prefix, set_name, lines, verdicts, write_macros in table_specs:
     for short, dataset_label, dataset_macro in DATASETS:
         header = [
@@ -152,19 +131,12 @@ for prefix, set_name, lines, verdicts, write_macros in table_specs:
             "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}\\cmidrule(lr){8-9}\\cmidrule(lr){10-11}",
             ["Encoder"] + ["top-1", "top-5"] * 5,
         ]
-        if set_name == "v1":
-            row_names = ["random", "ae", "dae", "sup"]
-        else:
-            row_names = [row for row in frozen_rows(config.V2_ROWS[short], config.V2_SETS[set_name]["BN_RECALIBRATE"])
-                         if row not in ("random", "random_raw") or row in lines]
+        row_names = [row for row in frozen_rows(config.V2_ROWS[short], config.V2_SETS[set_name]["BN_RECALIBRATE"])
+                     if row not in ("random", "random_raw") or row in lines]
         rows = []
         for model in row_names:
-            if set_name == "v1":
-                knn = summaries.get(("knn", f"knn_{short}_{model}"), {})
-                probe = summaries.get(("linear_probe", f"lp_{short}_{model}"), {})
-            else:
-                knn = by_name.get(f"{set_name}_test_knn_{short}_{model}", {}).get("summary", {})
-                probe = by_name.get(f"{set_name}_test_lp_{short}_{model}", {}).get("summary", {})
+            knn = by_name.get(f"{set_name}_test_knn_{short}_{model}", {}).get("summary", {})
+            probe = by_name.get(f"{set_name}_test_lp_{short}_{model}", {}).get("summary", {})
             # The verdicts behind the k-NN and the probe numbers of this row.
             knn_verdict = None
             if model in ("ae", "dae"):
@@ -182,10 +154,7 @@ for prefix, set_name, lines, verdicts, write_macros in table_specs:
             else:
                 for fraction, fraction_macro in FRACTIONS:
                     start = MODEL_RUN_START[model]
-                    if set_name == "v1":
-                        finetune = summaries.get(("finetune", f"ft_{short}_{start}_{fraction}"), {})
-                    else:
-                        finetune = by_name.get(f"{set_name}_test_ft_{short}_{start}_{fraction}", {}).get("summary", {})
+                    finetune = by_name.get(f"{set_name}_test_ft_{short}_{start}_{fraction}", {}).get("summary", {})
                     cells += [finetune.get("test_top1"), finetune.get("test_top5")]
                     marks += [verdicts.get((f"cell {short}", f"{start}_{fraction}"))] * 2
                     if write_macros:
@@ -210,7 +179,7 @@ for prefix, set_name, lines, verdicts, write_macros in table_specs:
         write_latex_table(path, header, rows, "l" + "rr" * 5)
         written.append(path)
 
-# The macros of an untrained line that U8 left out of the main tables, so the
+# The macros of an untrained line that the main tables leave out, so the
 # report text can quote both lines whatever V2_UNTRAINED_HEADLINE says.
 for short, dataset_label, dataset_macro in DATASETS:
     for model in frozen_rows(config.V2_ROWS[short], recalibrate):
@@ -220,7 +189,7 @@ for short, dataset_label, dataset_macro in DATASETS:
             numbers += [(f"{dataset_macro}{ROW_LABELS[model][1]}Knn", knn.get(f"test_{headline}_top1"), 2),
                         (f"{dataset_macro}{ROW_LABELS[model][1]}Probe", probe.get("test_top1"), 2)]
 
-# The note under the main tables when the user named one line of the untrained row (U8).
+# The note under the main tables when V2_UNTRAINED_HEADLINE names one line of the untrained row.
 headline_notes = {
     "both": "",
     "re_estimated": "The untrained row shows the encoder with re-estimated batch-norm statistics; its line with default statistics is in the appendix.",
@@ -231,11 +200,11 @@ numbers += [("UntrainedHeadline", config.V2_UNTRAINED_HEADLINE.replace("_", "-")
 
 # =============================================================================
 # SECTION 3: Ranks under each protocol (tab_ranks.tex)
-# What: v1's table for the headline set: per dataset and evaluation, the rank
+# What: for the headline set: per dataset and evaluation, the rank
 #       of each row by test top-1 (1 = best; equal values share the better
 #       rank); both lines of the untrained row are ranked. A missing value is
 #       left out of the ranking and shown as a dash.
-# Why:  do the protocols agree on which representation is best (v1 A5b)?
+# Why:  do the protocols agree on which representation is best?
 # =============================================================================
 rank_rows = ["random", "random_raw", "ae", "dae", "sup"] if recalibrate else ["random", "ae", "dae", "sup"]
 rows = []
@@ -261,7 +230,7 @@ written.append(path)
 
 # =============================================================================
 # SECTION 4: Paired bootstrap of test top-1 differences (tab_bootstrap.tex)
-# What: v1's table for the headline set. Every test run of the set with saved
+# What: for the headline set. Every test run of the set with saved
 #       predictions marks each test image as correct or not (top-1 class
 #       against the dataset's test labels, with the run's CLASS_LIMIT). Then:
 #       the DAE against the plain AE, both untrained lines and the supervised
@@ -269,8 +238,8 @@ written.append(path)
 #       from scratch, and the DAE against the plain AE, in every fine-tuning
 #       column; both datasets. Each comparison gives the difference with a 95%
 #       interval (BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED), also as macros.
-# Why:  is a difference larger than test-sampling noise alone (v1 A5a)? The
-#       labels file is read as in v1; the test images are not.
+# Why:  is a difference larger than test-sampling noise alone? The test
+#       labels file is read; the test images are not.
 # =============================================================================
 test_labels = {}
 correct = {}
@@ -321,11 +290,11 @@ written.append(path)
 
 # =============================================================================
 # SECTION 5: Best and worst classes of the DAE's probe (tab_per_class.tex)
-# What: v1's table for the headline set: per-class test accuracy of the DAE's
+# What: for the headline set: per-class test accuracy of the DAE's
 #       Tiny-ImageNet probe, the 5 best and the 5 worst classes (ties: the
 #       lower class index first) beside the supervised probe on the same
 #       class; the counts of classes each probe gets entirely wrong as macros.
-# Why:  where the representation helps and where it fails (v1 A5c).
+# Why:  where the representation helps and where it fails.
 # =============================================================================
 with open(os.path.join(config.SPLITS_DIR, "tiny_imagenet_class_names.json")) as f:
     class_names = {entry["index"]: entry for entry in json.load(f)}
@@ -362,7 +331,7 @@ written.append(path)
 # What: test k-NN top-1 and top-5 under the cosine and the exp vote, for every
 #       frozen row of the headline set on both datasets.
 # Why:  the headline vote is one reading of "similarity-weighted"; this table
-#       shows whether the other reading changes the picture (as in v1).
+#       shows whether the other reading changes the picture.
 # =============================================================================
 rows = []
 for short, dataset_label, _ in DATASETS:
@@ -387,8 +356,8 @@ written.append(path)
 #       encoder). Macros per row: the value of h (layer "latent"), and the
 #       best-scoring layer with its value, e.g. \LayerDaeLatent,
 #       \LayerDaeBestLayer, \LayerDaeBestValue.
-# Why:  h is fixed in advance; a better-scoring layer is reported beside it
-#       (plan 11.3 item 6).
+# Why:  h is fixed in advance; a better-scoring layer is reported beside
+#       it.
 # =============================================================================
 layer_rows = frozen_rows(config.V2_ROWS["tiny"], recalibrate)
 layer_names, dimensions = [], {}
@@ -417,13 +386,13 @@ written.append(path)
 
 # =============================================================================
 # SECTION 8: Robustness (tab_robustness.tex)
-# What: v1's table for the headline set, one column per frozen row: clean test
+# What: for the headline set, one column per frozen row: clean test
 #       top-1 of the probe, mean relative top-1 over the seen and the unseen
 #       conditions, then the top-1 under each condition. Written in every run
-#       (a row of dashes without results). Macros as in v1, e.g.
+#       (a row of dashes without results). Macros, e.g.
 #       \RobustDaeUnseen and \RobustDaeCleanCorrect, and the severity pilot's
 #       outcome (\SeverityAllPass).
-# Why:  the bonus result in numbers; the second version always writes the
+# Why:  the bonus result in numbers; the script always writes the
 #       file, so the report includes it without a file test.
 # =============================================================================
 robust_rows = frozen_rows(config.V2_ROWS["tiny"], recalibrate)
@@ -508,7 +477,7 @@ for entry in decisions.get("probe_recipe", {}).values():
     selected_probe["batch_size"].add(str(entry["batch_size"]))
 dae_search, ae_search = search.get("dae"), search.get("ae")
 rows = [
-    ["Encoder", "ResNet-18 variants A and B (variant pilot); the small encoder in the second set",
+    ["Encoder", "ResNet-18 variants A and B (variant pilot)",
      f"{variant['encoder'].replace('_', '-')} ({variant['source']}, {variant['scaling'].replace('_', ' ')})" if variant else None],
     ["Width of $h$", "pooled encoder output, fixed in advance", str(config.V2_SETS[S]["LATENT_DIM"])],
     ["Corruption family (DAE)", "; ".join(family_labels.get(family, family) for family in config.V2_SEARCH_FAMILIES if family != "none")
@@ -543,7 +512,7 @@ written.append(path)
 # =============================================================================
 # SECTION 10: The gaps between rows beside what doubling added (tab_gaps.tex,
 #             tab_gaps_cifar.tex)
-# What: per dataset, four blocks of four lines (plan 10, amendment 8):
+# What: per dataset, four blocks of four lines:
 #       DAE minus plain AE; DAE minus the untrained encoder (frozen columns)
 #       and minus from scratch (fine-tuning columns); plain AE minus the same;
 #       supervised minus DAE (frozen columns only). Lines: (1) the hold-out
@@ -558,7 +527,7 @@ written.append(path)
 #       in line 1 says which (re-estimated or default statistics).
 #       Hold-out values: the k-NN runs of stage frozen (v2_knn), the probes
 #       and cells as their decision keys hold them.
-# Why:  the table that answers the user's bottom line: is a difference
+# Why:  the table that answers the bottom line of the work: is a difference
 #       between two rows larger than what more training could add?
 # =============================================================================
 gain = decisions.get("pretrain_gain", {})
@@ -650,28 +619,27 @@ for short, dataset_label, dataset_macro in DATASETS:
 
 # =============================================================================
 # SECTION 11: The training standard (tab_standard_short.tex, tab_standard.tex)
-# What: from the decision key "standard" (plan 5.4). The short table: one line
+# What: from the decision key "standard". The short table: one line
 #       per trained Tiny-ImageNet model (the AE, the DAE, every cell, every
 #       probe): reported hold-out value, T1 in words, g, met or not. The full
 #       table: every trained model on both datasets: selected rate, T1 with
 #       the length it was established at ("interior, at proxy length" or
 #       "edge, at proxy length"; "at half length" where a proxy-tuned model
 #       was tuned at half length), T2's rise and T3's g with their signs,
-#       T3's threshold ("not doubled: ceiling" where X1's ceiling left the
+#       T3's threshold ("not doubled: ceiling" where the ceiling of the doubles left the
 #       model out; "doubled twice" or "doubled twice: lower bound" for a
-#       model doubled twice, amendment 18, by whether its last pair met T3;
-#       and, amendment 19, "longer run <value>" for a model reported at a
+#       model doubled twice (the second doubling of the DAE), by whether its
+#       last pair met T3; and "longer run <value>" for a model reported at a
 #       shorter run, "doubled: lower bound" for a full run and its double
 #       that fail T3, "double failed" for a cell whose double failed), T4,
 #       the verdict and beside it the stored not_applied list,
 #       and for the AE and the DAE the best epoch and the final-epoch k-NN
-#       (amendment 12). A model without a stored row is a line of dashes.
-#       A model reported at a shorter run under rule R3 (amendment 19) has
+#       A model without a stored row is a line of dashes.
+#       A model reported at a shorter run (the rule for a shorter run) has
 #       its hold-out value marked with a raised s in both tables.
 #       Macros: how many models meet the standard, and the names of those
-#       that do not, that X1 left out, or that were doubled twice (joined
-#       with "; ", because a label holds commas of its own); amendment 19:
-#       the names and values of the models reported at a shorter run, the
+#       that do not, that the ceiling left out, or that were doubled twice (joined
+#       with "; ", because a label holds commas of its own); the names and values of the models reported at a shorter run, the
 #       names and values of the models that had a rerun (tuning run, rerun,
 #       full-length run; "rerun failed" when it failed); for the
 #       DAE and the AE the epochs and best hold-out k-NN of the half, full
@@ -680,13 +648,13 @@ for short, dataset_label, dataset_macro in DATASETS:
 #       and for each of the two, three stored readings: the hold-out clean
 #       reconstruction error at the kept epoch and at the last epoch of the
 #       reported run, and the last-epoch k-NN of the run of half its length.
-# Why:  per trained model, whether the standard was met (plan 11.3 item 2);
+# Why:  per trained model, whether the standard was met;
 #       the three readings give numbers to the report's sentence that an
 #       autoencoder's reconstruction goes on improving while its k-NN falls.
 #       A model doubled twice is reported at its longest run whatever its
 #       value; when its last pair still fails T3 its g is a lower bound, and
-#       the table says so where it gives the threshold (plan 5.4). Rule R3
-#       (plan 5.4, amendment 19) can report a model at a shorter run; the
+#       the table says so where it gives the threshold. The rule for a
+#       shorter run can report a model at a shorter run; the
 #       mark and the longer run's value beside T3's threshold keep both values
 #       of such a model in the tables, and every value is a stored field.
 # =============================================================================
@@ -717,7 +685,7 @@ for kind, model, label in standard_order:
                 threshold_text = (threshold_text or "") + "; not doubled: ceiling"
             if t3.get("doubled_twice"):
                 threshold_text = (threshold_text or "") + ("; doubled twice" if t3.get("met") else "; doubled twice: lower bound")
-            # Amendment 19: the longer run of a model reported at a shorter run, a full run and its double that
+            # The longer run of a model reported at a shorter run, a full run and its double that
             # fail T3, and a cell whose double failed.
             if row.get("R3", {}).get("switched"):
                 threshold_text = (threshold_text or "") + f"; longer run {row['R3']['longest_value']:.2f}"
@@ -732,7 +700,7 @@ for kind, model, label in standard_order:
         not_applied = "; ".join(row.get("not_applied", [])) or "none"
         value, rate = row["value"], f"{row['learning_rate']:g}" if row.get("learning_rate") is not None else None
         if row.get("R3", {}).get("switched") and value is not None:
-            value = f"{value:.2f}$^{{s}}$"  # amendment 19: reported at a shorter run (rule R3)
+            value = f"{value:.2f}$^{{s}}$"  # reported at a shorter run (the rule for a shorter run)
     best_epoch, final_knn = None, None
     if kind == "pretrain":
         best_epoch = pretrain_models.get(model, {}).get("best_epoch")
@@ -762,7 +730,7 @@ numbers += [("StandardModels", len(standard_rows) if standard_rows else None, No
                                                for row in standard_rows.values() if row["T3"].get("left_out")) or "none" if standard_rows else None, None),
             ("StandardDoubledTwiceNames", "; ".join(model_labels.get((row["kind"], row["model"]), row["model"]).replace("_", "\\_")
                                                     for row in standard_rows.values() if row["T3"].get("doubled_twice")) or "none" if standard_rows else None, None)]
-# Amendment 19: the models reported at a shorter run and the models that had a rerun (rule R3), with their stored values.
+# The models reported at a shorter run and the models that had a rerun (the rule for a shorter run), with their stored values.
 shown = lambda value: "--" if value is None else f"{value:.2f}"
 shorter_rows = [row for row in standard_rows.values() if row.get("R3", {}).get("switched")]
 rerun_rows = [row for row in standard_rows.values() if row.get("R3", {}).get("tuning_run")]
@@ -786,7 +754,7 @@ for model, macro in (("dae", "Dae"), ("ae", "Ae")):
                 (f"{macro}Epochs", run_summary.get("final_epoch"), None),
                 (f"{macro}BestValKnn", entry.get("value"), 2),
                 (f"{macro}FinalValKnn", run_summary.get("val_knn_top1"), 2)]
-    # Amendment 18: the shorter lengths of a model doubled twice (half, full, double) and the gain of each length.
+    # The second doubling of the DAE: the shorter lengths of a model doubled twice (half, full, double) and the gain of each length.
     lengths = entry.get("lengths") or [{}, {}, {}, {}]
     for row, name in zip(lengths[:3], ("Half", "Full", "Double")):
         numbers += [(f"{macro}Epochs{name}", row.get("epochs"), None), (f"{macro}Val{name}", row.get("value"), 2)]
@@ -800,14 +768,14 @@ for model, macro in (("dae", "Dae"), ("ae", "Ae")):
 
 # =============================================================================
 # SECTION 12: Over-fitting (tab_overfit.tex)
-# What: from the decision key "standard" (its over-fitting table, plan 5.8):
+# What: from the decision key "standard" (its over-fitting table):
 #       per classifier the clean-training top-1, the hold-out top-1, their gap
 #       (clean training minus hold-out) and the test top-1, at the reported
 #       epoch; per autoencoder the clean-training and the hold-out
 #       reconstruction error and their gap (hold-out minus clean training).
-#       The column heads state the direction of each gap (review D11).
+#       The column heads state the direction of each gap.
 # Why:  both gaps are then positive when a model over-fits; the report reads
-#       over-fitting from this table (plan 11.3 item 5).
+#       over-fitting from this table.
 # =============================================================================
 overfit = decisions.get("standard", {}).get("overfit", [])
 rows = []
@@ -847,11 +815,11 @@ written.append(path)
 #       and their difference: check 1 for the pilot DAEs, the search trials
 #       and the set's AE, DAE and supervised encoder (their _rawbn twins);
 #       check 2 for the pilot's untrained encoders and the set's own untrained
-#       row (S_knn_tiny_random and S_knn_tiny_random_raw). When the user named
-#       one line of the untrained row (U8), the test numbers of the other line
-#       are added here.
-# Why:  plan 5.7: both numbers of each check go into the appendix whatever
-#       they show.
+#       row (S_knn_tiny_random and S_knn_tiny_random_raw). When
+#       V2_UNTRAINED_HEADLINE names one line of the untrained row, the test
+#       numbers of the other line are added here.
+# Why:  both numbers of each check go into the appendix whatever they
+#       show.
 # =============================================================================
 bn_experiment = pilots.get("bn_experiment", {})
 rows = []
@@ -916,12 +884,12 @@ written.append(path)
 #       top-1 of the same run and epoch beside it, K, the DAE's hold-out and
 #       clean-training error, the untrained k-NN, the recorded memory, the
 #       sanity check; then the rule's outcome and the final choice ("variant":
-#       encoder, source, scaling); then the batch measurement of Gate B
-#       (amendment 10): the recorded memory and the steady epoch of
+#       encoder, source, scaling); then the batch measurement: the recorded
+#       memory and the steady epoch of
 #       bc_<v>_dae_b<n> beside those of ab_<v>_dae, and the batch size of the
 #       config of S_alt_dae_batch.
-# Why:  the hours and the encoder were decided on these numbers (plan 5.2,
-#       9.7); the report shows them.
+# Why:  the hours and the encoder were decided on these numbers; the
+#       report shows them.
 # =============================================================================
 rule = pilots.get("variant_rule", {})
 variants = ("resnet18_a", "resnet18_b")
@@ -979,7 +947,7 @@ written.append(path)
 #       batch, augmentation, the final-epoch hold-out and clean-training
 #       reconstruction errors, the final-epoch k-NN with re-estimated and with
 #       as-trained statistics, and the best-epoch k-NN with its epoch, the
-#       value every selection read (amendment 12). A star marks what was
+#       value every selection read. A star marks what was
 #       selected. Also the Spearman correlations of the required plot as
 #       macros (final-epoch pairs; search trials and all points).
 # Why:  the appendix shows the whole tuning of the autoencoders.
@@ -1063,8 +1031,8 @@ numbers += [("NumTrials", len(search.get("trials", [])) if search else None, Non
 # SECTION 16: Learning rates and alternatives (tab_lr.tex, tab_alternatives.tex)
 # What: tab_lr: per trained model every rate tried with its value (the
 #       selected one starred) and whether it is interior; the values of the
-#       two autoencoders are best-epoch k-NN (amendment 12). Under X5a a
-#       further line gives the scratch 100% Tiny-ImageNet cell's three
+#       two autoencoders are best-epoch k-NN. With the learning-rate check at
+#       half length a further line gives the scratch 100% Tiny-ImageNet cell's three
 #       half-length rates of "ft_half_lr_tiny" ("at half length").
 #       tab_alternatives:
 #       per model the base and each alternative with its hold-out value, its
@@ -1072,7 +1040,7 @@ numbers += [("NumTrials", len(search.get("trials", [])) if search else None, Non
 #       probes the gap is clean-training minus hold-out top-1, for the two
 #       autoencoders hold-out minus clean-training reconstruction error (it
 #       does not enter their rule). The column head states both directions.
-# Why:  the tuning records of plan 10 (review D11 for the directions).
+# Why:  the tuning records, with the direction of each gap.
 # =============================================================================
 lr_sources = [("pretrain", model, entry) for model, entry in pretrain_lr.items()]
 for short, _, _ in DATASETS:
@@ -1126,7 +1094,7 @@ write_latex_table(path, [["Model", "Setting", "Hold-out", "Gap: clean training $
 written.append(path)
 
 # =============================================================================
-# SECTION 16b: The second seed (tab_seeds.tex, X4a only)
+# SECTION 16b: The second seed (tab_seeds.tex, only with the second seed)
 # What: written only when V2_SECOND_SEED lists "ae_dae". One row per measure:
 #       hold-out k-NN on Tiny-ImageNet (S_knn_tiny_M against
 #       S_knn_tiny_M_s43, headline vote) and the hold-out top-1 of the
@@ -1135,7 +1103,7 @@ written.append(path)
 #       DAE at seed 42, seed 43 and their difference (43 minus 42); the same
 #       for the plain AE; then DAE minus AE at seed 42 and at seed 43. A
 #       missing number is a dash.
-# Why:  plan 8.3 and 10: whether the difference between the AE and the DAE
+# Why:  whether the difference between the AE and the DAE
 #       is larger than the difference between two seeds of the same model.
 #       Seed 42 is read from the full-length probe, not from a double, so
 #       both seeds are compared at the same length.
@@ -1177,7 +1145,7 @@ if "ae_dae" in config.V2_SECOND_SEED:
     written.append(path)
 
 # =============================================================================
-# SECTION 16c: The evidence runs (tab_evidence.tex, amendment 19)
+# SECTION 16c: The evidence runs (tab_evidence.tex)
 # What: written only when V2_EVIDENCE lists "sup_strong". Seven rows: for
 #       Tiny-ImageNet the reported from-scratch 100% cell, the evidence run
 #       S_evidence_tiny_sup_strong, its double
@@ -1194,8 +1162,8 @@ if "ae_dae" in config.V2_SECOND_SEED:
 #       written (a dash when the run has no result or the runs are switched
 #       off): the hold-out and the clean-training top-1 of the three evidence
 #       runs. An evidence run without a result joins the missing list.
-# Why:  the three runs are hold-out-only evidence (the user's "Yes, all
-#       three" of 2/12): whether the from-scratch model, trained with the
+# Why:  the three runs are hold-out-only evidence (the author's decision
+#       of 2 December): whether the from-scratch model, trained with the
 #       strong augmentation, closes its distance to the DAE start, and at
 #       what over-fitting. No key that starts with test_ is read: the
 #       evidence runs have no test read.
@@ -1248,7 +1216,7 @@ for name, macro in ((f"{S}_evidence_tiny_sup_strong", "EvidenceTinyStrongFull"),
 #       and the compute hours of the set and of the pilots; then every
 #       collected number as one \newcommand, "--" when it is missing.
 # Why:  the report's sentences use only these macros, so no number in the
-#       text is typed by hand (check V5.3) and every macro exists at every
+#       text is typed by hand and every macro exists at every
 #       stage. A negative number gets a typeset minus sign.
 # =============================================================================
 numbers += [("StandardFlatMaxRise", config.STANDARD_FLAT_MAX_RISE, 1),
@@ -1335,8 +1303,8 @@ if variant_letter and not batch_record:
 print(f"missing results or decisions ({len(missing)}): " + (", ".join(missing) if missing else "none"))
 
 # =============================================================================
-# SECTION 19: Test discipline (plan 5.10, 10)
-# What: for the headline set (and the sm set when it is the second set): the
+# SECTION 19: Test discipline
+# What: for the headline set: the
 #       freeze file must exist; the SHA-256 of the set's decision file must
 #       equal decision_sha256 in it; at least one test result of the set must
 #       exist; every test result (groups v2_test_*, run names starting with
@@ -1347,7 +1315,7 @@ print(f"missing results or decisions ({len(missing)}): " + (", ".join(missing) i
 #       written, so a failing check never leaves the assets half written.
 # =============================================================================
 problems = []
-for set_name in [S] + (["sm"] if second_set == "sm" else []):
+for set_name in [S]:
     freeze_path = os.path.join(decisions_dir, f"{set_name}_freeze.json")
     tests = [record for (group, run_name), record in records.items() if group.startswith("v2_test_") and run_name.startswith(f"{set_name}_")]
     if not os.path.exists(freeze_path):

@@ -1,13 +1,14 @@
 helpers/shorter_run_candidate.py
 
 PURPOSE
-shorter_run_candidate(t3_entry, doubled, margin) says whether rule R3 asks
-for a rerun of a model's half-length run, and returns that run's name, or
-None.
+shorter_run_candidate(t3_entry, doubled, margin) says whether the rule for a
+shorter run asks for a rerun of a model's half-length run, and returns that
+run's name, or None.
 
 WHERE IT FITS
-Rule R3 (plan section 5.4, amendment 19, the user's "Yes, all three" of
-2/12): a model that was not doubled is compared with its half-length run.
+The rule for a shorter run (added on 2 December, after hold-out values had
+been seen and before the test read, as the report states): a model that was
+not doubled is compared with its half-length run.
 That run was a tuning run and kept no weights, so when it is higher than
 the full run by the margin SHORTER_RUN_MARGIN it is trained once more, with
 its weights kept, as <full run>_short, and the rerun's own value decides
@@ -39,7 +40,7 @@ then for a missing value, then for a half-length run that is not higher by
 the margin; otherwise it returns the half-length run's name.
 
 WHY IT IS DONE THIS WAY
-- "Higher by the margin" is written the same way everywhere in rule R3
+- "Higher by the margin" is written the same way everywhere in the rule
   (A >= B + margin - 1e-9, the tolerance of select_alternative), so a value
   exactly at the margin counts as higher on every machine.
 - One function decides which reruns exist, so the configs, the decisions

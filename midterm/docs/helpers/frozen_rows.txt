@@ -8,9 +8,10 @@ right after "random" when the set re-estimates batch-norm statistics.
 
 WHERE IT FITS
 make_configs_v2.py uses it in the probe stages and in stages frozen and
-test; decide_v2.py uses it for the probe models and in budget. With
-BN_RECALIBRATE true, row random_raw reads encoders/<S>_random_init_rawbn.pt
-(amendment 9 of the plan). It uses no other file.
+test; decide_v2.py uses it for the probe models and in budget;
+make_tables_v2.py uses it for the rows of its tables of frozen evaluations.
+With BN_RECALIBRATE true, row random_raw reads
+encoders/<S>_random_init_rawbn.pt. It uses no other file.
 
 INPUTS
 rows:        a list of row names, for example ["random", "ae", "dae", "sup"].

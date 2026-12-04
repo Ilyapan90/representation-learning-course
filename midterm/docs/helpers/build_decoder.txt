@@ -2,8 +2,8 @@ helpers/build_decoder.py
 
 PURPOSE
 build_decoder(encoder_name, feature_dim) returns the decoder of an
-autoencoder, chosen to match its encoder: the first version's mirror decoder
-for the two small encoders, a light upsampling decoder for ResNet-18.
+autoencoder, chosen to match its encoder: a mirror decoder for the two small
+encoders, a light upsampling decoder for ResNet-18.
 
 WHERE IT FITS
 DenoisingAutoEncoder (model.py) builds its encoder with build_encoder and
@@ -31,12 +31,12 @@ decoder; the ResNet decoder's four blocks are added in a loop over the
 channel counts.
 
 WHY IT IS DONE THIS WAY
-- The small decoder has exactly v1's layers in v1's order (it was written
-  inline in model.py before), so under the same seed its random starting
-  weights are unchanged and a v1 run trains exactly as before (check V1.10).
+- The small decoder mirrors the small encoder: its linear layer undoes the
+  encoder's linear layer, and its two transposed convolutions undo the
+  encoder's two stride-2 convolutions.
 - The ResNet decoder reads h itself, the pooled 512 numbers, so the loss
-  trains the very vector every evaluation measures (plan section 5.3). It is
-  the decoder that was timed on this Mac.
+  trains the very vector every evaluation measures. It is the decoder that
+  was timed on this Mac.
 - The last layer has no activation: the target is the normalised image,
   whose values are not limited to (0, 1).
 

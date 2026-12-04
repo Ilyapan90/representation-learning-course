@@ -23,11 +23,11 @@ from helpers.extract_features import extract_features
 #       hold-out images, in batches of FEATURE_BATCH_SIZE on `device`.
 #       Returns {"train": [N_train, D], "val": [N_val, D], "mean": [D],
 #       "std": [D]}: CPU tensors in the datamodule's order; mean and std are
-#       those of the training features, std floored at 1e-6 as in the first
-#       version's probe scaling.
+#       those of the training features, std floored at 1e-6 as in the
+#       probe's own scaling (helpers/build_model.py).
 # Why:  a linear probe trains only its head, so h of an image is the same in
 #       every epoch and for every learning rate. Computing it once turns a
-#       14-second epoch into under a second (plan section 5.9). The datamodule
+#       14-second epoch into under a second. The datamodule
 #       must already be set up; it is not changed here (train.py switches it
 #       to the cache with use_feature_cache).
 # =============================================================================

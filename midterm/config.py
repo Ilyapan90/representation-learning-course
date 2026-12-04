@@ -3,11 +3,12 @@
 This is a plain module of upper-case constants, as in the course (lec6/config.py).
 A run never edits this file. Each run has its own YAML file under configs/ that
 names only the settings that differ from these defaults; helpers/load_config.py
-merges the two. Run settings are read by train.py for the run at hand. Recipe
-settings are read by make_configs.py when it writes the config files.
-Sections 11 to 13 hold the settings of the second version (v2): its run
-settings, whose defaults reproduce the first version exactly, and the recipes,
-thresholds and toy values read by make_configs_v2.py and decide_v2.py.
+merges the two. Run settings are read by train.py and its helpers for the run
+at hand. Recipes, thresholds and toy values are read by make_configs_v2.py when
+it writes the config files and by decide_v2.py when it applies a decision rule;
+run_chain.py, run_smoke.py, make_tables_v2.py and make_figures_v2.py read some
+of them too. Sixteen settings of sections 7 and 8 are read by no script; their
+notes say why they are kept.
 """
 
 # =============================================================================
@@ -17,10 +18,10 @@ thresholds and toy values read by make_configs_v2.py and decide_v2.py.
 #       leaves one out. The name labels the results file, the log, the
 #       TensorBoard folder and any saved weights.
 # =============================================================================
-RUN_NAME = None  # unique name, for example "tune_r0_mask4"
-GROUP = None  # sub-folder for results and logs: "tuning", "final", "finetune", ...
+RUN_NAME = None  # unique name, for example "r18_dae_full"
+GROUP = None  # sub-folder for results and TensorBoard logs: "v2_search", "v2_pretrain", "v2_ft_tiny", ...
 # One of: "pretrain", "random_init", "linear_probe", "finetune", "knn",
-# "layer_check", "retrieval", "robustness"
+# "layer_check", "retrieval", "robustness", "test_classifier"
 MODE = None
 
 # =============================================================================
@@ -44,8 +45,7 @@ BOOTSTRAP_RESAMPLES = 2000
 # What: where data and outputs live, and which device and precision to use.
 # Why:  DATA_DIR and SPLITS_DIR are relative to midterm/. Everything a run
 #       writes, and every weight file it reads, is relative to OUTPUT_ROOT, so a
-#       smoke or pilot run (OUTPUT_ROOT "smoke_outputs" or "pilot_outputs")
-#       cannot touch a real result.
+#       toy run (OUTPUT_ROOT "smoke_outputs") cannot touch a real result.
 # =============================================================================
 DATA_DIR = "dataset"  # image caches and the CIFAR-100 download (not committed)
 SPLITS_DIR = "splits"  # split files and channel statistics (committed)
@@ -80,23 +80,23 @@ USE_TEST_SPLIT = False  # unlocks the test split (final evaluation configs only)
 # Why:  a config file overrides only what differs from these, so each file
 #       stays short and the exact values end up in the run's results file.
 # =============================================================================
-LATENT_DIM = 64  # width of h, the course's value. Every encoder must use the same value.
-BATCH_SIZE = 256  # training and validation batch size of this run
-LEARNING_RATES = [0.001]  # pretrain needs exactly one; classifier modes try each and keep the best
+LATENT_DIM = 64  # width of h of the small encoders, the course's value; the set r18 uses 512 (V2_SETS)
+BATCH_SIZE = 256  # batch size of this run (also of validation and test unless EVAL_BATCH_SIZE is set)
+LEARNING_RATES = [0.001]  # each is trained and the best kept; several in pretrain need SAVE_ENCODER and RESUME off
 NUM_EPOCHS = 10  # maximum number of epochs
 VAL_EVERY_N_EPOCHS = 1  # validation interval
 EARLY_STOPPING_PATIENCE = 5  # classifier modes: validation checks without improvement before stopping
-AUGMENT = False  # random crop and flip (fine-tuning only)
-AUGMENT_PADDING = 4  # pixels of padding for the random crop
+AUGMENT = False  # augment the training batches with AUGMENT_KIND (section 11)
+AUGMENT_PADDING = 4  # pixels of padding for the padded random crop ("crop_flip")
 CORRUPTION = "none"  # "none", "gaussian", "mask" or "salt_pepper"
 CORRUPTION_STRENGTH = 0.0  # sigma (gaussian) or fraction (mask, salt_pepper), in pixel units
 MASK_PATCH_SIZE = 1  # 1, 4 or 8
 SAVE_ENCODER = False  # pretrain: save the best-validation-k-NN encoder as encoders/<RUN_NAME>.pt
 IMAGE_LOG_EVERY_N_EPOCHS = 10  # reconstruction image grids in TensorBoard
 ENCODER_PATH = None  # encoder file a classifier or evaluation run loads
-SAVE_ENCODER_AS = None  # finetune: also save the fine-tuned encoder alone under this path
+SAVE_ENCODER_AS = None  # finetune: also save the encoder alone under this path; random_init: its file
 ENCODER_PATHS = {}  # retrieval: display name -> encoder file
-CLASSIFIER_PATH = None  # robustness: the saved linear-probe classifier
+CLASSIFIER_PATH = None  # robustness and test_classifier: the saved classifier file
 
 # =============================================================================
 # SECTION 6: k-NN evaluation
@@ -113,16 +113,20 @@ KNN_CHUNK_SIZE = 1000  # queries per similarity chunk (1000 x 90,000 floats = 36
 
 # =============================================================================
 # SECTION 7: Recipes for the hyperparameter search and pretraining
-# What: the values make_configs.py uses when it writes the pretraining configs.
-# Why:  a recipe is changed here and the configs are regenerated, so each
-#       run's own file always states the exact values that run used.
-#       Proxy (10 epochs) is the tuning setting, full (50 epochs) the setting
-#       of the final models.
+# What: PROXY_EPOCHS, the length of the autoencoder runs of the batch-norm
+#       pilot, which make_configs_v2.py reads; then FULL_EPOCHS,
+#       PRETRAIN_BATCH_SIZE, TUNING_ROUNDS, TUNING_FAMILIES, TUNING_LR_RANGE
+#       and TUNING_STRENGTH_RANGES, which no script of this folder reads. The
+#       search and pretraining use the V2_ recipes of section 12.
+# Why:  the six unread values are kept as they were at the freeze, so
+#       every setting keeps its value of the freeze; every results file
+#       records them with the run's other settings, and SMOKE_OVERRIDES
+#       names two of them.
 # =============================================================================
-PROXY_EPOCHS = 10  # epochs of a tuning trial
-FULL_EPOCHS = 50  # epochs of a final pretraining run
+PROXY_EPOCHS = 10  # epochs of the autoencoder runs of the batch-norm pilot
+FULL_EPOCHS = 50  # read by no script
 PRETRAIN_BATCH_SIZE = 256
-TUNING_ROUNDS = 5  # trials per family
+TUNING_ROUNDS = 5  # read by no script
 # Family -> [corruption, mask patch size]
 TUNING_FAMILIES = {
     "none": ["none", 1],
@@ -141,9 +145,12 @@ TUNING_STRENGTH_RANGES = {  # sampled uniformly
 
 # =============================================================================
 # SECTION 8: Recipes for the linear probe and fine-tuning
-# What: the values make_configs.py uses when it writes the classifier configs.
-# Why:  every model, the from-scratch baseline included, gets the same grid
-#       and the same epoch limits, so no model is favoured by its tuning.
+# What: ten settings of the probes and the fine-tuning cells that no script
+#       of this folder reads. The probes and the cells use V2_PROBE, V2_FT
+#       and V2_EPOCHS of section 12.
+# Why:  they are kept as they were at the freeze, so every setting keeps
+#       its value of the freeze; every results file records them with the
+#       run's other settings, and SMOKE_OVERRIDES names four of them.
 # =============================================================================
 PROBE_BATCH_SIZE = 256
 PROBE_LEARNING_RATES = [0.001]
@@ -160,8 +167,9 @@ FINETUNE_VAL_EVERY = {1: 5, 10: 2, 100: 1}  # per label fraction
 # SECTION 9: Recipes for the layer check, retrieval and the robustness test
 # What: the candidate layers for h, the size of the retrieval grid, and the
 #       corruptions of the bonus robustness test.
-# Why:  these are fixed in advance and not tuned. The seen-corruption values
-#       are filled in by make_configs.py bonus from results/selection.json.
+# Why:  these are fixed in advance and not tuned. SEEN_CORRUPTION and
+#       SEEN_STRENGTH stay None here: make_configs_v2.py writes the DAE's
+#       values into the robustness configs it writes.
 # =============================================================================
 LAYER_CANDIDATES = ["conv1_pool4", "conv2_pool4", "conv2_gap", "latent"]
 RETRIEVAL_NUM_QUERIES = 8
@@ -180,9 +188,13 @@ ROBUSTNESS_SEVERITIES = {  # the four corruption families no model was trained o
 # =============================================================================
 # SECTION 10: Smoke overrides
 # What: the settings that shrink every stage to a toy problem.
-# Why:  make_configs.py --smoke applies these on top of the defaults, so the
-#       smoke path runs the real run list with the real code, only smaller,
-#       and writes everything under smoke_outputs/.
+# Why:  make_configs_v2.py, decide_v2.py and run_chain.py apply these with
+#       --smoke on top of the defaults (and SMOKE_OVERRIDES_V2 of section 13
+#       on top of them), so the toy path runs the real run list with the real
+#       code, only smaller, and writes everything under smoke_outputs/. Six
+#       entries (TUNING_ROUNDS, FULL_EPOCHS, PROBE_MAX_EPOCHS,
+#       FINETUNE_MAX_EPOCHS, FINETUNE_VAL_EVERY, FINETUNE_LEARNING_RATES)
+#       shrink settings that no script reads; they are kept as at the freeze.
 # =============================================================================
 SMOKE_OVERRIDES = {
     "OUTPUT_ROOT": "smoke_outputs",
@@ -199,17 +211,18 @@ SMOKE_OVERRIDES = {
 }
 
 # =============================================================================
-# SECTION 11: Second version - new run settings
-# What: the settings of one run that the second version (v2) adds: which
-#       encoder, the optimiser and its schedule, the strong augmentation,
-#       batch-norm re-estimation, the clean training pass, and a few switches
-#       for later packages (cached features, resume, the freeze file).
-# Why:  every default reproduces the first version exactly, so a config that
-#       names none of them runs as before (plan section 7.1). They are all
-#       defined now, because load_config rejects a key that this file does
-#       not define, and this file must not change while a chain runs.
+# SECTION 11: Run settings of the encoder, the optimiser and the safeguards
+# What: more settings of one run: which encoder, the optimiser and its
+#       schedule, the choice of augmentation, batch-norm re-estimation, the
+#       clean training pass, and switches for cached probe features, kept
+#       weights, the learning-rate extension, resume and the freeze file.
+# Why:  the defaults are the plain choices (the course's small encoder, Adam
+#       at a constant rate, padded random crop and flip, no re-estimation,
+#       no clean training pass), so a config names only what it changes.
+#       load_config rejects a key that this file does not define, and this
+#       file must not change while a chain runs.
 # =============================================================================
-ENCODER = "small"  # "small" (v1), "small_bn", "resnet18_a" or "resnet18_b"
+ENCODER = "small"  # "small" (the course's small encoder), "small_bn", "resnet18_a" or "resnet18_b"
 FEATURE_BATCH_SIZE = 1024  # batch size of every feature extraction outside a training step
 EVAL_BATCH_SIZE = None  # batch size of the validation and test loaders; None means BATCH_SIZE
 OPTIMIZER = "adam"  # "adam" or "sgd"
@@ -217,7 +230,7 @@ MOMENTUM = 0.9  # SGD only
 WEIGHT_DECAY = 0.0  # passed to the optimiser; applies to all trainable parameters
 LR_SCHEDULE = "constant"  # "constant" or "cosine", stepped every optimisation step
 WARMUP_FRACTION = 0.0  # share of all optimisation steps spent on linear warm-up
-AUGMENT_KIND = "crop_flip"  # what AUGMENT applies: "crop_flip" (v1) or "rrc_flip" (random resized crop and flip)
+AUGMENT_KIND = "crop_flip"  # what AUGMENT applies: "crop_flip" (padded random crop and flip) or "rrc_flip" (random resized crop and flip)
 RRC_SCALE_MIN = 0.25  # smallest area share of the random resized crop
 RRC_SCALE_MAX = 1.0  # largest area share of the random resized crop
 BN_RECALIBRATE = False  # evaluate and save frozen encoders with re-estimated batch-norm statistics
@@ -233,18 +246,20 @@ REQUIRE_FREEZE_FILE = None  # path of a freeze file; the run refuses to start wi
 # EARLY_STOPPING_PATIENCE (section 5) may also be None: no early stopping.
 
 # =============================================================================
-# SECTION 12: Second version - recipes, thresholds and lists
-# What: the values that make_configs_v2.py writes into the v2 config files
-#       and that decide_v2.py applies (plan section 7.2). Values marked
-#       PROVISIONAL may still change before the stage that first uses them.
+# SECTION 12: Recipes, decision thresholds and lists of the sets r18 and sm
+# What: the values that make_configs_v2.py writes into the config files of
+#       the sets and that decide_v2.py applies; run_chain.py, run_smoke.py,
+#       make_tables_v2.py and make_figures_v2.py read some of them. Every
+#       value is the one in force at the freeze (v2_decisions/r18_freeze.json).
 # Why:  a recipe or a threshold is changed here and the configs are written
 #       again, so each run's own file states the exact values that run used,
 #       and each decision rule reads its threshold from one place.
-#       The four settings after ALTERNATIVE_MARGIN are amendment 19 (the
-#       user's "Yes, all three" of 2/12): one doubling of the CIFAR-100
-#       few-label cells that fail T3, rule R3 (a shorter run that is higher
-#       by SHORTER_RUN_MARGIN is the reported one), the three hold-out-only
-#       evidence runs, and the list of reruns or doubles that failed.
+#       The four settings after ALTERNATIVE_MARGIN come from the decision of
+#       2 December that the report's Compute section states: one doubling of
+#       the CIFAR-100 few-label cells that fail T3, the rule for a shorter
+#       run (a shorter run that is higher by SHORTER_RUN_MARGIN is the
+#       reported one), the three hold-out-only evidence runs, and the list of
+#       reruns or doubles that failed.
 # =============================================================================
 # The block of settings every config of a set carries. For "r18" the encoder
 # is replaced by the final choice of the pilots (pilots.json: variant).
@@ -254,7 +269,7 @@ V2_SETS = {
     "sm": {"ENCODER": "small", "LATENT_DIM": 64, "FEATURE_BATCH_SIZE": 1024, "EVAL_BATCH_SIZE": None,
            "BN_RECALIBRATE": False},
 }
-# Epochs, as [tune, half, full, validate every] (PROVISIONAL). Keys of "ft" are label fractions.
+# Epochs, as [tune, half, full, validate every]. Keys of "ft" are label fractions.
 V2_EPOCHS = {
     "r18": {
         "pretrain": [5, 15, 30, 1],
@@ -269,7 +284,7 @@ V2_EPOCHS = {
         "probe": [50, 50, 100, 1],
     },
 }
-# The search of the autoencoders (PROVISIONAL). Family -> [corruption, mask patch size].
+# The search of the autoencoders. Family -> [corruption, mask patch size].
 V2_SEARCH_ROUNDS = 3
 V2_SEARCH_FAMILIES = {
     "none": ["none", 1],
@@ -279,7 +294,7 @@ V2_SEARCH_FAMILIES = {
 }
 V2_SEARCH_LR_RANGE = [0.0002, 0.005]  # sampled log-uniformly
 V2_SEARCH_STRENGTH_RANGES = {"gaussian": [0.1, 0.8], "mask": [0.25, 0.75]}  # sampled uniformly
-# Recipe of pretraining (PROVISIONAL). Batch sizes are [base, alternative] per set.
+# Recipe of pretraining. Batch sizes are [base, alternative] per set.
 V2_PRETRAIN = {
     "OPTIMIZER": "adam",
     "WEIGHT_DECAY": 0.0,
@@ -288,7 +303,7 @@ V2_PRETRAIN = {
     "batch_sizes": {"r18": [128, 256], "sm": [256, 128]},
     "bracket_ratio": 3.0,
 }
-# Recipe of the cells (PROVISIONAL). Keys of the inner maps are label fractions.
+# Recipe of the cells. Keys of the inner maps are label fractions.
 # Weight decays are [base, low, high]; batch sizes are [base, alternative].
 V2_FT = {
     "OPTIMIZER": "sgd",
@@ -302,12 +317,12 @@ V2_FT = {
                      100: ["wdlow", "wdhigh", "batch"]},
     "half_augmentations": ["light", "strong"],
 }
-# Used for the "sm" cells only if the pilot decides on Adam (PROVISIONAL, an assumption of the plan).
+# Used for the "sm" cells only if the batch-norm pilot decides on Adam.
 V2_FT_ADAM = {
     "learning_rates": [0.0003, 0.001, 0.003],
     "weight_decays": {1: [0.0, 0.00005, 0.0005], 10: [0.0, 0.00005, 0.0005], 100: [0.0, 0.00005, 0.0005]},
 }
-# Recipe of the linear probes (PROVISIONAL).
+# Recipe of the linear probes.
 V2_PROBE = {
     "OPTIMIZER": "sgd",
     "MOMENTUM": 0.9,
@@ -324,63 +339,64 @@ V2_CELLS = {
     "cifar": {"dae": [1, 10, 100], "ae": [1, 10, 100], "scratch": [1, 10, 100]},
 }
 V2_ROWS = {"tiny": ["random", "ae", "dae", "sup"], "cifar": ["random", "ae", "dae", "sup"]}
-# Settings fixed at the user gate (Gate B), from the user's answers.
-V2_ENCODER_CHOICE = "rule"  # "rule" (the pilot rule's outcome), "resnet18_a" or "resnet18_b"
+# Choices of scope and procedure.
+V2_ENCODER_CHOICE = "rule"  # "rule" (the variant rule's outcome), "resnet18_a" or "resnet18_b"
 V2_EPOCH_SCALING = "equal_time"  # "equal_time" or "equal_epochs"; matters only for resnet18_b
-V2_PRETRAIN_EXTRA_DOUBLINGS = 1  # 1 if the user chooses X1
-V2_FT_EXTRA_DOUBLINGS = 1  # 1 if the user chooses X1
-V2_PROBE_EXTRA_DOUBLINGS = 1  # a failing probe is doubled in the core tier
-# The user's decision of 1/12 (amendment 18): one more doubling of a listed autoencoder after its double failed T3
-# (4 x the full length, reported whatever its value). Allowed values [] and ["dae"]; outside X1's ceiling.
+V2_PRETRAIN_EXTRA_DOUBLINGS = 1  # 1: an autoencoder that fails T3 is doubled once, within V2_X1_CEILING_HOURS
+V2_FT_EXTRA_DOUBLINGS = 1  # 1: a fine-tuning cell that fails T3 is doubled once, within V2_X1_CEILING_HOURS
+V2_PROBE_EXTRA_DOUBLINGS = 1  # 1: a probe that fails T3 is doubled once, outside the ceiling
+# The second doubling of the DAE: one more doubling of a listed autoencoder after its double failed T3
+# (4 x the full length, reported whatever its value). Allowed values [] and ["dae"]; outside the ceiling of the doubles.
 V2_PRETRAIN_SECOND_DOUBLE = ["dae"]
-V2_X1_CEILING_HOURS = 6  # hours approved for X1; None means no ceiling
-V2_TRANSFER_PROCEDURE = "reduced"  # "reduced", or "full" for X3
-V2_SECOND_SEED = ["ae_dae"]  # X4: [] or ["ae_dae"] (X4a, built); "sup" (X4b) is not built and stops the scripts
-V2_HALF_LENGTH_LR = ["sup"]  # X5: [] or ["sup"] (X5a, built); "ae_dae" (X5b) is not built and stops the scripts
-V2_UNTRAINED_HEADLINE = "both"  # U8: "both", "re_estimated" or "default"; read only by make_tables_v2.py
-# The variant pilot (PROVISIONAL): minutes per run kind, and the two supervised learning rates.
+V2_X1_CEILING_HOURS = 6  # the ceiling of the doubles: the hours allowed for the doubles of autoencoders and cells; None means no ceiling
+V2_TRANSFER_PROCEDURE = "reduced"  # CIFAR-100 cells: "reduced" (learning rate only) or "full" (every tuning step)
+V2_SECOND_SEED = ["ae_dae"]  # the second seed: [] or ["ae_dae"]; any other value (such as "sup") has no code and stops the scripts
+V2_HALF_LENGTH_LR = ["sup"]  # the learning-rate check at half length: [] or ["sup"]; any other value has no code and stops the scripts
+V2_UNTRAINED_HEADLINE = "both"  # untrained row of the tables: "both", "re_estimated" or "default"; read only by make_tables_v2.py
+# The variant pilot: minutes per run kind, and the two supervised learning rates.
 V2_VARIANT_MINUTES = {"sup": 20, "dae": 30}
 V2_VARIANT_LEARNING_RATES = [0.05, 0.2]
-# The batch-norm experiment (PROVISIONAL), and the accuracies whose first epoch it reports.
+# The batch-norm experiment, and the accuracies whose first epoch it reports.
 V2_BN_EXPERIMENT = {
     "epochs": 15,
     "learning_rates": {"sgd": [0.0125, 0.05, 0.2, 0.8], "adam": [0.0001, 0.0004, 0.0016, 0.0064]},
 }
 BN_TARGETS = [15.0, 25.0]
-# A copy of ROBUSTNESS_SEVERITIES, written into every v2 robustness config, so v1's own setting never changes.
+# A copy of ROBUSTNESS_SEVERITIES, written by make_configs_v2.py into every robustness config of a set.
 V2_ROBUSTNESS_SEVERITIES = {name: list(values) for name, values in ROBUSTNESS_SEVERITIES.items()}
-# The training standard (PROVISIONAL): T2 flat end and T3 small gain from doubling.
+# The training standard: T2 flat end and T3 small gain from doubling.
 STANDARD_FLAT_WINDOW = 0.10
 STANDARD_FLAT_MAX_RISE = 0.5
 STANDARD_DOUBLING_MAX_GAIN_ABS = 0.5
 STANDARD_DOUBLING_MAX_GAIN_REL = 0.04
-# What counts as a tie when a setting is chosen among a base and its alternatives (PROVISIONAL).
+# What counts as a tie when a setting is chosen among a base and its alternatives.
 ALTERNATIVE_MARGIN = 0.3
 V2_FT_TRANSFER_EXTRA_DOUBLINGS = 1  # reduced CIFAR-100 procedure: 1 = a few-label cell that fails T3 is doubled once; 0 = never
-SHORTER_RUN_MARGIN = ALTERNATIVE_MARGIN  # rule R3: a shorter run is reported when it is higher by at least this (the same 0.3)
+SHORTER_RUN_MARGIN = ALTERNATIVE_MARGIN  # the rule for a shorter run: it is reported when higher by at least this (the same 0.3)
 V2_EVIDENCE = ["sup_strong"]  # [] or ["sup_strong"]: three hold-out-only runs from scratch with the strong augmentation
-V2_FAILED_RUNS = []  # reruns and cells' doubles whose every learning rate diverged (R27); set on the user's word only
-# The variant rule and the stop rules of the recipe pilot (PROVISIONAL).
+V2_FAILED_RUNS = []  # reruns and cells' doubles whose every learning rate diverged; set by hand only
+# The variant rule and the stop rules of the recipe pilot.
 VARIANT_MIN_GAIN = 1.0
 VARIANT_MAX_LOSS = 0.5
 PILOT_MIN_SUPERVISED_TOP1 = 30.0
 PILOT_MIN_KNN_MARGIN = 1.0
 
 # =============================================================================
-# SECTION 13: Second version - smoke overrides
-# What: the values that shrink the second version to a toy problem, applied
+# SECTION 13: Smoke overrides of the recipes and thresholds of section 12
+# What: the values that shrink the sets' recipes to a toy problem, applied
 #       on top of SMOKE_OVERRIDES (10 classes, smoke_outputs/) by
-#       make_configs_v2.py --smoke and decide_v2.py --smoke (plan section 7.4).
+#       make_configs_v2.py, decide_v2.py and run_chain.py with --smoke.
 # Why:  the toy path runs the real run list through the real code, only
 #       smaller. Thresholds that would let toy numbers stop the chain or
 #       change the list of toy runs are set far out of reach.
 #       V2_ENCODER_CHOICE, V2_PRETRAIN_EXTRA_DOUBLINGS, V2_TRANSFER_PROCEDURE,
 #       V2_HALF_LENGTH_LR, V2_SECOND_SEED and V2_PRETRAIN_SECOND_DOUBLE are
 #       deliberately not overridden: the toy run uses the real values, so it
-#       takes the paths of X5a, X4a and the DAE's second doubling exactly
-#       when the real chains will. Since amendment 19 no toy Tiny-ImageNet
-#       cell is doubled (V2_FT_EXTRA_DOUBLINGS 0) and SHORTER_RUN_MARGIN is
-#       -1000: every toy cell takes the path of a rerun under rule R3, the
+#       takes the paths of the learning-rate check at half length, the
+#       second seed and the second doubling of the DAE exactly when the real
+#       chains do. No toy Tiny-ImageNet cell is doubled
+#       (V2_FT_EXTRA_DOUBLINGS 0) and SHORTER_RUN_MARGIN is -1000: every toy
+#       cell takes the path of a rerun under the rule for a shorter run, the
 #       toy CIFAR-100 cell takes the path of a double (through
 #       V2_FT_TRANSFER_EXTRA_DOUBLINGS, which is not overridden), and the
 #       toy doubles are reported at their full runs, whatever toy numbers say.
@@ -411,9 +427,9 @@ SMOKE_OVERRIDES_V2 = {
     "V2_ROWS": {"tiny": ["random", "ae", "dae", "sup"], "cifar": ["dae", "sup"]},
     "STANDARD_DOUBLING_MAX_GAIN_ABS": -1000.0,
     "STANDARD_DOUBLING_MAX_GAIN_REL": -1000.0,
-    "V2_FT_EXTRA_DOUBLINGS": 0,  # amendment 19: no toy Tiny-ImageNet cell is doubled, so each takes the path of a rerun
+    "V2_FT_EXTRA_DOUBLINGS": 0,  # no toy Tiny-ImageNet cell is doubled, so each takes the path of a rerun
     "V2_PROBE_EXTRA_DOUBLINGS": 1,
-    "SHORTER_RUN_MARGIN": -1000.0,  # amendment 19: every comparison of rule R3 goes to the shorter run, whatever toy numbers say
+    "SHORTER_RUN_MARGIN": -1000.0,  # every comparison of the rule for a shorter run goes to the shorter run, whatever toy numbers say
     "V2_X1_CEILING_HOURS": None,
     "V2_EPOCH_SCALING": "equal_epochs",
     "PILOT_MIN_SUPERVISED_TOP1": -1000.0,

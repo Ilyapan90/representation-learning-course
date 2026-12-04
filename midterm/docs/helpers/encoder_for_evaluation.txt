@@ -7,7 +7,10 @@ encoder itself, or a copy with re-estimated batch-norm statistics.
 
 WHERE IT FITS
 The k-NN monitor of pretraining (KNNValidationCallback in callbacks.py) calls
-it at every k-NN epoch with recalibrate = BN_RECALIBRATE. It depends on
+it at every k-NN epoch with recalibrate = BN_RECALIBRATE. train.py calls it
+with recalibrate True when it saves a pretrained encoder with BN_RECALIBRATE:
+the re-estimated copy goes to <name>.pt, the statistics as trained to
+<name>_rawbn.pt. It depends on
 torch, the standard copy module and helpers/recalibrate_batchnorm.py.
 
 INPUTS
@@ -20,7 +23,7 @@ recalibrate:        False or True.
 OUTPUTS
 recalibrate False: the very same object that was passed in.
 recalibrate True: a deep copy whose statistics were re-estimated; the
-encoder passed in is not changed in any way (check V1.8).
+encoder passed in is not changed in any way.
 
 HOW IT WORKS, STEP BY STEP
 Section 1 imports copy, torch and the re-estimation helper. Section 2
@@ -31,7 +34,7 @@ WHY IT IS DONE THIS WAY
 - Re-estimating the statistics of the model being trained would change it,
   and so the rest of its training. A copy keeps training exactly as it would
   be without the measurement.
-- Without re-estimation (every first-version run) nothing is copied, so
+- Without re-estimation (BN_RECALIBRATE false) nothing is copied, so
   nothing changes and no memory is used.
 
 HOW TO RUN OR CALL IT

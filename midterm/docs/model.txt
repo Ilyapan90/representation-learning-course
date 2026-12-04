@@ -10,10 +10,10 @@ model.py holds the two LightningModules of Part A:
   encoder plus a new linear head, used for the linear probe (encoder frozen),
   for fine-tuning, and for the supervised baseline (fine-tuning the random-init
   encoder).
-The second version adds, to both classes, the choice of encoder, the matching
-decoder, the optimiser and its schedule, and the clean training pass (a second
-validation loader over training images). With the default arguments both
-classes are exactly the first version's.
+Both classes take the choice of encoder, the matching decoder, the optimiser
+and its schedule, and the clean training pass (a second validation loader
+over training images). With the default arguments both use the course's
+small encoder and the course's plain Adam at a constant learning rate.
 
 WHERE IT FITS
 helpers/build_model.py builds DenoisingAutoEncoder for MODE "pretrain" and
@@ -30,12 +30,13 @@ INPUTS
 DenoisingAutoEncoder(learning_rate, latent_dim, corruption ("none",
 "gaussian", "mask" or "salt_pepper"), corruption_strength, mask_patch_size,
 channel_mean, channel_std (three numbers each), val_corruption_seed,
-image_log_every_n_epochs, and the second version's encoder_name="small",
-optimizer="adam", weight_decay=0.0, momentum=0.9, lr_schedule="constant",
+image_log_every_n_epochs, encoder_name="small", optimizer="adam",
+weight_decay=0.0, momentum=0.9, lr_schedule="constant",
 warmup_fraction=0.0). Its batches are clean, normalised images
 [B, 3, 64, 64] with no labels.
 EncoderClassifier(learning_rate, num_classes, latent_dim, encoder_path,
-freeze_encoder=False, and the same six second-version arguments).
+freeze_encoder=False, and the same six arguments from encoder_name to
+warmup_fraction).
 encoder_path is an encoder state-dict file; with None
 no weights are loaded (used when a complete saved classifier is loaded right
 afterwards). Its batches are (images, labels).
@@ -60,7 +61,7 @@ HOW IT WORKS, STEP BY STEP
  2. __init__: build the encoder with build_encoder(latent_dim, encoder_name)
     (first, right after the run's seed), then the decoder with
     build_decoder(encoder_name, encoder.feature_dim). For the small encoders
-    that is the first version's mirror decoder: Linear(64, 64*16*16) -> ReLU
+    that is the course's mirror decoder: Linear(64, 64*16*16) -> ReLU
     -> Unflatten to 64x16x16 -> ConvTranspose2d(64, 32) -> ReLU ->
     ConvTranspose2d(32, 3), each transposed convolution doubling the size
     (16 -> 32 -> 64), 1,084,291 parameters; for ResNet-18 the light
@@ -131,18 +132,19 @@ WHY IT IS DONE THIS WAY
   in the step.
 - Accuracies are in percent everywhere, as in the tables.
 - Images are logged rarely to keep the logs small.
-- Second version: the clean training pass is measured exactly like the
-  hold-out (no augmentation, evaluation mode, the seeded validation
-  corruption), so the two numbers can be set side by side to show
-  over-fitting (v2 plan section 5.8). The seeded corruption draws nothing
-  from a global random stream, so the pass cannot change training. The extra
-  accuracy object keeps no saved state, so a saved classifier file has
-  exactly the first version's keys (check V1.14).
+- The clean training pass is measured exactly like the hold-out (no
+  augmentation, evaluation mode, the seeded validation corruption), so the
+  two numbers can be set side by side to show over-fitting. The seeded
+  corruption draws nothing from a global random stream, so the pass cannot
+  change training. The extra accuracy object keeps no saved state, so it
+  adds no key to a saved classifier file.
 
 HOW TO RUN OR CALL IT
-The models are trained through train.py:
-    python train.py --config configs/dev/dev_pretrain.yaml
-    python train.py --config configs/dev/dev_linear_probe.yaml
+The models are trained through train.py, for example with two toy configs
+(the second needs smoke_outputs/encoders/r18_dae_double2.pt, which the
+quick check writes in an earlier step):
+    python train.py --config configs/smoke/v2/pilot/variant/ab_a_dae.yaml
+    python train.py --config configs/smoke/v2/r18/probe/r18_lp_tiny_dae.yaml
 Directly, from inside midterm/:
     import torch
     from model import DenoisingAutoEncoder, EncoderClassifier

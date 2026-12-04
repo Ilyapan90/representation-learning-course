@@ -1,4 +1,4 @@
-"""doubles_within_ceiling: which doubled runs fit under the hours the user approved for X1."""
+"""doubles_within_ceiling: which doubled runs fit under the ceiling of hours for the doubles."""
 
 
 # =============================================================================
@@ -9,7 +9,7 @@
 #       its hours are added; otherwise it is skipped and the next name is
 #       tried. With ceiling None every name is returned.
 # Why:  which models fail check T3 is known only after they have run, so the
-#       user approves X1 as a number of hours (plan section 8.3). The caller
+#       ceiling is a number of hours (V2_X1_CEILING_HOURS). The caller
 #       passes the names in the order of their claim on those hours (the
 #       pretraining runs first, then the 100%, 10% and 1% cells); a model
 #       that does not fit is skipped so that a cheaper one behind it can

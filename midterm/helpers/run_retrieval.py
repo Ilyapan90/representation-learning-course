@@ -30,7 +30,7 @@ from helpers.knn_evaluate import knn_evaluate
 #       query_index counts rows of the dataset's test_images.npy cache and
 #       neighbor_index rows of its train_images.npy cache, so the figure can
 #       look the images up directly, with or without CLASS_LIMIT.
-# Why:  extra evidence (A5d): individual neighbours show what the
+# Why:  extra evidence: individual neighbours show what the
 #       representation treats as similar. The same queries are used for every
 #       encoder, so the rows of the grid can be compared.
 # =============================================================================

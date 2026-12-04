@@ -1,35 +1,33 @@
 make_configs_v2.py
 
 PURPOSE
-Writes the config files of one stage of the second version (v2) and nothing
-else. Stages without a set: "regression", "pilots", "variant" and
-"batch_check" (with --variant). Stages of a
-set (r18 or sm), in the order of plan section 8.2: "search", "bracket",
-"pretrain_alt", "pretrain", "pretrain_double", "pretrain_double2"
-(amendment 18), "ft_tune", "ft_alt",
-"ft_half", "ft_half_lr" (X5a, Tiny-ImageNet only), "ft_full", "ft_double",
-"ft_short" (the reruns of rule R3, amendment 19; the seven ft_ stages take
---dataset), "probe_tune", "probe_alt", "probe_full", "probe_double",
-"pretrain_gain", "frozen", "severity_pilot", "second_seed" (X4a), "test"
-and "evidence" (the three evidence runs, amendment 19).
+Writes the config files of one stage and nothing else. Stages without a
+set: "pilots", "variant" and "batch_check" (with --variant). Stages of a
+set (r18 or sm), in the order they run: "search", "bracket",
+"pretrain_alt", "pretrain", "pretrain_double", "pretrain_double2" (the
+second doubling of the DAE), "ft_tune", "ft_alt", "ft_half", "ft_half_lr"
+(the learning-rate check at half length, Tiny-ImageNet only), "ft_full",
+"ft_double", "ft_short" (the reruns of the rule for a shorter run; the
+seven ft_ stages take --dataset), "probe_tune", "probe_alt", "probe_full",
+"probe_double", "pretrain_gain", "frozen", "severity_pilot", "second_seed"
+(the second seed), "test" and "evidence" (the three evidence runs).
 
 WHERE IT FITS
 Every "make" step of run_chain.py calls it; run_queue.py then runs the files
-it wrote, through train.py. Stage regression and stage severity_pilot are run
-by hand. It reads config.py, the pilot timing results (variant), the decision
-files <OUTPUT_ROOT>/v2_decisions/pilots.json and <S>.json written by
-decide_v2.py, and (pretrain_gain, second_seed, ft_short, evidence) the
-config files of earlier runs; it uses helpers/write_config_files.py,
+it wrote, through train.py. Stage severity_pilot is run by hand. It reads
+config.py, the pilot timing results (variant), the decision files
+<OUTPUT_ROOT>/v2_decisions/pilots.json and <S>.json written by decide_v2.py,
+and (pretrain_gain, second_seed, ft_short, evidence) the config files of the
+runs they build on; it uses helpers/write_config_files.py,
 seconds_per_epoch.py, scale_epochs.py, frozen_rows.py,
 extended_lists_message.py and shorter_run_candidate.py.
 
 INPUTS
-    python make_configs_v2.py <stage> [--set S] [--dataset D] [--round n] [--variant v] [--smoke]
+    python make_configs_v2.py <stage> [--set S] [--dataset D] [--variant v] [--smoke]
 stage:     one of the stages above.
 --set:     r18 or sm; needed by every set stage.
 --dataset: tiny or cifar; needed by the seven ft_ stages (ft_half_lr takes
            tiny only and stops for cifar).
---round:   regression only: 0, 1 or 2.
 --variant: a or b; needed by stage batch_check. Without it the stage stops
            with "Stopped: the stage batch_check needs --variant a or b.
            Nothing was written."
@@ -51,23 +49,24 @@ written."
 OUTPUTS
 Files <config root>/<S>/<folder>/<RUN_NAME>.yaml with GROUP v2_<folder>
 (pilot files under <config root>/pilot/<part>/ with GROUP v2_pilot_<part>):
-- regression: configs/v2/regression/regress<n>_*.yaml (round 1 adds the
-  clean-pass copies, round 2 the _cached probe and a small batch-norm DAE).
-- pilots: 23 files in pilot/init, untrained, timing, bn. variant: 4 files in
-  pilot/variant. batch_check: 1 file, pilot/batch/bc_<v>_dae_b<n>.yaml
-  (GROUP v2_pilot_batch): the settings of the timing run tm_<v>_dae with
-  BATCH_SIZE n (the second r18 batch size of V2_PRETRAIN, 256) and
-  NUM_EPOCHS 3. It measures the memory and speed of the larger batch on
-  the chosen encoder (amendment 10).
+- pilots: 23 files in pilot/init, untrained, timing, bn. Two of the bn files
+  are small batch-norm DAEs: the DAE trial of the batch-norm study on the
+  course's small encoder (Gaussian noise of strength 0.408 at learning rate
+  0.00162, batch 256, written into the script), and the same with masking
+  by 8-pixel patches. variant: 4 files in pilot/variant. batch_check: 1 file,
+  pilot/batch/bc_<v>_dae_b<n>.yaml (GROUP v2_pilot_batch): the settings of the
+  timing run tm_<v>_dae with BATCH_SIZE n (the second r18 batch size of
+  V2_PRETRAIN, 256) and NUM_EPOCHS 3. It measures the memory and speed of the
+  larger batch on the chosen encoder.
 - search: S_search_r<r>_<family> (folder search).
 - bracket: S_bracket_M. pretrain_alt: S_alt_M_aug and S_alt_M_batch, always
   both (4 files; the batch_check run measures memory instead of a rule
   that left the batch one out). Search, bracket and pretrain_alt runs set
-  KNN_EVERY_N_EPOCHS 1, so they are compared at their best epoch
-  (amendment 12). pretrain: S_M_half, S_M_full
+  KNN_EVERY_N_EPOCHS 1, so they are compared at their best epoch.
+  pretrain: S_M_half, S_M_full
   (folder pretrain) and S_random_init (folder random_init).
   pretrain_double: S_M_double for each M that pretrain_t3 lists.
-  pretrain_double2 (amendment 18; needs pretrain_recipe and pretrain_t3):
+  pretrain_double2 (needs pretrain_recipe and pretrain_t3):
   S_dae_double2 (folder pretrain_double2, GROUP v2_pretrain_double2) when
   V2_PRETRAIN_SECOND_DOUBLE lists the DAE and pretrain_t3 doubled it: the
   double's settings, in the same key order, with NUM_EPOCHS four times the
@@ -79,22 +78,21 @@ Files <config root>/<S>/<folder>/<RUN_NAME>.yaml with GROUP v2_<folder>
   half_augmentations, S_fthalf_D_<cell>_light (crop_flip) and _strong
   (rrc_flip) (ft_half_D); a list other than ["light", "strong"] or
   ["light"] stops the stage with exit code 1, writing nothing.
-  ft_half_lr (X5a, only when V2_HALF_LENGTH_LR is ["sup"]; needs ft_recipe_D
+  ft_half_lr (only when V2_HALF_LENGTH_LR is ["sup"]; needs ft_recipe_D
   and ft_aug_D): one config, S_fthalflr_tiny_scratch_100 (folder
   ft_half_lr_tiny, GROUP v2_ft_half_lr_tiny): the scratch 100% cell's half
   run of the decided augmentation with two rates, a quarter and four times
   the decided rate, and LR_AUTO_EXTEND false; only the names, the group,
   the list of rates and that switch differ from that half run (no RESUME,
   no weights kept). With the setting off it writes nothing.
-  ft_full: S_ft_D_<cell> (ft_D); under X5a the scratch 100% Tiny-ImageNet
+  ft_full: S_ft_D_<cell> (ft_D); with ft_half_lr the scratch 100% Tiny-ImageNet
   cell takes the rate of ft_half_lr_tiny, which ft_full and ft_double then
   need. ft_double: S_ft_D_<cell>_double
   for the cells that ft_t3_D lists (ft_double_D); a name in V2_FAILED_RUNS
   is skipped with "skipped <run>: listed in V2_FAILED_RUNS". In the reduced
-  CIFAR-100 procedure ft_alt and ft_half stop for cifar, and since
-  amendment 19 ft_double writes the doubles of the few-label cells that
-  ft_t3_cifar lists.
-  ft_short (amendment 19, rule R3; needs ft_t3_D): for every cell not
+  CIFAR-100 procedure ft_alt and ft_half stop for cifar, and ft_double
+  writes the doubles of the few-label cells that ft_t3_cifar lists.
+  ft_short (needs ft_t3_D): for every cell not
   doubled whose half-length run was higher than its full run by
   SHORTER_RUN_MARGIN (helpers/shorter_run_candidate.py), the rerun
   <full run>_short (folder ft_short_D, GROUP v2_ft_short_D): a copy of the
@@ -111,7 +109,7 @@ Files <config root>/<S>/<folder>/<RUN_NAME>.yaml with GROUP v2_<folder>
 - frozen: S_knn_D_E and S_knn_tiny_E_rawbn (folder knn), S_layers_E
   (layer_check), S_severity_pilot (severity_pilot). severity_pilot:
   S_severity_pilot_b.
-- second_seed (X4a, only when V2_SECOND_SEED is ["ae_dae"]; needs
+- second_seed (only when V2_SECOND_SEED is ["ae_dae"]; needs
   pretrain_models and probe_models), all with SEED 43 and names ending in
   _s43: folder second_seed_a (GROUP v2_second_seed_a), per autoencoder a
   copy of its reported pretraining config (the double's when it was
@@ -126,7 +124,7 @@ Files <config root>/<S>/<folder>/<RUN_NAME>.yaml with GROUP v2_<folder>
 - test: S_test_ft_D_<cell>, S_test_lp_D_E (test_classifier), S_test_knn_D_E
   (test_knn), S_test_retrieval (test_retrieval), S_test_robust_E
   (test_robustness); every one sets USE_TEST_SPLIT and REQUIRE_FREEZE_FILE.
-- evidence (amendment 19, only when V2_EVIDENCE lists "sup_strong"; needs
+- evidence (only when V2_EVIDENCE lists "sup_strong"; needs
   no decision): folder evidence, GROUP v2_evidence. For tiny and cifar a
   copy of the from-scratch 100% cell's config <config root>/S/ft_D/
   S_ft_D_scratch_100.yaml (a missing file stops the stage: "Stopped: the
@@ -152,7 +150,7 @@ HOW IT WORKS, STEP BY STEP
    SMOKE_OVERRIDES and SMOKE_OVERRIDES_V2 for --smoke; it fixes the toy run
    settings, the clean-pass images and the toy limit of grid extensions.
 2. Section 2 builds what the pilot stages share: the A and B blocks, the
-   classifier recipe of plan 8.1, and the four timing runs.
+   classifier recipe of the pilots, and the four timing runs.
 3. Section 3 (set stages only) reads the two decision files, checks the
    freeze file for "test" and the keys the stage needs, and builds the set
    block (r18 with the final encoder of "variant"), the epoch ratios, the
@@ -161,14 +159,14 @@ HOW IT WORKS, STEP BY STEP
    the stages that act on the four extended settings (V2_HALF_LENGTH_LR,
    V2_SECOND_SEED, V2_PRETRAIN_SECOND_DOUBLE, V2_EVIDENCE) check their
    values (extended_lists_message).
-4. Sections 4 to 6: the stages regression, pilots and variant, one section
-   each. Section 6b, batch_check: checks --variant and --smoke, then
+4. Sections 4 and 5: the stages pilots and variant, one section each.
+   Section 5b, batch_check: checks --variant and --smoke, then
    writes the one batch_check file from the timing settings of
    tm_<v>_dae.
-5. Section 7 (search): v1's seeded stratified random search over
+5. Section 6 (search): a seeded stratified random search over
    V2_SEARCH_FAMILIES, V2_SEARCH_LR_RANGE and V2_SEARCH_STRENGTH_RANGES,
    k-NN after every epoch (KNN_EVERY_N_EPOCHS 1).
-6. Section 8 (bracket, pretrain_alt, pretrain, pretrain_double,
+6. Section 7 (bracket, pretrain_alt, pretrain, pretrain_double,
    pretrain_double2): from each
    autoencoder's search trial: the rate bracket [r/3, r, 3r] with
    LR_AUTO_EXTEND; the two alternatives at the decided rate (both with
@@ -177,32 +175,32 @@ HOW IT WORKS, STEP BY STEP
    doubles; the second double of a model listed in
    V2_PRETRAIN_SECOND_DOUBLE and doubled by pretrain_t3. The toy full DAE
    run gets INTERRUPT_AFTER_EPOCH (resume test).
-7. Section 9 (cell stages): per cell its starting encoder, the cell recipe
+7. Section 8 (cell stages): per cell its starting encoder, the cell recipe
    and its epochs, then the stage's runs (see OUTPUTS). In the reduced
    CIFAR-100 procedure a cell takes its Tiny-ImageNet recipe. A cell
    without a Tiny-ImageNet counterpart falls back to the base recipe with a
    notice only with --smoke (toy cell lists differ); in a real run it stops
    the script, naming the cell, and nothing is written. ft_half_lr adds the
    two-rate half-length run of the scratch 100% cell; ft_full reads the rate
-   of ft_half_lr_tiny for that cell under X5a; ft_double skips a run listed
+   of ft_half_lr_tiny for that cell when it ran; ft_double skips a run listed
    in V2_FAILED_RUNS.
-7b. Section 9b (ft_short): per cell not doubled, shorter_run_candidate on
+7b. Section 8b (ft_short): per cell not doubled, shorter_run_candidate on
    its stored ft_t3_D entry; for each rerun it names, the half-length run's
    config is found and copied with the changes listed under OUTPUTS.
-8. Section 10 (probe stages): per dataset and row (frozen_rows) its frozen
+8. Section 9 (probe stages): per dataset and row (frozen_rows) its frozen
    encoder, the probe recipe with CACHE_FEATURES, then the stage's runs.
-8b. Section 10b (second_seed): reads the reported pretraining configs and
+8b. Section 9b (second_seed): reads the reported pretraining configs and
    the full probe configs and writes their seed-43 copies, plus a hold-out
    k-NN run per autoencoder.
-8c. Section 10c (evidence): reads the from-scratch 100% cells' configs and
+8c. Section 9c (evidence): reads the from-scratch 100% cells' configs and
    writes the three evidence copies.
-9. Section 11 (evaluation stages): the encoder of every row (frozen_rows,
+9. Section 10 (evaluation stages): the encoder of every row (frozen_rows,
    except pretrain_gain and retrieval, which keep V2_ROWS), the k-NN and
    robustness templates (robustness BATCH_SIZE = FEATURE_BATCH_SIZE), then
    the runs of pretrain_gain, frozen, severity_pilot or test. The test
    robustness runs take the severities of severity_pilot_b when stored,
    else of severity_pilot.
-10. Section 12 hands the planned files to write_config_files.
+10. Section 11 hands the planned files to write_config_files.
 
 WHY IT IS DONE THIS WAY
 - Config files are generated, never edited by hand, so every run's own file
@@ -217,21 +215,23 @@ WHY IT IS DONE THIS WAY
   (write_config_files).
 - Only the test configs set USE_TEST_SPLIT, and only the toy full DAE run
   sets INTERRUPT_AFTER_EPOCH.
-- The extended items copy the configs they repeat (X5a builds its run like
-  the half run, X4a copies the reported configs), so only the setting under
-  test differs: the rate, or the seed.
-- X5a puts its two rates into one run, not two one-rate runs: when the only
+- The extra checks copy the configs they repeat (the learning-rate check at
+  half length builds its run like the half run, the second seed copies the
+  reported configs), so only the setting under test differs: the rate, or
+  the seed.
+- The learning-rate check at half length puts its two rates into one run,
+  not two one-rate runs: when the only
   rate of a classifier run diverges, train.py writes no result and the
   queue (and so the finals chain) stops; a run with several rates records
   a diverged rate and goes on. LR_AUTO_EXTEND false keeps the price fixed.
-- Only X4a and X5a were built (Gate B); another value of the two settings
-  stops the stages that act on it instead of silently writing nothing.
-- The DAE's second doubling (amendment 18) is a setting that names the
-  model, not a rule: the user approved one run of one model after seeing
-  its numbers, so no other model can get it, and X1's ceiling is not
-  touched. Its config is built like the double's, so the run already
-  started by hand from that file is the run the code describes.
-- Rule R3 (amendment 19): a half-length run that was higher than its full
+- Code exists only for the values listed under INPUTS; another value of
+  these settings stops the stages that act on it instead of silently
+  writing nothing.
+- The DAE's second doubling is a setting that names the model, not a rule:
+  the author decided on one run of one model after seeing its numbers, so no
+  other model can get it. Its config is built like the double's, so the
+  run started by hand from that file is the run the code describes.
+- The rule for a shorter run: a half-length run that was higher than its full
   run by the margin was a tuning run and kept no weights, so it is run once
   more as it was, at the cell's one rate and with its weights kept; its own
   value then decides in ft_models. Copying the source's own file keeps

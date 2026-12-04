@@ -1,4 +1,4 @@
-"""random_crop_flip: per-image random shift and horizontal flip, on the device (fine-tuning augmentation)."""
+"""random_crop_flip: per-image random shift and horizontal flip, on the device (the padded random crop and flip)."""
 
 # =============================================================================
 # SECTION 1: Imports

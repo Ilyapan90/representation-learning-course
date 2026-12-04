@@ -2,12 +2,12 @@ helpers/doubles_within_ceiling.py
 
 PURPOSE
 doubles_within_ceiling(names, hours, spent, ceiling=None) decides which of
-the models that failed check T3 get a doubled run, within the hours the
-user approved for the extended item X1.
+the models that failed check T3 get a doubled run, within the ceiling of
+hours for the doubles of autoencoders and cells (V2_X1_CEILING_HOURS).
 
 WHERE IT FITS
-decide_v2.py calls it in the decisions pretrain_t3 and ft_t3 (plan section
-8.3), with the failing models in the order of their claim on the hours: for
+decide_v2.py calls it in the decisions pretrain_t3 and ft_t3, with the
+failing models in the order of their claim on the hours: for
 pretraining the DAE, then the AE; for cells the 100% cells, then the 10%,
 then the 1%, and within a fraction scratch, dae, ae. "spent" is the sum of
 the x1_hours already stored by the earlier ..._t3 decisions of the set, and
@@ -18,7 +18,7 @@ INPUTS
 names:   the failing models, in order.
 hours:   the priced hours of each one's double (same order).
 spent:   hours already taken by earlier doubles.
-ceiling: the approved hours; None means no ceiling.
+ceiling: the hours allowed; None means no ceiling.
 
 OUTPUTS
 The list of names that are kept, in their given order.
@@ -30,8 +30,8 @@ most the ceiling, and its hours are then added; a name that does not fit is
 skipped and the next one is tried.
 
 WHY IT IS DONE THIS WAY
-- Which models fail T3 is known only after they have run, so the user
-  approves X1 as a number of hours rather than a list of runs.
+- Which models fail T3 is known only after they have run, so the ceiling is
+  a number of hours rather than a list of runs.
 - Skipping instead of stopping lets a cheaper model behind an expensive one
   still be doubled; the order gives the two pretraining runs, whose encoders
   every later model starts from, the first claim.

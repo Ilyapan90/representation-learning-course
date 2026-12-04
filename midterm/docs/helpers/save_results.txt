@@ -14,7 +14,7 @@ versions of torch, torchvision, pytorch_lightning, torchmetrics and numpy.
 
 INPUTS
 - cfg: the run's complete settings, with EVAL_DEVICE already resolved.
-- summary: the run's final numbers (keys by mode, plan section 5.4).
+- summary: the run's final numbers (keys by mode).
 - history: one row per validated epoch (empty for modes that do not train).
 - started_at: the start time of the run, in seconds (time.time()).
 - config_file: the path of the run's YAML file, as given to train.py.
@@ -27,7 +27,7 @@ duration_seconds, device, versions (python, torch, torchvision,
 pytorch_lightning, torchmetrics, numpy), tb_log_dir, history, summary.
 Not-a-number and infinite values are written as null. It returns the file's
 path relative to midterm/, for example
-smoke_outputs/results/dev/dev_pretrain.json.
+results/v2_pretrain/r18_dae_full.json.
 
 HOW IT WORKS, STEP BY STEP
 Section 1 imports the standard library and the packages whose versions are
@@ -52,5 +52,5 @@ WHY IT IS DONE THIS WAY
 
 HOW TO RUN OR CALL IT
 It is called by train.py, for example:
-    path = save_results(cfg, summary, history, started_at, "configs/dev/dev_pretrain.yaml", tb_log_dir)
+    path = save_results(cfg, summary, history, started_at, "configs/v2/r18/pretrain/r18_dae_full.yaml", tb_log_dir)
     print(f"Results written to {path}")

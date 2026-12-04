@@ -47,7 +47,7 @@ WHY IT IS DONE THIS WAY
   them is a training corruption.
 - All four are deterministic: the same image always gets the same damage, so
   every encoder is tested on identical images and no seed is needed.
-- The library versions are well tested and work directly on uint8 images, so
+- torchvision's functions are well tested and work directly on uint8 images, so
   the damage happens on real pixel values before the usual preprocessing.
 
 HOW TO RUN OR CALL IT

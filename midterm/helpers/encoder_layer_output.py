@@ -13,7 +13,7 @@ from torch import nn
 
 # =============================================================================
 # SECTION 2: The layers of the two small encoders
-# What: the four names of the first version, for "small" and "small_bn":
+# What: four names, for "small" and "small_bn":
 #       "conv1_pool4"  first conv block, average-pooled to 4x4   (512 numbers)
 #       "conv2_pool4"  second conv block, average-pooled to 4x4  (1,024 numbers)
 #       "conv2_gap"    second conv block, global average pool    (64 numbers)
@@ -22,8 +22,7 @@ from torch import nn
 #       encoder[:2] and the second encoder[:4]; in "small_bn" each block has
 #       a batch-norm layer as well, so they are encoder[:3] and encoder[:6].
 # Why:  the small encoders are nn.Sequential stacks, so a slice of the stack
-#       is exactly the network up to that layer. For "small" these are the
-#       first version's slices, so its layer check gives the same numbers.
+#       is exactly the network up to that layer.
 # =============================================================================
 SMALL_BLOCK_ENDS = {"small": (2, 4), "small_bn": (3, 6)}
 
@@ -36,7 +35,7 @@ SMALL_BLOCK_ENDS = {"small": (2, 4), "small_bn": (3, 6)}
 #                                                  layer2, layer3 (64, 128, 256)
 #       "stage4_pool2"  layer4 average-pooled to 2x2 (2,048 numbers)
 #       "latent"        the encoder's output h (512 numbers)
-# Why:  these are the candidates of the layer check (plan section 5.2).
+# Why:  these are the candidates of the layer check.
 #       stage4_pool2 keeps the position information that global pooling
 #       throws away, so the check also shows what h loses by pooling.
 # =============================================================================

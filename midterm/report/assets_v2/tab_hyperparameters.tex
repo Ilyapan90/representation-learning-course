@@ -2,7 +2,7 @@
 \toprule
 Hyperparameter & Range or fixed value & Selected \\
 \midrule
-Encoder & ResNet-18 variants A and B (variant pilot); the small encoder in the second set & resnet18-a (rule, equal time) \\
+Encoder & ResNet-18 variants A and B (variant pilot) & resnet18-a (rule, equal time) \\
 Width of $h$ & pooled encoder output, fixed in advance & 512 \\
 Corruption family (DAE) & Gaussian; mask, patch 4; mask, patch 8 (tuned, 3 trials each) & mask, patch 8 \\
 Corruption strength (DAE) & Gaussian $\sigma\in[0.1, 0.8]$; mask fraction $\in[0.25, 0.75]$ (tuned) & 0.732 \\

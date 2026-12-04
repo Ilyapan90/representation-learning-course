@@ -50,7 +50,7 @@ Section 2 is the function:
     it to its final name.
 
 WHY IT IS DONE THIS WAY
-- Decoding Tiny-ImageNet takes several seconds and about 80 runs need the
+- Decoding Tiny-ImageNet takes several seconds and every run needs the
   same arrays; the cache is read almost instantly.
 - 1,821 training images and 168 images of the official validation split
   (the test split here) of Tiny-ImageNet are grayscale.

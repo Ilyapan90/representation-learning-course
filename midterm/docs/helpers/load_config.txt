@@ -6,14 +6,16 @@ dictionary: the defaults of config.py with the values of the run's YAML file
 on top. It refuses a file with a mistake in it.
 
 WHERE IT FITS
-It is the first thing train.py does with a config file, and the acceptance
-checks call it directly. Its result (called cfg everywhere) is handed to the
+It is the first thing train.py does with a config file, and run_queue.py
+calls it to read each config of a queue. Its result (called cfg everywhere)
+is handed to the
 datamodule, the model builder and the callbacks, and is stored complete in the
 run's results file.
 It depends on config.py (the defaults) and on PyYAML (the yaml package).
 
 INPUTS
-config_path: the path of a YAML file such as configs/dev/dev_pretrain.yaml.
+config_path: the path of a YAML file such as
+             configs/v2/r18/pretrain/r18_dae_full.yaml.
 The file holds lines of the form NAME: value, using the upper-case names of
 config.py. RUN_NAME, GROUP and MODE are required.
 
@@ -47,13 +49,13 @@ WHY IT IS DONE THIS WAY
   deep inside the optimiser. Config files therefore write 0.001, and this
   function rejects text early with a clear message.
 - The identity keys have no default because they name every output of a run.
-- Other settings are not checked here: only the checks the plan names are
-  made, so this stays short; train.py checks what each mode needs.
+- Other settings are not checked here, so this stays short; train.py checks
+  what each mode needs.
 
 HOW TO RUN OR CALL IT
 From inside midterm/:
     from helpers.load_config import load_config
-    cfg = load_config("configs/dev/dev_pretrain.yaml")
+    cfg = load_config("configs/v2/r18/pretrain/r18_dae_full.yaml")
     print(cfg["RUN_NAME"], cfg["SEED"], cfg["LEARNING_RATES"])
 prints
-    dev_pretrain 42 [0.001]
+    r18_dae_full 42 [0.0005667]

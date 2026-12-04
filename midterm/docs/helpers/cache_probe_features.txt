@@ -7,7 +7,7 @@ probe trains on these cached features instead of running the frozen
 encoder in every epoch.
 
 WHERE IT FITS
-train.py (second version, linear_probe mode with CACHE_FEATURES: true) calls
+train.py (linear_probe mode with CACHE_FEATURES: true) calls
 it once, before the first learning rate. The same cache then serves every
 learning rate and the final validation: each run switches its datamodule to
 the cache with use_feature_cache, and helpers/build_model.py takes the
@@ -38,12 +38,12 @@ features.
 
 WHY IT IS DONE THIS WAY
 - A probe trains only its head, so h of an image never changes; computing it
-  once turns an epoch of about 14 seconds into under a second (plan section
-  5.9).
+  once turns an epoch of about 14 seconds into under a second.
 - The features are made with the same helper and the same weights as the
   probe's own forward pass would use, so a cached probe and an uncached one
-  agree (check V3.5); the mean and std are the first version's scaling,
-  computed on the same features.
+  agree; the mean and std are the probe's own scaling (as
+  helpers/build_model.py computes it without a cache), computed on the same
+  features.
 
 HOW TO RUN OR CALL IT
 From inside midterm/, with a set-up datamodule dm and its settings cfg:

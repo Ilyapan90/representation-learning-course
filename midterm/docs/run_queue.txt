@@ -6,10 +6,10 @@ train.py process, and can report how far a queue has got:
     python run_queue.py <folders or files...> [--status] [--force]
 
 WHERE IT FITS
-It comes after make_configs.py, which writes the config files, and it starts
-train.py once per file. The long queues (tuning, final pretraining,
-evaluation) are launched with it in the background; the smoke path uses it
-with --force.
+It comes after make_configs_v2.py, which writes the config files, and it
+starts train.py once per file. run_chain.py calls it for every queue step of
+a chain; the toy chains of the quick check call it with --force. It can also
+be started by hand, for example in the background or with --status.
 It depends on helpers/load_config.py (to find each run's results and log
 files) and on train.py, which it starts with the same Python interpreter.
 
@@ -59,13 +59,15 @@ WHY IT IS DONE THIS WAY
   memory is returned between runs.
 - The results file is the marker of a finished run, so restarting after an
   interruption is just running the same command again: finished runs are
-  skipped and the interrupted run starts again from its first epoch.
-- Names are sorted, so the tuning trials run round by round (tune_r0_*
-  first) and a queue stopped early leaves complete rounds.
+  skipped, and the interrupted run starts again from its first epoch, or,
+  when its config sets RESUME, from its last finished epoch (train.py).
+- Names are sorted, so the search trials run round by round
+  (r18_search_r0_* first) and a queue stopped early leaves complete rounds.
 - The exit code tells whoever launched the queue in the background whether
   every run succeeded.
 
 HOW TO RUN OR CALL IT
 From inside midterm/:
-    python run_queue.py configs/tuning --status
-prints one line per tuning trial, for example "PENDING  tune_r0_gaussian".
+    python run_queue.py configs/v2/r18/search --status
+prints one line per search trial; its first line reads
+    DONE     r18_search_r0_gaussian in 12:58 | val_knn_top1 8.82

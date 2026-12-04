@@ -8,16 +8,18 @@ whether denoising pretraining gives a representation that is robust in
 general or only to its own training noise.
 
 WHERE IT FITS
-train.py calls it for each of configs/robustness/robust_<random|ae|dae|sup>.yaml
-(written by "make_configs.py bonus") and saves the summary in
-results/robustness/robust_<model>.json. In the second version it also runs
-the configs that make_configs_v2.py writes in stages frozen and
-severity_pilot (the severity pilots) and test (S_test_robust_<row>); the
-error raised when SEEN_CORRUPTION or SEEN_STRENGTH is missing names both
-callers. make_tables.py turns the four
-summaries into tab_robustness.tex and the \Robust... macros, and
-make_figures.py into fig_robustness.pdf. The classifier files it loads were
-saved by the linear-probe runs (classifiers/lp_tiny_<model>.pt).
+train.py calls it for every config of mode "robustness" that
+make_configs_v2.py writes: in stages frozen and severity_pilot the severity
+pilots on the hold-out (S_severity_pilot, S_severity_pilot_b), in stage test
+one run per frozen row on the test split
+(configs/v2/<S>/test_robustness/S_test_robust_<row>.yaml), and saves the
+summary in results/<GROUP>/<RUN_NAME>.json, for example
+results/v2_test_robustness/r18_test_robust_dae.json. The error raised when
+SEEN_CORRUPTION or SEEN_STRENGTH is missing names these stages.
+make_tables_v2.py turns the test summaries into tab_robustness.tex and the
+\Robust... macros, and make_figures_v2.py into fig_robustness.pdf. The
+classifier files it loads were saved by the full linear-probe runs (for
+example classifiers/r18_lp_tiny_dae.pt).
 It depends on datamodule.py, model.py (EncoderClassifier),
 helpers/apply_corruption.py, helpers/apply_test_corruption.py,
 helpers/preprocess_images.py and torch.
@@ -69,11 +71,12 @@ WHY IT IS DONE THIS WAY
 - The same seed per condition and the same batches give every encoder
   exactly the same damaged images.
 - The seen strengths are built from the selected strength, so they are
-  known only after the selection; this is why the configs come from a
-  separate "bonus" stage.
+  known only after the selection; this is why make_configs_v2.py writes
+  these configs in the stages frozen, severity_pilot and test.
 
 HOW TO RUN OR CALL IT
-It is called through train.py; from inside midterm/:
-    python train.py --config configs/smoke/robustness/robust_dae.yaml
-runs the toy version and ends with "Results written to
-smoke_outputs/results/robustness/robust_dae.json".
+It is called through train.py; from inside midterm/, after a quick check
+(python run_smoke.py) has written the toy classifiers:
+    python train.py --config configs/smoke/v2/r18/severity_pilot/r18_severity_pilot.yaml
+runs the toy severity pilot on the hold-out and ends with "Results written
+to smoke_outputs/results/v2_severity_pilot/r18_severity_pilot.json".
